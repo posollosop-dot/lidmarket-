@@ -83,6 +83,23 @@ function ensureClearpathTable(sql) {
   return clearpathEnsured;
 }
 
+let clearpathOpsEnsured = null;
+function ensureClearpathOpsTable(sql) {
+  if (!clearpathOpsEnsured) {
+    clearpathOpsEnsured = sql`CREATE TABLE IF NOT EXISTS clearpath_ops (
+      workspace_id BIGINT REFERENCES workspaces(id) ON DELETE CASCADE,
+      op_id TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'xp',
+      amount INT NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (workspace_id, op_id)
+    )`;
+  }
+  return clearpathOpsEnsured;
+}
+const CP_MISSION_IDS = ["m11","m12","m13","m14","m21","m22","m23","m24","m31","m32","m33","m34","m41","m42","m43","m44","m51","m52","m53","m54","m61","m62","m63","m64"];
+const CP_ACH_IDS = ["first_step","observer","new_route","first_win","ally_ach","restart","architect","new_chapter","breath_master","ten_minutes","boss1","boss2","boss3","boss4","boss5","squad_ach","creator","diary7"];
+
 export default async function handler(req, res) {
   const url = new URL(req.url, "http://x");
   const mode = url.searchParams.get("mode") || "state";
@@ -92,11 +109,11 @@ export default async function handler(req, res) {
   const isGrain = mode === "grain-state" || mode === "grain-action";
   const isAutoImp = mode === "autoimp-state" || mode === "autoimp-action";
   const isControl = mode === "control-state";
-  const isClearpath = mode === "clearpath-state";
+  const isClearpath = mode === "clearpath-state" || mode === "clearpath-ops";
   const sql = getSql();
   if (!sql) return sendJson(res, 503, { ok: false, error: "База данных не настроена (нет DATABASE_URL)." });
   try {
-    if (mode === "warm" || (mode === "control-state" && url.searchParams.get("warm")) || (mode === "clearpath-state" && url.searchParams.get("warm"))) { await sql`SELECT 1`; return sendJson(res, 200, { ok: true, warm: true }); }
+    if (mode === "warm" || (mode === "control-state" && url.searchParams.get("warm")) || (mode === "clearpath-state" && url.searchParams.get("warm")) || (mode === "clearpath-ops" && url.searchParams.get("warm"))) { await sql`SELECT 1`; return sendJson(res, 200, { ok: true, warm: true }); }
     const auth = await getAuthUser(req);
     if (!auth) return sendJson(res, 401, { ok: false, error: "Вы не вошли." });
     if (isControl) {
@@ -125,15 +142,41 @@ export default async function handler(req, res) {
         const [row] = await sql`SELECT state, updated_at FROM clearpath_state WHERE workspace_id = ${wid}`;
         return sendJson(res, 200, { ok: true, state: row ? row.state : null, updatedAt: row ? row.updated_at : null });
       }
+      if (req.method === "POST" && mode === "clearpath-ops") {
+        await ensureClearpathOpsTable(sql);
+        let body;
+        try { body = await readJson(req); } catch { return sendJson(res, 400, { ok: false, error: "Некорректные данные." }); }
+        const ops = Array.isArray(body && body.ops) ? body.ops : [];
+        let accepted = 0, duplicates = 0;
+        for (const op of ops.slice(0, 100)) {
+          if (!op || typeof op.id !== "string" || !op.id) continue;
+          const amount = Math.max(0, Math.min(500, Math.floor(Number(op.amount) || 0)));
+          const kind = typeof op.kind === "string" ? op.kind.slice(0, 24) : "xp";
+          const r = await sql`INSERT INTO clearpath_ops (workspace_id, op_id, kind, amount) VALUES (${wid}, ${op.id.slice(0, 64)}, ${kind}, ${amount}) ON CONFLICT (workspace_id, op_id) DO NOTHING RETURNING op_id`;
+          if (r.length) accepted++; else duplicates++;
+        }
+        const [agg] = await sql`SELECT COALESCE(SUM(amount), 0)::int AS xp_server FROM clearpath_ops WHERE workspace_id = ${wid}`;
+        return sendJson(res, 200, { ok: true, accepted, duplicates, xpServer: agg ? agg.xp_server : 0 });
+      }
       if (req.method === "POST" && mode === "clearpath-state") {
         let body;
         try { body = await readJson(req); } catch { return sendJson(res, 400, { ok: false, error: "Некорректные данные." }); }
         const state = body && body.state;
         if (!state || typeof state !== "object" || Array.isArray(state) || !state.user || typeof state.user !== "object") return sendJson(res, 400, { ok: false, error: "Некорректное состояние CLEARPATH." });
         if (JSON.stringify(state).length > 900000) return sendJson(res, 413, { ok: false, error: "Слишком большие данные маршрута." });
+        if (Array.isArray(state.achievements)) state.achievements = state.achievements.filter(id => CP_ACH_IDS.includes(id));
+        if (state.missionsDone && typeof state.missionsDone === "object") state.missionsDone = Object.fromEntries(Object.entries(state.missionsDone).filter(([k]) => CP_MISSION_IDS.includes(k)));
+        const [prev] = await sql`SELECT state FROM clearpath_state WHERE workspace_id = ${wid}`;
+        let clamped = false;
+        if (prev && prev.state && typeof prev.state.xp === "number") {
+          const pxp = prev.state.xp;
+          const nxp = typeof state.xp === "number" ? state.xp : 0;
+          if (nxp < pxp) return sendJson(res, 200, { ok: true, serverAhead: true, state: prev.state });
+          if (nxp - pxp > 800) { state.xp = pxp + 800; clamped = true; }
+        }
         await sql`INSERT INTO clearpath_state (workspace_id, state) VALUES (${wid}, ${state})
           ON CONFLICT (workspace_id) DO UPDATE SET state = EXCLUDED.state, updated_at = now()`;
-        return sendJson(res, 200, { ok: true });
+        return sendJson(res, 200, { ok: true, clamped, xp: typeof state.xp === "number" ? state.xp : 0 });
       }
       return sendJson(res, 405, { ok: false, error: "Метод не поддерживается." });
     }
