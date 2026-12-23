@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CONTAINER FLOW — операционная платформа контейнерных перевозок</title>
 <meta name="description" content="Единая цифровая система управления контейнерными перевозками: заказы, диспетчерская, терминалы, таможня, финансы.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Vx7_NcL2f9Q0DMaGNVoJkNVpQFdUNdK9mp6pZhqHQ8HkJp9vNtHk6lZ6aHfMwdu4_JDKEixnUVrLTnOzc6Wjk1ERFdP73jV7V3D2Hk-FFptg73I_SFg0YoOecKbtBErrvK_01ZHdygvRIvwA7vLcOQ" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ARdR3UHAHlxJqLhKeBh06wGSeGJMXOyiqyjmTop0vjOU5gM5HtxLo0qpZtY37rtUK4PqjbrPdqEzCCfhuK2-sy3Obk12SLHyzHFGj0gksdVIlvgpgpMSycQmxyxfsnlGXJJd9ATGHvIbHyYDR4lwHQ" charset="UTF-8"></script><style>
 :root{
   --bg:#0B0F14; --bg2:#10161E; --panel:#141C25; --panel2:#18212C; --line:#243142; --line2:#2E3E52;
   --ink:#E8EEF4; --mut:#8FA3B8; --dim:#5E7186;
@@ -186,9 +186,159 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
   #printArea{display:block!important}
 }
 #printArea{display:none}
+/* ---------- splash / welcome ---------- */
+#splashScreen{position:fixed;inset:0;z-index:400;background:#07101c;overflow:hidden;transition:opacity .6s ease}
+#splashScreen.gone{opacity:0;pointer-events:none}
+.spSvg{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(64vh,560px)}
+.spUI{position:relative;z-index:3;text-align:center;padding:5.5vh 18px 0}
+.spLogo{margin:0 auto 14px;animation:spFadeUp .8s ease both}
+.spOver{font-size:12px;letter-spacing:.42em;color:#2DD4BF;font-weight:700;animation:spFadeUp .8s .15s ease both}
+.spTitle{font-size:clamp(34px,6vw,58px);letter-spacing:.12em;font-weight:800;margin:6px 0 10px;color:#E8EEF4;animation:spFadeUp .8s .3s ease both}
+.spTitle span{color:#4DA3FF}
+.spSub{color:#AFC6DA;max-width:640px;margin:0 auto;line-height:1.65;animation:spFadeUp .8s .45s ease both}
+.spSub b{color:#E8EEF4}
+.spStats{display:flex;gap:14px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap;animation:spFadeUp .8s .6s ease both}
+.spStat{background:rgba(13,24,38,.8);border:1px solid rgba(125,190,255,.3);border-radius:14px;padding:12px 20px;min-width:150px}
+.spStat b{display:block;font-size:24px;color:#fff}
+.spStat small{color:#8FA3B8;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.spEnterBtn{margin-top:20px;font-size:16px;padding:14px 32px;border-radius:999px;opacity:0;transform:translateY(10px);animation:spBtnIn .7s 1.1s ease forwards;box-shadow:0 14px 34px rgba(37,99,235,.45)}
+.spHint{margin-top:14px;color:#6E869C;font-size:12.5px;letter-spacing:.05em;animation:spFadeUp .8s .9s ease both}
+#spSkip{position:absolute;right:22px;bottom:18px;z-index:4;background:none;border:none;color:#8FA3B8;font-size:14px;cursor:pointer;padding:8px 10px}
+#spSkip:hover{color:#fff}
+@keyframes spFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spBtnIn{to{opacity:1;transform:none}}
+.spTruck{animation:spTruckDrive 9s cubic-bezier(.42,.04,.58,.96) forwards}
+@keyframes spTruckDrive{from{transform:translate(-330px,487px)}to{transform:translate(905px,487px)}}
+.spWheel{transform-box:fill-box;transform-origin:center;animation:spSpin .8s linear infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+.spShipX{animation:spShipX 9s ease-out forwards}
+@keyframes spShipX{from{transform:translateX(-46px)}to{transform:translateX(34px)}}
+.spShipBob{animation:spBob 3.2s ease-in-out infinite}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.spCraneHook{animation:spHook 7s ease-in-out infinite}
+@keyframes spHook{0%,100%{transform:translateY(0)}50%{transform:translateY(30px)}}
+.spRoadDash{animation:spDash 1s linear infinite}
+@keyframes spDash{to{stroke-dashoffset:-50}}
+.spWaves{animation:spWaveDrift 5s ease-in-out infinite}
+@keyframes spWaveDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(24px)}}
+.spCp{fill:#243142;stroke:#4DA3FF;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:spCpGlow .5s ease forwards}
+@keyframes spCpGlow{to{fill:#2DD4BF;stroke:#2DD4BF}}
+.spDeal{transform-box:fill-box;transform-origin:center;opacity:0;animation:spDealPop .7s cubic-bezier(.2,1.4,.4,1) 7.7s forwards}
+@keyframes spDealPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  .spTruck,.spShipX,.spShipBob,.spCraneHook,.spWheel,.spRoadDash,.spWaves,.spDeal{animation:none!important}
+  .spTruck{transform:translate(905px,487px)}
+  .spCp{fill:#2DD4BF;stroke:#2DD4BF}
+  .spDeal{opacity:1}
+}
+
 </style>
 </head>
 <body>
+
+<!-- ================= WELCOME / SPLASH ================= -->
+<div id="splashScreen">
+  <svg class="spSvg" viewBox="0 0 1200 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#07101c"/><stop offset=".55" stop-color="#11314a"/><stop offset=".8" stop-color="#6e4a2c"/><stop offset="1" stop-color="#b57a41"/>
+      </linearGradient>
+      <linearGradient id="spSea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#17405e"/><stop offset="1" stop-color="#0a1e30"/>
+      </linearGradient>
+      <radialGradient id="spSun" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffd9a0" stop-opacity=".9"/><stop offset=".4" stop-color="#ffb36b" stop-opacity=".35"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="540" fill="url(#spSky)"/>
+    <circle cx="880" cy="300" r="150" fill="url(#spSun)"/>
+    <circle cx="880" cy="300" r="42" fill="#ffdfae"/>
+    <g fill="#ffffff" opacity=".07"><ellipse cx="220" cy="90" rx="120" ry="16"/><ellipse cx="640" cy="60" rx="150" ry="13"/><ellipse cx="1010" cy="120" rx="110" ry="14"/></g>
+    <g stroke="#9fc6e8" stroke-width="2" fill="none" opacity=".55"><path d="M180 120 q10 -8 20 0 q10 8 20 0"/><path d="M262 100 q8 -7 16 0 q8 7 16 0"/></g>
+    <g fill="#0b1826"><rect x="0" y="300" width="1200" height="34"/><rect x="40" y="262" width="18" height="44"/><rect x="72" y="274" width="14" height="32"/><rect x="1080" y="258" width="16" height="48"/><rect x="1112" y="272" width="12" height="34"/></g>
+    <rect x="0" y="334" width="1200" height="62" fill="url(#spSea)"/>
+    <g class="spWaves" stroke="#7fc4e8" stroke-width="2" fill="none" opacity=".4">
+      <path d="M-40 356 q24 -10 48 0 t48 0 t48 0 t48 0 t48 0 t48 0 t48 0"/>
+      <path d="M-20 380 q24 -9 48 0 t48 0 t48 0 t48 0 t48 0 t48 0"/>
+    </g>
+    <g transform="translate(470,296)"><g class="spShipX"><g class="spShipBob">
+      <path d="M0 20 L320 20 L298 56 L30 56 Z" fill="#132636" stroke="#3d5a74"/>
+      <rect x="14" y="0" width="64" height="20" fill="#3f6ea5"/><rect x="82" y="0" width="64" height="20" fill="#7a4a3a"/><rect x="150" y="0" width="64" height="20" fill="#3a7a5c"/><rect x="218" y="0" width="64" height="20" fill="#8a6a2f"/>
+      <rect x="48" y="-20" width="64" height="20" fill="#54606e"/><rect x="116" y="-20" width="64" height="20" fill="#3f6ea5"/><rect x="184" y="-20" width="64" height="20" fill="#7a4a3a"/>
+      <rect x="82" y="-40" width="64" height="20" fill="#3a7a5c"/>
+      <rect x="292" y="-44" width="26" height="64" fill="#1d3448"/><rect x="298" y="-38" width="14" height="8" fill="#9fd8ff"/><rect x="298" y="-26" width="14" height="8" fill="#9fd8ff"/>
+      <path d="M-6 62 q30 8 60 0" stroke="#9fd8ff" fill="none" opacity=".5"/>
+    </g></g></g>
+    <rect x="400" y="392" width="800" height="14" fill="#22364a"/>
+    <g>
+      <rect x="620" y="366" width="66" height="26" fill="#3f6ea5"/><rect x="690" y="366" width="66" height="26" fill="#7a4a3a"/><rect x="655" y="340" width="66" height="26" fill="#3a7a5c"/>
+      <rect x="830" y="366" width="66" height="26" fill="#8a6a2f"/><rect x="900" y="366" width="66" height="26" fill="#54606e"/>
+    </g>
+    <g stroke="#5b7d9c" stroke-width="6" fill="none">
+      <path d="M760 392 L760 210 L900 210"/><path d="M760 250 L700 210" stroke-width="4"/>
+      <path d="M1040 392 L1040 196 L1150 196" stroke-width="5"/>
+    </g>
+    <g class="spCraneHook">
+      <line x1="880" y1="210" x2="880" y2="262" stroke="#9fc6e8" stroke-width="3"/>
+      <rect x="846" y="262" width="68" height="24" fill="#2f6fb2"/>
+    </g>
+    <g>
+      <rect x="1028" y="372" width="150" height="80" fill="#16283a" stroke="#33506e"/>
+      <rect x="1066" y="402" width="64" height="50" fill="#0d1824" stroke="#33506e"/>
+      <rect x="1028" y="362" width="150" height="10" fill="#22364a"/>
+      <line x1="1148" y1="362" x2="1148" y2="322" stroke="#5b7d9c" stroke-width="3"/>
+      <path d="M1148 322 L1176 329 L1148 337 Z" fill="#F5A524"/>
+    </g>
+    <rect x="0" y="452" width="1200" height="88" fill="#0d1319"/>
+    <line x1="0" y1="452" x2="1200" y2="452" stroke="#33506e" stroke-width="3"/>
+    <line class="spRoadDash" x1="0" y1="502" x2="1200" y2="502" stroke="#d8b24a" stroke-width="5" stroke-dasharray="28 22" opacity=".8"/>
+    <g class="spTruck">
+      <rect x="-4" y="-16" width="254" height="9" rx="3" fill="#33475c"/>
+      <rect x="0" y="-82" width="192" height="68" rx="4" fill="#2f6fb2" stroke="#9fc6e8" stroke-width="1.5"/>
+      <g stroke="#ffffff" opacity=".14"><line x1="24" y1="-82" x2="24" y2="-14"/><line x1="56" y1="-82" x2="56" y2="-14"/><line x1="88" y1="-82" x2="88" y2="-14"/><line x1="120" y1="-82" x2="120" y2="-14"/><line x1="152" y1="-82" x2="152" y2="-14"/></g>
+      <text x="12" y="-40" font-family="Segoe UI,system-ui" font-size="15" font-weight="700" letter-spacing="2" fill="#EAF4FF">CONTAINER FLOW</text>
+      <path d="M192 -14 L192 -66 L218 -66 L242 -40 L242 -14 Z" fill="#c7d3de"/>
+      <path d="M198 -60 L216 -60 L232 -42 L198 -42 Z" fill="#22364a"/>
+      <circle cx="34" cy="-2" r="15" fill="#0b0f14" stroke="#46617e" stroke-width="3"/>
+      <circle cx="72" cy="-2" r="15" fill="#0b0f14" stroke="#46617e" stroke-width="3"/>
+      <g class="spWheel"><circle cx="34" cy="-2" r="6" fill="#8fa9c2"/><path d="M34 -12 L34 8 M24 -2 L44 -2 M27 -9 L41 5 M27 5 L41 -9" stroke="#46617e" stroke-width="2"/></g>
+      <g class="spWheel"><circle cx="72" cy="-2" r="6" fill="#8fa9c2"/><path d="M72 -12 L72 8 M62 -2 L82 -2 M65 -9 L79 5 M65 5 L79 -9" stroke="#46617e" stroke-width="2"/></g>
+      <g class="spWheel"><circle cx="210" cy="-2" r="15" fill="#0b0f14" stroke="#46617e" stroke-width="3"/><circle cx="210" cy="-2" r="6" fill="#8fa9c2"/><path d="M210 -12 L210 8 M200 -2 L220 -2 M203 -9 L217 5 M203 5 L217 -9" stroke="#46617e" stroke-width="2"/></g>
+    </g>
+    <g font-family="Segoe UI,system-ui" font-size="13" fill="#B9CBD9" text-anchor="middle">
+      <line x1="130" y1="436" x2="1110" y2="436" stroke="#4DA3FF" stroke-width="2" stroke-dasharray="2 8" opacity=".55"/>
+      <circle class="spCp" style="animation-delay:1.3s" cx="150" cy="436" r="9"/><text x="150" y="418">Заявка</text>
+      <circle class="spCp" style="animation-delay:2.7s" cx="350" cy="436" r="9"/><text x="350" y="418">Перевозчик</text>
+      <circle class="spCp" style="animation-delay:4.1s" cx="550" cy="436" r="9"/><text x="550" y="418">Терминал</text>
+      <circle class="spCp" style="animation-delay:5.5s" cx="750" cy="436" r="9"/><text x="750" y="418">В пути</text>
+      <circle class="spCp" style="animation-delay:6.9s" cx="950" cy="436" r="9"/><text x="950" y="418">Доставка</text>
+      <circle class="spCp" style="animation-delay:8.1s" cx="1108" cy="436" r="9"/><text x="1108" y="418">Прибыль</text>
+    </g>
+    <g class="spDeal">
+      <rect x="884" y="196" width="232" height="92" rx="14" fill="rgba(8,18,28,.88)" stroke="#2DD4BF" stroke-width="1.5"/>
+      <circle cx="916" cy="230" r="15" fill="none" stroke="#2DD4BF" stroke-width="3"/>
+      <path d="M908 230 l6 6 l11 -12" stroke="#2DD4BF" stroke-width="3.5" fill="none"/>
+      <text x="942" y="228" font-family="Segoe UI,system-ui" font-size="17" font-weight="800" fill="#7DF0C8">СДЕЛКА ЗАКРЫТА</text>
+      <text x="942" y="254" font-family="Segoe UI,system-ui" font-size="15" fill="#E8EEF4">прибыль +<tspan id="spProfit">0</tspan> ₽</text>
+      <text x="916" y="276" font-family="Segoe UI,system-ui" font-size="11.5" fill="#8FA3B8">документы · оплата · заказ закрыт</text>
+    </g>
+  </svg>
+  <div class="spUI">
+    <div class="logoMark spLogo"><span style="font-size:30px">🚢</span></div>
+    <div class="spOver">ДОБРО ПОЖАЛОВАТЬ</div>
+    <h1 class="spTitle">CONTAINER <span>FLOW</span></h1>
+    <p class="spSub">Операционный центр контейнерных перевозок.<br>От заявки клиента до прибыли по сделке — одна цепочка. Владелец — <b>Андроник</b>.</p>
+    <div class="spStats">
+      <div class="spStat"><b><span id="spC1">0</span></b><small>активных заказов</small></div>
+      <div class="spStat"><b><span id="spC2">0</span></b><small>контейнеров в работе</small></div>
+      <div class="spStat"><b><span id="spC3">0</span></b><small>завершённых сделок</small></div>
+    </div>
+    <button class="btn pri spEnterBtn" id="spEnter" type="button">Войти в систему ▸</button>
+    <div class="spHint">Заявка → перевозчик → терминал → доставка → документы → прибыль</div>
+  </div>
+  <button id="spSkip" type="button">Пропустить ›</button>
+</div>
+
 <!-- ================= LOGIN ================= -->
 <div id="loginScreen">
   <img class="bgimg" src="assets/container/port.jpg" alt="">
@@ -298,7 +448,7 @@ const CARRIER_STATUSES = [["new", "Новый контакт"], ["checking", "П
 const carrierStatusLabel = id => (CARRIER_STATUSES.find(s => s[0] === id) || ["", id])[1];
 const DOC_CATS = ["Договоры с клиентами", "Договоры с перевозчиками", "Заявки на перевозку", "Транспортные документы", "Поручения экспедитору", "Терминальные заявки", "Пропуска", "Подтверждения въезда/выезда", "Документы на контейнер", "Таможенные документы", "Акты выполненных работ", "Счета", "Платёжные документы", "Фото контейнера", "Фото повреждений", "Прочие документы"];
 const ROLES = {
-  owner: { name: "Владелец компании", icon: "👑", person: "А. Волков" },
+  owner: { name: "Владелец компании", icon: "👑", person: "Андроник" },
   logistician: { name: "Логист", icon: "🧭", person: "Д. Логинов (демо)" },
   manager: { name: "Менеджер по терминалам", icon: "🏗️", person: "М. Терминова (демо)" },
   driver: { name: "Водитель", icon: "🚛", person: "Водитель (демо)" },
@@ -423,7 +573,7 @@ function seedState() {
     { id: "tsk_1", title: "Найти перевозчика по заказу №1001 (2 контейнера)", desc: "Импорт, Терминал №1 → Пушкин. Подходит 40′. Сравнить минимум 2 предложения.", orderId: "ord_101", assigneeRole: "logistician", assigneeName: "Д. Логинов", priority: "high", due: isoPlus(1), status: "open", createdAt: isoPlus(-1), source: "seed" },
     { id: "tsk_2", title: "Пропуск P-1044: водитель ещё не на терминале", desc: "До планового вывоза по заказу №1003 осталось < 3 часов. Связаться с перевозчиком.", orderId: "ord_103", assigneeRole: "manager", assigneeName: "М. Терминова", priority: "high", due: isoPlus(0.1), status: "open", createdAt: isoPlus(-0.4), source: "risk" },
     { id: "tsk_3", title: "Удостоверение водителя В. Самойлова истекает через 12 дней", desc: "Попросить копию нового ВУ у ИП Самойлов.", orderId: "", assigneeRole: "logistician", assigneeName: "Д. Логинов", priority: "normal", due: isoPlus(7), status: "open", createdAt: isoPlus(-2), source: "docs" },
-    { id: "tsk_4", title: "Договор с ООО «БалтЛогистик» истекает через 25 дней", desc: "Подготовить продление ДС-07/26.", orderId: "", assigneeRole: "owner", assigneeName: "А. Волков", priority: "normal", due: isoPlus(20), status: "open", createdAt: isoPlus(-5), source: "docs" }
+    { id: "tsk_4", title: "Договор с ООО «БалтЛогистик» истекает через 25 дней", desc: "Подготовить продление ДС-07/26.", orderId: "", assigneeRole: "owner", assigneeName: "Андроник", priority: "normal", due: isoPlus(20), status: "open", createdAt: isoPlus(-5), source: "docs" }
   ];
   return {
     v: 1, seededAt: nowISO(), savedAt: nowISO(),
@@ -474,7 +624,12 @@ function renderSyncChip() {
   if (side) side.innerHTML = txt + "<br>Обновлено: " + fmtDT(S && S.savedAt);
 }
 function loadState() {
-  try { const raw = localStorage.getItem(LSKEY); if (raw) { S = JSON.parse(raw); if (S && S.company && Array.isArray(S.orders)) return; } } catch (e) {}
+  try { const raw = localStorage.getItem(LSKEY); if (raw) { S = JSON.parse(raw); if (S && S.company && Array.isArray(S.orders)) {
+      let renamed = false;
+      (S.tasks || []).forEach(t => { if (t.assigneeName === "А. Волков") { t.assigneeName = "Андроник"; renamed = true; } });
+      if (renamed) { S.audit = S.audit || []; S.audit.unshift({ id: uid("aud"), at: nowISO(), actor: "Система", role: "system", text: "Владелец: имя обновлено на «Андроник»." }); saveLocal(); }
+      return;
+    } } } catch (e) {}
   S = seedState(); saveLocal();
 }
 
@@ -1828,7 +1983,7 @@ function taskModal() {
   $("#mCancel").addEventListener("click", closeModal);
   $("#mOk").addEventListener("click", () => {
     if (!val("f_title")) { toast("Укажите название задачи"); return; }
-    const names = { logistician: "Д. Логинов", manager: "М. Терминова", owner: "А. Волков" };
+    const names = { logistician: "Д. Логинов", manager: "М. Терминова", owner: "Андроник" };
     addTask({ title: val("f_title"), desc: val("f_desc"), assigneeRole: val("f_role"), assigneeName: names[val("f_role")] || "", priority: val("f_prio"), orderId: val("f_order"), due: val("f_due") ? new Date(val("f_due")).toISOString() : isoPlus(2), source: "manual" });
     audit("Создана задача: " + val("f_title") + ".");
     save(); closeModal(); rerender(); toast("Задача создана");
@@ -2349,14 +2504,56 @@ function init() {
   gs.addEventListener("blur", () => setTimeout(() => { sr.innerHTML = ""; }, 220));
 
   const params = new URLSearchParams(location.search);
-  if (params.get("guest") === "1") enterRole("owner");
-  else if (ROLE && ROLES[ROLE]) enterRole(ROLE);
+  pendingRole = params.get("guest") === "1" ? "owner" : (ROLE && ROLES[ROLE] ? ROLE : null);
+  splashCounters();
+  const spEnter = $("#spEnter"), spSkip = $("#spSkip"), spEl = $("#splashScreen");
+  if (spEnter) spEnter.addEventListener("click", dismissSplash);
+  if (spSkip) spSkip.addEventListener("click", dismissSplash);
+  if (spEl) spEl.addEventListener("click", e => { if (e.target === spEl) dismissSplash(); });
+  setTimeout(dismissSplash, 11000);
 
   warmServer();
   pullServer().then(() => { if ($("#appShell").classList.contains("on")) rerender(); });
   setInterval(() => { if (S && ROLE) { updateBell(); } }, 30000);
 }
+
+/* ================= welcome splash ================= */
+let splashDone = false;
+let pendingRole = null;
+function dismissSplash() {
+  if (splashDone) return;
+  splashDone = true;
+  const sp = $("#splashScreen");
+  if (!sp) return;
+  sp.classList.add("gone");
+  setTimeout(() => {
+    sp.style.display = "none";
+    if (pendingRole && ROLES[pendingRole]) enterRole(pendingRole);
+  }, 650);
+}
+function splashCounters() {
+  const targets = [
+    ["#spC1", S ? S.orders.filter(o => o.status === "active" && o.stage !== "closed").length : 0],
+    ["#spC2", S ? S.orders.reduce((a, o) => a + o.containers.length, 0) : 0],
+    ["#spC3", S ? S.orders.filter(o => o.stage === "closed").length : 0]
+  ];
+  const fmt = n => new Intl.NumberFormat("ru-RU").format(n);
+  targets.forEach(pair => {
+    const el = $(pair[0]); const to = pair[1];
+    if (!el) return;
+    const t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 1600); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  const pf = $("#spProfit");
+  if (pf) setTimeout(() => {
+    const t0 = performance.now(); const to = 48600;
+    const step = t => { const p = Math.min(1, (t - t0) / 1200); pf.textContent = fmt(Math.round(to * p)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }, 7700);
+}
+
 document.addEventListener("DOMContentLoaded", init);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ead03bfca693eb',t:'MTc5ODA2NTA1NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ead03bfca693eb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ead92c9ae493eb',t:'MTc5ODA2NTQyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ead92c9ae493eb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
