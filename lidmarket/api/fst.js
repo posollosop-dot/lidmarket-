@@ -1,6 +1,7 @@
 // FASTENER PRO single-function router (Vercel Hobby allows 12 functions):
 // GET  /api/fst?mode=state   -> demo state for the current role
 // POST /api/fst?mode=action  -> {action, ...} business operations
+// GET|POST /api/fst?mode=control-state -> CONTROL SPACE state document
 import { getSql, sendJson, readJson, getAuthUser } from "../lib/_db.js";
 import { ensureFastener, getStaffForRoleF, FST_ROLES } from "../lib/_fastener.js";
 import { buildFastenerState, handleFastenerAction } from "../lib/_fastener_ops.js";
@@ -58,6 +59,18 @@ const ROLE_MAP = {
   admin: "owner", teacher: "sales", student: "client", mechanic: "picker", master: "warehouse",
 };
 
+let controlEnsured = null;
+function ensureControlTable(sql) {
+  if (!controlEnsured) {
+    controlEnsured = sql`CREATE TABLE IF NOT EXISTS control_state (
+      workspace_id BIGINT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+      state JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`;
+  }
+  return controlEnsured;
+}
+
 export default async function handler(req, res) {
   const url = new URL(req.url, "http://x");
   const mode = url.searchParams.get("mode") || "state";
@@ -66,12 +79,32 @@ export default async function handler(req, res) {
   const isPhuket = mode === "phuket-state" || mode === "phuket-action";
   const isGrain = mode === "grain-state" || mode === "grain-action";
   const isAutoImp = mode === "autoimp-state" || mode === "autoimp-action";
+  const isControl = mode === "control-state";
   const sql = getSql();
   if (!sql) return sendJson(res, 503, { ok: false, error: "База данных не настроена (нет DATABASE_URL)." });
   try {
-    if (mode === "warm") { await sql`SELECT 1`; return sendJson(res, 200, { ok: true, warm: true }); }
+    if (mode === "warm" || (mode === "control-state" && url.searchParams.get("warm"))) { await sql`SELECT 1`; return sendJson(res, 200, { ok: true, warm: true }); }
     const auth = await getAuthUser(req);
     if (!auth) return sendJson(res, 401, { ok: false, error: "Вы не вошли." });
+    if (isControl) {
+      await ensureControlTable(sql);
+      const wid = auth.workspace.id;
+      if (req.method === "GET" && mode === "control-state") {
+        const [row] = await sql`SELECT state, updated_at FROM control_state WHERE workspace_id = ${wid}`;
+        return sendJson(res, 200, { ok: true, state: row ? row.state : null, updatedAt: row ? row.updated_at : null });
+      }
+      if (req.method === "POST" && mode === "control-state") {
+        let body;
+        try { body = await readJson(req); } catch { return sendJson(res, 400, { ok: false, error: "Некорректные данные." }); }
+        const state = body && body.state;
+        if (!state || typeof state !== "object" || !Array.isArray(state.employees)) return sendJson(res, 400, { ok: false, error: "Некорректное состояние пространства." });
+        if (JSON.stringify(state).length > 900000) return sendJson(res, 413, { ok: false, error: "Слишком большие данные пространства." });
+        await sql`INSERT INTO control_state (workspace_id, state) VALUES (${wid}, ${state})
+          ON CONFLICT (workspace_id) DO UPDATE SET state = EXCLUDED.state, updated_at = now()`;
+        return sendJson(res, 200, { ok: true });
+      }
+      return sendJson(res, 405, { ok: false, error: "Метод не поддерживается." });
+    }
     if (isBeauty) {
       const bbiz = await ensureBeauty(sql, auth.workspace.id);
       const brole = BEAUTY_ROLES.includes(auth.user.demo_role) ? auth.user.demo_role : (BEAUTY_ROLE_MAP[auth.user.demo_role] || "owner");
