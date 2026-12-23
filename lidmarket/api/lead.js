@@ -1,7 +1,7 @@
 // Vercel serverless function: POST /api/lead
 // Saves the lead to Neon Postgres (if DATABASE_URL is set) and forwards it to Telegram.
 // Env vars (Vercel -> Settings -> Environment Variables):
-//   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, DATABASE_URL
+//   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, DATABASE_URL, LEAD_API_KEY
 import { neon } from "@neondatabase/serverless";
 import formidable from "formidable";
 import { readFile } from "node:fs/promises";
@@ -105,6 +105,34 @@ async function sendTelegramDocument(buffer, filename, mime, caption) {
   }
 }
 
+// Forwards the lead to the external lead bot (leadmarket.spru.run).
+// Returns the bot's lead id, or "" if LEAD_API_KEY is not configured / bot rejected it.
+async function forwardLead(lead) {
+  const key = process.env.LEAD_API_KEY;
+  if (!key) return "";
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const resp = await fetch("https://leadmarket.spru.run/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-lead-key": key },
+      body: JSON.stringify({
+        name: lead.name,
+        contact: lead.contact,
+        need: lead.need,
+        description: lead.description,
+        source: lead.utmSource || "site",
+      }),
+      signal: ctrl.signal,
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(`Lead bot HTTP ${resp.status}`);
+    return data && data.id != null ? String(data.id) : "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { ok: false, error: "Метод не поддерживается." });
 
@@ -170,8 +198,17 @@ export default async function handler(req, res) {
     tableReady = null;
   }
 
+  // 2) Lead bot — best-effort. If it accepts the lead, its id becomes the client-facing number.
+  let botId = "";
+  try {
+    botId = await forwardLead(lead);
+  } catch (e) {
+    console.error("Lead bot forward failed:", e.message);
+  }
+  const clientNumber = botId || number;
+
   if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) {
-    if (process.env.DATABASE_URL) return send(res, 200, { ok: true, number });
+    if (process.env.DATABASE_URL || botId) return send(res, 200, { ok: true, number: clientNumber });
     return send(res, 503, { ok: false, error: "Форма ещё не настроена на сервере (нет переменных окружения)." });
   }
 
@@ -197,8 +234,9 @@ export default async function handler(req, res) {
     if (fileBuffer) await sendTelegramDocument(fileBuffer, fileName, fileMime, `Файл к заявке ${number}`);
   } catch (e) {
     console.error("Telegram send failed:", e.message);
+    if (botId) return send(res, 200, { ok: true, number: clientNumber });
     return send(res, 502, { ok: false, error: "Не удалось доставить заявку. Попробуйте ещё раз чуть позже." });
   }
 
-  return send(res, 200, { ok: true, number });
+  return send(res, 200, { ok: true, number: clientNumber });
 }
