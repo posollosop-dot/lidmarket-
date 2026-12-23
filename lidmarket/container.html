@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CONTAINER FLOW — операционная платформа контейнерных перевозок</title>
 <meta name="description" content="Единая цифровая система управления контейнерными перевозками: заказы, диспетчерская, терминалы, таможня, финансы.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=mc7CI1GGPq4FBYPJsSKgkVw_v-ecfKTN3RSxbq0zXLAmng9vStIyPYa2zzO8amfsEVzbSplXlVxtBGLSiOXlFzVpJQDOcrnGl27BQ5Mdu-2rTy3rejqg4UBUxPVu38WhyhUmsxLcGIsjRwJdsPjRag" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=M0jBW2MkHodkhlEK63BEmOd-Lf4Ump-iYGjT49Xcv3iuAgZYBhloeZK-52HYJ7DYOxHSaKS9k_KRSUiTWyJkdPj0iH5qa6NJqHvEUXvXoj_WrizH5mK6SLxoMmr2PLLbe4QctBI3SULRWH0Xe4BVZg" charset="UTF-8"></script><style>
 :root{
   --bg:#0B0F14; --bg2:#10161E; --panel:#141C25; --panel2:#18212C; --line:#243142; --line2:#2E3E52;
   --ink:#E8EEF4; --mut:#8FA3B8; --dim:#5E7186;
@@ -71,6 +71,15 @@ b,strong{font-weight:700}
 .avatar{width:31px;height:31px;border-radius:50%;background:linear-gradient(145deg,#2563EB,#0E9C8A);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex:none}
 .userChip small{display:block;color:var(--mut);font-size:11px;line-height:1.2}
 .userChip b{font-size:13px;line-height:1.2}
+.userChip{cursor:pointer;font-family:inherit;color:var(--ink)}
+.roleMenu{position:absolute;right:0;top:calc(100% + 8px);width:min(330px,92vw);background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);padding:8px;z-index:150}
+.rmHead{font-size:11px;letter-spacing:.18em;color:var(--dim);font-weight:700;padding:6px 10px 8px;text-transform:uppercase}
+.rmItem{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:none;border-radius:11px;padding:10px;cursor:pointer;color:var(--ink);font-family:inherit}
+.rmItem:hover{background:var(--panel2)}
+.rmItem.on{background:rgba(77,163,255,.1)}
+.rmItem b{display:block;font-size:14px}
+.rmItem small{display:block;color:var(--mut);font-size:12px;line-height:1.45}
+.ric2{font-size:20px;flex:none}
 .content{padding:22px;max-width:1560px;margin:0 auto}
 .pageHead{margin-bottom:18px}
 .pageHead .over{font-size:11px;letter-spacing:.26em;color:var(--acc2);font-weight:700;text-transform:uppercase}
@@ -430,7 +439,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
           <input class="inp" id="globalSearch" placeholder="🔎 Поиск: заказ, контейнер, клиент…" style="width:240px;padding:8px 12px">
           <button class="iconBtn" id="bellBtn" title="Уведомления и задачи">🔔<span class="bellCnt hidden" id="bellCnt">0</span></button>
           <button class="iconBtn" id="themeBtn" title="Светлая / тёмная тема">◐</button>
-          <div class="userChip"><div class="avatar" id="userAvatar">ВК</div><div><b id="userName">Владелец</b><small id="userRole">owner</small></div></div>
+          <div style="position:relative"><button class="userChip" id="userChipBtn" type="button" title="Сменить роль (демо)"><span class="avatar" id="userAvatar">А</span><span style="text-align:left"><b id="userName">Андроник</b><small id="userRole">Владелец компании</small></span><span class="dim" style="font-size:12px">▾</span></button><div id="roleMenu" class="roleMenu hidden"></div></div>
         </div>
       </div>
       <div id="searchResults" style="padding:0 22px"></div>
@@ -486,8 +495,8 @@ const carrierStatusLabel = id => (CARRIER_STATUSES.find(s => s[0] === id) || [""
 const DOC_CATS = ["Договоры с клиентами", "Договоры с перевозчиками", "Заявки на перевозку", "Транспортные документы", "Поручения экспедитору", "Терминальные заявки", "Пропуска", "Подтверждения въезда/выезда", "Документы на контейнер", "Таможенные документы", "Акты выполненных работ", "Счета", "Платёжные документы", "Фото контейнера", "Фото повреждений", "Прочие документы"];
 const ROLES = {
   owner: { name: "Владелец компании", icon: "👑", person: "Андроник" },
-  logistician: { name: "Логист", icon: "🧭", person: "Д. Логинов (демо)" },
-  manager: { name: "Менеджер по терминалам", icon: "🏗️", person: "М. Терминова (демо)" },
+  logistician: { name: "Логист", icon: "🧭", person: "Дмитрий Логинов" },
+  manager: { name: "Менеджер по терминалам", icon: "🏗️", person: "Марина Терминова" },
   driver: { name: "Водитель", icon: "🚛", person: "Водитель (демо)" },
   client: { name: "Клиент", icon: "📦", person: "Клиент (демо)" }
 };
@@ -553,7 +562,7 @@ function seedState() {
   const orders = [
     {
       id: "ord_101", no: "1001", clientId: "cl_test", reqId: "req_1", type: "import", stage: "search", stageSince: isoPlus(-1), status: "active",
-      responsibleLog: "Д. Логинов", responsibleMgr: "М. Терминова",
+      responsibleLog: "Дмитрий Логинов", responsibleMgr: "Марина Терминова",
       route: { from: "Порт СПб — Терминал №1", to: "Склад получателя, г. Пушкин, ул. Промышленная, 8" },
       vessel: { name: "MV NORDIC STAR", voyage: "2417E", eta: isoPlus(2), bl: "NGBL-4471", booking: "BK441908", line: "Maersk (демо)", shipper: "Shenzhen Parts Co. (демо)", consignee: "ООО «Тест Импорт»", forwarder: "—", pol: "Шэньчжэнь (CNSZX)", pod: "Санкт-Петербург (RU LED)", broker: "ООО «Таможенный брокер Север» (демо)" },
       freeUntil: isoPlus(12), emptyReturnDate: isoPlus(20),
@@ -563,11 +572,11 @@ function seedState() {
       ],
       fin: { revPlan: 150000, revFact: 150000, carrierCostPlan: 0, carrierCostFact: 0, extras: [], payClient: "sent", payCarrier: "awaiting" },
       offersViewed: false, createdAt: isoPlus(-3),
-      events: mkEvents([[-3, "Заявка клиента принята (импорт, 2×40′).", "info"], [-2.6, "Заявка согласована, создана карточка заказа №1001.", "ok"], [-1.2, "Судно MV NORDIC STAR, ETA через 2 дня. Бесплатное хранение — 12 дней после прибытия.", "info"], [-0.5, "Таможенные дела открыты по обоим контейнерам.", "info", "М. Терминова"]])
+      events: mkEvents([[-3, "Заявка клиента принята (импорт, 2×40′).", "info"], [-2.6, "Заявка согласована, создана карточка заказа №1001.", "ok"], [-1.2, "Судно MV NORDIC STAR, ETA через 2 дня. Бесплатное хранение — 12 дней после прибытия.", "info"], [-0.5, "Таможенные дела открыты по обоим контейнерам.", "info", "Марина Терминова"]])
     },
     {
       id: "ord_102", no: "1002", clientId: "cl_north", reqId: "", type: "export", stage: "transit", stageSince: isoPlus(-1), status: "active",
-      responsibleLog: "Д. Логинов", responsibleMgr: "М. Терминова",
+      responsibleLog: "Дмитрий Логинов", responsibleMgr: "Марина Терминова",
       route: { from: "Склад отправителя, г. Вологда", to: "Порт СПб — Терминал №2 (экспорт)" },
       vessel: { name: "MV BALTIC WAVE", voyage: "2409W", eta: isoPlus(6), bl: "EXBL-2210", booking: "BK441512", line: "MSC (демо)", shipper: "ООО «СеверЛогистик»", consignee: "Buyer GmbH (демо)", forwarder: "—", pol: "Санкт-Петербург", pod: "Гданьск", broker: "ООО «Таможенный брокер Север» (демо)" },
       freeUntil: "", emptyReturnDate: "",
@@ -578,14 +587,14 @@ function seedState() {
     },
     {
       id: "ord_103", no: "1003", clientId: "cl_rite", reqId: "", type: "domestic", stage: "ready", stageSince: isoPlus(-0.4), status: "active",
-      responsibleLog: "Д. Логинов", responsibleMgr: "М. Терминова",
+      responsibleLog: "Дмитрий Логинов", responsibleMgr: "Марина Терминова",
       route: { from: "Порт СПб — Терминал №1", to: "Распредцентр «Ритейл», пос. Шушары" },
       vessel: { name: "—", voyage: "", eta: "", bl: "BL-9917", booking: "", line: "—", shipper: "—", consignee: "ООО «Ритейл Групп»", forwarder: "—", pol: "", pod: "", broker: "—" },
       freeUntil: isoPlus(3), emptyReturnDate: isoPlus(9),
       containers: [{ id: "cnt_103a", no: "EITU 331 908-2", seal: "CN-771200", size: "40", type: "Dry", weight: 12800, cargo: "Бытовая техника", status: "pass_issued", customsStatus: "released", releaseOk: true, terminalId: "trm_1", passNo: "P-1044", pickupPlan: isoPlus(0.15), carrierId: "car_2", driverId: "drv_2", vehicleId: "veh_3", offerPrice: 39500, emptyReturn: "" }],
       fin: { revPlan: 86000, revFact: 86000, carrierCostPlan: 39500, carrierCostFact: 39500, extras: [{ label: "Простой у терминала (1,5 ч)", amount: 3000, kind: "expense", fact: true }], payClient: "paid", payCarrier: "awaiting" },
       offersViewed: true, createdAt: isoPlus(-6),
-      events: mkEvents([[-6, "Заказ создан по постоянной заявке клиента.", "info"], [-1, "Пропуск P-1044 получен, водитель предупреждён.", "ok", "М. Терминова"], [-0.4, "⚠ Внимание: до планового вывоза < 3 часов, водитель ещё не на терминале.", "warn", "Система"]])
+      events: mkEvents([[-6, "Заказ создан по постоянной заявке клиента.", "info"], [-1, "Пропуск P-1044 получен, водитель предупреждён.", "ok", "Марина Терминова"], [-0.4, "⚠ Внимание: до планового вывоза < 3 часов, водитель ещё не на терминале.", "warn", "Система"]])
     }
   ];
   const requests = [
@@ -594,22 +603,22 @@ function seedState() {
     { id: "req_3", clientId: "cl_north", source: "messenger", serviceType: "Экспортная перевозка", routeFrom: "Вологда", routeTo: "Порт СПб", count: 3, contType: "40′ Dry", date: isoPlus(11), requirements: "Пиломатериалы, крепление в контейнере.", estCost: 260000, comment: "Три контейнера одной отправкой.", status: "agree", createdAt: isoPlus(-1), orderId: "" }
   ];
   const termOps = [
-    { id: "top_1", orderId: "ord_103", containerId: "cnt_103a", terminalId: "trm_1", opType: "import_pickup", driverId: "drv_2", vehicleId: "veh_3", carrierId: "car_2", truckPlate: "С789КХ 178", trailerPlate: "ТО 3390 78", reqNo: "ТР-5541", passNo: "P-1044", permitNo: "", entryAt: "", window: isoPlus(0.15), exitAt: "", status: "pass_got", responsible: "М. Терминова", journal: [{ at: isoPlus(-1), text: "Заявка на терминал отправлена.", actor: "М. Терминова" }, { at: isoPlus(-0.8), text: "Получено подтверждение, пропуск P-1044 передан логисту.", actor: "Терминал (демо)" }], createdAt: isoPlus(-1) }
+    { id: "top_1", orderId: "ord_103", containerId: "cnt_103a", terminalId: "trm_1", opType: "import_pickup", driverId: "drv_2", vehicleId: "veh_3", carrierId: "car_2", truckPlate: "С789КХ 178", trailerPlate: "ТО 3390 78", reqNo: "ТР-5541", passNo: "P-1044", permitNo: "", entryAt: "", window: isoPlus(0.15), exitAt: "", status: "pass_got", responsible: "Марина Терминова", journal: [{ at: isoPlus(-1), text: "Заявка на терминал отправлена.", actor: "Марина Терминова" }, { at: isoPlus(-0.8), text: "Получено подтверждение, пропуск P-1044 передан логисту.", actor: "Терминал (демо)" }], createdAt: isoPlus(-1) }
   ];
   const customs = [
-    { id: "cus_1", orderId: "ord_101", containerId: "cnt_101a", origin: "Китай", dest: "Россия", shipper: "Shenzhen Parts Co.", consignee: "ООО «Тест Импорт»", declarant: "ООО «Тест Импорт»", broker: "ООО «Таможенный брокер Север» (демо)", status: "in_check", declNo: "10216170/240326/0011223 (демо)", declDate: isoPlus(-1), docsList: ["Коносамент", "Инвойс", "Упаковочный лист", "Декларация"], remarks: "Запрошена доп. спецификация по оборудованию.", responsible: "М. Терминова", history: [{ at: isoPlus(-2), text: "Документы переданы брокеру." }, { at: isoPlus(-1), text: "Декларация подана, идёт проверка." }] },
-    { id: "cus_2", orderId: "ord_101", containerId: "cnt_101b", origin: "Китай", dest: "Россия", shipper: "Shenzhen Parts Co.", consignee: "ООО «Тест Импорт»", declarant: "ООО «Тест Импорт»", broker: "ООО «Таможенный брокер Север» (демо)", status: "collecting", declNo: "", declDate: "", docsList: ["Коносамент", "Сертификат соответствия"], remarks: "Ждём сертификат от отправителя.", responsible: "М. Терминова", history: [{ at: isoPlus(-1), text: "Открыто таможенное дело, собираются документы." }] },
-    { id: "cus_3", orderId: "ord_103", containerId: "cnt_103a", origin: "Турция", dest: "Россия", shipper: "—", consignee: "ООО «Ритейл Групп»", declarant: "ООО «Ритейл Групп»", broker: "ООО «Таможенный брокер Север» (демо)", status: "released", declNo: "10216170/240320/0009871 (демо)", declDate: isoPlus(-3), docsList: ["Коносамент", "Инвойс", "Упаковочный лист"], remarks: "Выпуск разрешён.", responsible: "М. Терминова", history: [{ at: isoPlus(-3), text: "Выпуск разрешён." }] }
+    { id: "cus_1", orderId: "ord_101", containerId: "cnt_101a", origin: "Китай", dest: "Россия", shipper: "Shenzhen Parts Co.", consignee: "ООО «Тест Импорт»", declarant: "ООО «Тест Импорт»", broker: "ООО «Таможенный брокер Север» (демо)", status: "in_check", declNo: "10216170/240326/0011223 (демо)", declDate: isoPlus(-1), docsList: ["Коносамент", "Инвойс", "Упаковочный лист", "Декларация"], remarks: "Запрошена доп. спецификация по оборудованию.", responsible: "Марина Терминова", history: [{ at: isoPlus(-2), text: "Документы переданы брокеру." }, { at: isoPlus(-1), text: "Декларация подана, идёт проверка." }] },
+    { id: "cus_2", orderId: "ord_101", containerId: "cnt_101b", origin: "Китай", dest: "Россия", shipper: "Shenzhen Parts Co.", consignee: "ООО «Тест Импорт»", declarant: "ООО «Тест Импорт»", broker: "ООО «Таможенный брокер Север» (демо)", status: "collecting", declNo: "", declDate: "", docsList: ["Коносамент", "Сертификат соответствия"], remarks: "Ждём сертификат от отправителя.", responsible: "Марина Терминова", history: [{ at: isoPlus(-1), text: "Открыто таможенное дело, собираются документы." }] },
+    { id: "cus_3", orderId: "ord_103", containerId: "cnt_103a", origin: "Турция", dest: "Россия", shipper: "—", consignee: "ООО «Ритейл Групп»", declarant: "ООО «Ритейл Групп»", broker: "ООО «Таможенный брокер Север» (демо)", status: "released", declNo: "10216170/240320/0009871 (демо)", declDate: isoPlus(-3), docsList: ["Коносамент", "Инвойс", "Упаковочный лист"], remarks: "Выпуск разрешён.", responsible: "Марина Терминова", history: [{ at: isoPlus(-3), text: "Выпуск разрешён." }] }
   ];
   const docs = [
     { id: "doc_1", name: "Договор транспортной экспедиции №14/26", cat: "Договоры с клиентами", orderId: "", clientId: "cl_test", carrierId: "", driverId: "", terminalId: "", number: "14/26", issuedAt: isoPlus(-240), validUntil: isoPlus(120), version: 1, addedBy: "Владелец (демо)", addedAt: isoPlus(-240), size: "— (метаданные)" },
     { id: "doc_2", name: "Поручение экспедитору по заказу №1001", cat: "Поручения экспедитору", orderId: "ord_101", clientId: "", carrierId: "", driverId: "", terminalId: "", number: "ПЭ-1001", issuedAt: isoPlus(-3), validUntil: "", version: 1, addedBy: "Логист (демо)", addedAt: isoPlus(-3), size: "— (метаданные)" },
-    { id: "doc_3", name: "Пропуск P-1044 (Северный терминал №1)", cat: "Пропуска", orderId: "ord_103", clientId: "", carrierId: "car_2", driverId: "drv_2", terminalId: "trm_1", number: "P-1044", issuedAt: isoPlus(-1), validUntil: isoPlus(0.15), version: 1, addedBy: "М. Терминова", addedAt: isoPlus(-1), size: "— (метаданные)" }
+    { id: "doc_3", name: "Пропуск P-1044 (Северный терминал №1)", cat: "Пропуска", orderId: "ord_103", clientId: "", carrierId: "car_2", driverId: "drv_2", terminalId: "trm_1", number: "P-1044", issuedAt: isoPlus(-1), validUntil: isoPlus(0.15), version: 1, addedBy: "Марина Терминова", addedAt: isoPlus(-1), size: "— (метаданные)" }
   ];
   const tasks = [
-    { id: "tsk_1", title: "Найти перевозчика по заказу №1001 (2 контейнера)", desc: "Импорт, Терминал №1 → Пушкин. Подходит 40′. Сравнить минимум 2 предложения.", orderId: "ord_101", assigneeRole: "logistician", assigneeName: "Д. Логинов", priority: "high", due: isoPlus(1), status: "open", createdAt: isoPlus(-1), source: "seed" },
-    { id: "tsk_2", title: "Пропуск P-1044: водитель ещё не на терминале", desc: "До планового вывоза по заказу №1003 осталось < 3 часов. Связаться с перевозчиком.", orderId: "ord_103", assigneeRole: "manager", assigneeName: "М. Терминова", priority: "high", due: isoPlus(0.1), status: "open", createdAt: isoPlus(-0.4), source: "risk" },
-    { id: "tsk_3", title: "Удостоверение водителя В. Самойлова истекает через 12 дней", desc: "Попросить копию нового ВУ у ИП Самойлов.", orderId: "", assigneeRole: "logistician", assigneeName: "Д. Логинов", priority: "normal", due: isoPlus(7), status: "open", createdAt: isoPlus(-2), source: "docs" },
+    { id: "tsk_1", title: "Найти перевозчика по заказу №1001 (2 контейнера)", desc: "Импорт, Терминал №1 → Пушкин. Подходит 40′. Сравнить минимум 2 предложения.", orderId: "ord_101", assigneeRole: "logistician", assigneeName: "Дмитрий Логинов", priority: "high", due: isoPlus(1), status: "open", createdAt: isoPlus(-1), source: "seed" },
+    { id: "tsk_2", title: "Пропуск P-1044: водитель ещё не на терминале", desc: "До планового вывоза по заказу №1003 осталось < 3 часов. Связаться с перевозчиком.", orderId: "ord_103", assigneeRole: "manager", assigneeName: "Марина Терминова", priority: "high", due: isoPlus(0.1), status: "open", createdAt: isoPlus(-0.4), source: "risk" },
+    { id: "tsk_3", title: "Удостоверение водителя В. Самойлова истекает через 12 дней", desc: "Попросить копию нового ВУ у ИП Самойлов.", orderId: "", assigneeRole: "logistician", assigneeName: "Дмитрий Логинов", priority: "normal", due: isoPlus(7), status: "open", createdAt: isoPlus(-2), source: "docs" },
     { id: "tsk_4", title: "Договор с ООО «БалтЛогистик» истекает через 25 дней", desc: "Подготовить продление ДС-07/26.", orderId: "", assigneeRole: "owner", assigneeName: "Андроник", priority: "normal", due: isoPlus(20), status: "open", createdAt: isoPlus(-5), source: "docs" }
   ];
   return {
@@ -662,9 +671,9 @@ function renderSyncChip() {
 }
 function loadState() {
   try { const raw = localStorage.getItem(LSKEY); if (raw) { S = JSON.parse(raw); if (S && S.company && Array.isArray(S.orders)) {
-      let renamed = false;
-      (S.tasks || []).forEach(t => { if (t.assigneeName === "А. Волков") { t.assigneeName = "Андроник"; renamed = true; } });
-      if (renamed) { S.audit = S.audit || []; S.audit.unshift({ id: uid("aud"), at: nowISO(), actor: "Система", role: "system", text: "Владелец: имя обновлено на «Андроник»." }); saveLocal(); }
+      const before = JSON.stringify(S);
+      const after = before.split("А. Волков").join("Андроник").split("Д. Логинов").join("Дмитрий Логинов").split("М. Терминова").join("Марина Терминова");
+      if (after !== before) { S = JSON.parse(after); S.audit = S.audit || []; S.audit.unshift({ id: uid("aud"), at: nowISO(), actor: "Система", role: "system", text: "Имена команды обновлены: Андроник · Дмитрий Логинов · Марина Терминова." }); saveLocal(); }
       return;
     } } } catch (e) {}
   S = seedState(); saveLocal();
@@ -2020,7 +2029,7 @@ function taskModal() {
   $("#mCancel").addEventListener("click", closeModal);
   $("#mOk").addEventListener("click", () => {
     if (!val("f_title")) { toast("Укажите название задачи"); return; }
-    const names = { logistician: "Д. Логинов", manager: "М. Терминова", owner: "Андроник" };
+    const names = { logistician: "Дмитрий Логинов", manager: "Марина Терминова", owner: "Андроник" };
     addTask({ title: val("f_title"), desc: val("f_desc"), assigneeRole: val("f_role"), assigneeName: names[val("f_role")] || "", priority: val("f_prio"), orderId: val("f_order"), due: val("f_due") ? new Date(val("f_due")).toISOString() : isoPlus(2), source: "manual" });
     audit("Создана задача: " + val("f_title") + ".");
     save(); closeModal(); rerender(); toast("Задача создана");
@@ -2163,7 +2172,7 @@ function renderDriverCab(main) {
 }
 function wireDriverSelect() {
   const selEl = $("#drvSelect");
-  if (selEl) selEl.addEventListener("change", () => { localStorage.setItem("cf_driver", selEl.value); renderDriverCab(main0()); });
+  if (selEl) selEl.addEventListener("change", () => { localStorage.setItem("cf_driver", selEl.value); renderDriverCab(main0()); if (ROLE === "driver") updateUserChip(); });
 }
 
 /* ================= client cabinet (§13) ================= */
@@ -2201,7 +2210,7 @@ function renderClientCab(main) {
 }
 function wireClientSelect() {
   const selEl = $("#clientSelect");
-  if (selEl) selEl.addEventListener("change", () => { localStorage.setItem("cf_client", selEl.value); renderClientCab(main0()); });
+  if (selEl) selEl.addEventListener("change", () => { localStorage.setItem("cf_client", selEl.value); renderClientCab(main0()); if (ROLE === "client") updateUserChip(); });
 }
 
 /* ================= AI assistant (§16.4, rule-based) ================= */
@@ -2480,18 +2489,45 @@ function go(view) {
   window.scrollTo({ top: 0 });
 }
 function rerender() { if ($("#appShell").classList.contains("on")) go(VIEW); }
+function updateUserChip() {
+  const r = ROLES[ROLE] || ROLES.owner;
+  let person = r.person;
+  if (ROLE === "driver") { const d = byId(S.drivers, localStorage.getItem("cf_driver") || ""); if (d) person = d.name; }
+  if (ROLE === "client") { const c = byId(S.clients, localStorage.getItem("cf_client") || ""); if (c) person = c.name; }
+  const un = $("#userName"), ur = $("#userRole"), ua = $("#userAvatar");
+  if (un) un.textContent = person;
+  if (ur) ur.textContent = r.name;
+  if (ua) ua.textContent = initials(person);
+}
+function buildRoleMenu() {
+  const menu = $("#roleMenu"); if (!menu) return;
+  const descs = { owner: "Вся компания: главная, финансы, аналитика", logistician: "Заказы, диспетчерская, перевозчики, документы", manager: "Терминалы, пропуски, таможня, документы", driver: "Только свои задания с телефона", client: "Только свои заказы и счета" };
+  menu.innerHTML = '<div class="rmHead">Сменить роль · демо-режим</div>' + Object.entries(ROLES).map(pair => {
+    const key = pair[0], r = pair[1];
+    let person = r.person;
+    if (key === "driver") { const d = byId(S.drivers, localStorage.getItem("cf_driver") || ""); if (d) person = d.name; }
+    if (key === "client") { const c = byId(S.clients, localStorage.getItem("cf_client") || ""); if (c) person = c.name; }
+    return '<button class="rmItem' + (ROLE === key ? " on" : "") + '" data-role-switch="' + key + '"><span class="ric2">' + r.icon + '</span><span style="flex:1;min-width:0"><b>' + esc(person) + '</b><small>' + esc(r.name) + " · " + esc(descs[key]) + "</small></span>" + (ROLE === key ? '<span class="grn">●</span>' : "") + "</button>";
+  }).join("");
+  $$("[data-role-switch]", menu).forEach(b => b.addEventListener("click", () => switchRole(b.dataset.roleSwitch)));
+}
+function switchRole(role) {
+  const menu = $("#roleMenu"); if (menu) menu.classList.add("hidden");
+  if (!ROLES[role] || role === ROLE) return;
+  ROLE = role;
+  try { localStorage.setItem("cf_role", role); } catch (e) {}
+  audit("Смена роли (демо): теперь " + ROLES[role].name + ".");
+  save();
+  updateUserChip();
+  go(defaultView());
+  toast("Роль: " + ROLES[role].name + " — " + ($("#userName") ? $("#userName").textContent : ""));
+}
 function enterRole(role) {
   ROLE = role;
   try { localStorage.setItem("cf_role", role); } catch (e) {}
   $("#loginScreen").style.display = "none";
   $("#appShell").classList.add("on");
-  const r = ROLES[role] || ROLES.owner;
-  let person = r.person;
-  if (role === "driver") { const d = byId(S.drivers, localStorage.getItem("cf_driver") || ""); if (d) person = d.name; }
-  if (role === "client") { const c = byId(S.clients, localStorage.getItem("cf_client") || ""); if (c) person = c.name; }
-  $("#userName").textContent = person;
-  $("#userRole").textContent = r.name;
-  $("#userAvatar").textContent = initials(person);
+  updateUserChip();
   go(defaultView());
 }
 function logout() {
@@ -2509,6 +2545,11 @@ function init() {
     card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enterRole(card.dataset.login); } });
   });
   $("#btnLogout").addEventListener("click", logout);
+  const chipBtn = $("#userChipBtn"), roleMenu = $("#roleMenu");
+  if (chipBtn && roleMenu) {
+    chipBtn.addEventListener("click", e => { e.stopPropagation(); buildRoleMenu(); roleMenu.classList.toggle("hidden"); });
+    document.addEventListener("click", e => { if (!roleMenu.contains(e.target)) roleMenu.classList.add("hidden"); });
+  }
   $("#bellBtn").addEventListener("click", () => go("tasks"));
   $("#themeBtn").addEventListener("click", () => {
     const cur = document.documentElement.dataset.theme === "light" ? "" : "light";
@@ -2592,5 +2633,5 @@ function splashCounters() {
 
 document.addEventListener("DOMContentLoaded", init);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eaee291972635f',t:'MTc5ODA2NjI3OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eaee291972635f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eaf4f1cf5b635f',t:'MTc5ODA2NjU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eaf4f1cf5b635f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
