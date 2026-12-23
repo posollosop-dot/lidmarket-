@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#07332F">
-<title>PHUKET RENT FLOW — аренда байков и гидроциклов на Пхукете</title>
+<title>Рента Тай — аренда байков и гидроциклов на Пхукете</title>
 <style>
  :root{
   --bg:#F3FBF8; --bg2:#E6F4EE; --card:#FFFFFF; --ink:#0C2B2E; --muted:#5E7A7E;
@@ -158,7 +158,7 @@
 
 <div id="bootView">
   <div class="logo-mark">🌴</div>
-  <h1 class="boot-title">PHUKET RENT FLOW</h1>
+  <h1 class="boot-title">Рента Тай</h1>
   <p class="boot-sub">Цифровая система аренды техники на Пхукете: байки, мотоциклы и гидроциклы — парк, бронирования, выдача и возврат, доставка, залоги, ТО и финансы в одном окне.</p>
   <div class="role-grid" id="bootRoles"></div>
   <button class="btn gold" id="guestBtn" style="padding:15px 34px;font-size:16px">Открыть систему →</button>
@@ -168,7 +168,7 @@
 
 <div id="appView" class="hidden">
   <aside class="side">
-    <div class="brand"><div class="mk">🌴</div><div><b>PHUKET RENT FLOW</b><small>АРЕНДА ТЕХНИКИ · ПХУКЕТ</small></div></div>
+    <div class="brand"><div class="mk">🌴</div><div><b>РЕНТА ТАЙ</b><small>АРЕНДА ТЕХНИКИ · ПХУКЕТ</small></div></div>
     <nav id="sideNav"></nav>
     <div class="sp"></div>
     <div class="who">
@@ -183,7 +183,7 @@
   <div class="main">
     <div class="topbar">
       <div class="mk">🌴</div>
-      <div class="grow" style="min-width:0"><b style="font-size:13.5px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis">PHUKET RENT FLOW</b><div class="sub" id="topRole">—</div></div>
+      <div class="grow" style="min-width:0"><b style="font-size:13.5px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis">Рента Тай</b><div class="sub" id="topRole">—</div></div>
       <select id="roleSwitchTop" aria-label="Сменить роль" style="font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid #CFD8DC;border-radius:9px;padding:5px 7px;width:118px;max-width:118px;background:#fff;color:#0A5C5B"></select><button class="btn ghost small bell" id="bellTop">🔔<span id="bellCountTop"></span></button>
     </div>
     <div id="content"></div>
@@ -356,7 +356,7 @@ function viewDashboard() {
   const activity = (S.activity || []).slice(0, 6).map(a =>
     '<div class="tl-it"><div><b>' + esc(a.actor) + "</b> " + esc(a.text) + '</div><div class="sub">' + dtfTime(a.at) + "</div></div>").join("");
   return '<div class="hero-strip"><div class="big">' + money(st.revenueToday || 0) + " сегодня</div>" +
-    '<div class="sub">PHUKET RENT FLOW · Пхукет — активные аренды: ' + (st.rentalsActive || 0) + " · загрузка парка " + (st.occupancy || 0) + "%</div></div>" +
+    '<div class="sub">Рента Тай · Пхукет — активные аренды: ' + (st.rentalsActive || 0) + " · загрузка парка " + (st.occupancy || 0) + "%</div></div>" +
     '<div class="kpis">' +
     kpiCard("#EAF7EF", "#11703F", "🔑", "Активные аренды", st.rentalsActive || 0, "техники у клиентов сейчас", "rentals") +
     kpiCard((st.rentalsOverdue ? "#FDECEA" : "#F2F7F5"), (st.rentalsOverdue ? "#A02718" : "#0C2B2E"), "⏰", "Просрочки возврата", st.rentalsOverdue || 0, st.rentalsOverdue ? "нужен возврат сегодня" : "все возвраты в срок", "rentals") +
@@ -608,7 +608,7 @@ function viewSettings() {
     return '<span class="pill p-teal" style="margin:2px">' + esc(names[k] || k) + "</span>";
   }).join("");
   const roleRows = ROLE_ORDER.map(r => '<div class="rowline"><div class="grow"><b>' + esc(ROLE_FULL[r]) + "</b>" + (r === ROLE ? ' <span class="pill p-teal">вы сейчас</span>' : "") + "</div>" + (r === ROLE ? "" : '<button class="btn small ghost" data-role-quick="' + r + '">Перейти</button>') + "</div>").join("");
-  return "<h1 class=\"sec-title\">Настройки и роли</h1><p class=\"sec-sub\">PHUKET RENT FLOW · аренда байков, мотоциклов и гидроциклов на Пхукете. Валюта отчётности — тайский бат (฿).</p>" +
+  return "<h1 class=\"sec-title\">Настройки и роли</h1><p class=\"sec-sub\">Рента Тай · аренда байков, мотоциклов и гидроциклов на Пхукете. Валюта отчётности — тайский бат (฿).</p>" +
     '<div class="grid2">' +
     '<div class="card"><h3 style="margin-bottom:8px">Ваши права — ' + esc(S.roleLabel || "") + "</h3><div>" + capList + "</div>" +
     (S.canReset ? '<div style="margin-top:16px"><button class="btn danger small" id="resetBtnSettings">↺ Сбросить демо-данные</button><div class="sub" style="margin-top:6px">Восстановит начальное состояние парка, броней и финансов.</div></div>' : '<div class="sub" style="margin-top:12px">Сброс данных доступен собственнику.</div>') + "</div>" +
@@ -1092,7 +1092,7 @@ function bindView() {
   const rs = $("#resetBtnSettings"); if (rs) rs.addEventListener("click", doReset);
 }
 async function doReset() {
-  if (!confirm("Сбросить демо-данные PHUKET RENT FLOW к начальному состоянию?")) return;
+  if (!confirm("Сбросить демо-данные Рента Тай к начальному состоянию?")) return;
   try { await actAndRefresh({ action: "reset_phuket" }, "Данные сброшены"); } catch (e) { toast(e.message); }
 }
 
@@ -1151,7 +1151,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ===== global: app switcher + Escape closes overlays ===== */
 (function(){
  try{
-  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 PHUKET RENT FLOW"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 Рента Тай"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
   var here=location.pathname;
   var box=document.createElement('div');box.id='appSwitchBox';
   box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
@@ -1214,7 +1214,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ===== global: breadcrumbs (single component for all products) ===== */
 (function(){
  try{
-  var APP="PHUKET RENT FLOW";
+  var APP="Рента Тай";
   var style=document.createElement('style');
   style.textContent='#breadcrumbs{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid rgba(16,24,40,.12);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:650;color:#667085;box-shadow:0 6px 20px rgba(16,24,40,.12);max-width:calc(100vw - 24px);white-space:nowrap;font-family:inherit}'
    +'#breadcrumbs .bc-sep{opacity:.45}'

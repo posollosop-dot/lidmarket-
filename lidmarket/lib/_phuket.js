@@ -1,4 +1,4 @@
-// PHUKET RENT FLOW — core: roles, dictionaries, schema, deterministic seed.
+// РЕНТА ТАЙ — core: roles, dictionaries, schema, deterministic seed.
 // State is stored as one JSON document per workspace (table phuket_state),
 // mutated by lib/_phuket_ops.js. Prices are in Thai baht (THB).
 
@@ -48,7 +48,7 @@ export const POINTS = [
   { id: "airport", name: "Аэропорт · склад", x: 228, y: 52 },
 ];
 
-export const COMPANY = { name: "PHUKET RENT FLOW", sub: "Аренда байков, мотоциклов и гидроциклов · Пхукет" };
+export const COMPANY = { name: "РЕНТА ТАЙ", sub: "Аренда байков, мотоциклов и гидроциклов · Пхукет" };
 
 // price by duration: months (30d) -> weeks (7d) -> days
 export function calcPrice(v, days) {

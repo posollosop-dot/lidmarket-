@@ -1,4 +1,4 @@
-// PHUKET RENT FLOW — state building + actions.
+// РЕНТА ТАЙ — state building + actions.
 import {
   PHUKET_ROLES, PHUKET_ROLE_LABELS, CATEGORIES, CATEGORY_ICONS,
   VEHICLE_STATUS_LABELS, RENTAL_STATUS_LABELS, PAYMENT_TYPES, PAY_METHODS,

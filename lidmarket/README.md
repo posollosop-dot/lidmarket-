@@ -56,4 +56,3 @@ git push -u origin https://github.com/ВАШ_ЛОГИН/lidmarket.git main
 ## Важно
 - Файл `.env` **никогда не загружайте в GitHub** — он уже в `.gitignore`, а в этой папке его нет. Переменные задаются только в Vercel.
 - Лимиты бесплатных тарифов достаточны: GitHub (публичный репозиторий), Vercel Hobby (100 ГБ трафика/мес), Neon free (0,5 ГБ БД).
- 
