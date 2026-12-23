@@ -1,0 +1,13 @@
+{
+  "name": "RESTO FLOW — демонстрация ресторана от LidMarket",
+  "short_name": "RESTO FLOW",
+  "description": "Живая демонстрация цифровой бизнес-системы LidMarket",
+  "start_url": "/resto.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6EDDD",
+  "theme_color": "#E4572E",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

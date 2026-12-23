@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0E1520">
+<title>AUTO IMPORT PRO — импорт автомобилей под ключ</title>
+<style>
+ :root{
+  --bg:#F2F4F8; --bg2:#E8EDF4; --card:#FFFFFF; --ink:#101828; --muted:#667085;
+  --line:#DFE4ED; --accent:#0B4EA2; --accent2:#1D6FF2; --dark:#0E1520;
+  --ok:#12805C; --warn:#B26A1B; --bad:#C0392B;
+  --shadow:0 10px 30px rgba(16,24,40,.09); --r:16px;
+ }
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ html,body{margin:0;padding:0;overflow-x:hidden}
+ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+ button{font:inherit;cursor:pointer}
+ input,select,textarea{font:inherit}
+ .hidden{display:none !important}
+ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+ /* boot */
+ #bootView{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center;background:radial-gradient(900px 480px at 50% -10%,#DCE9FD,transparent),linear-gradient(180deg,#F7F9FC,#EDF1F7)}
+ .logo-mark{width:74px;height:74px;border-radius:22px;background:linear-gradient(145deg,#0E1520,#0B4EA2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:var(--shadow)}
+ .boot-title{font-size:32px;margin-top:18px}
+ .boot-sub{color:var(--muted);max-width:580px;margin:10px auto 0}
+ .role-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 14px;max-width:680px}
+ .role-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 17px;font-size:14px;font-weight:600;color:var(--ink)}
+ .role-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+ .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 20px;font-weight:650;background:var(--accent);color:#fff;transition:.15s;text-decoration:none}
+ .btn:active{transform:scale(.98)}
+ .btn.blue{background:linear-gradient(135deg,#1D6FF2,#0B4EA2)}
+ .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+ .btn.soft{background:var(--bg2);color:var(--accent)}
+ .btn.small{padding:8px 13px;font-size:13px;border-radius:10px}
+ .btn.danger{background:var(--bad);color:#fff}
+ .btn:disabled{opacity:.5;cursor:default}
+ .boot-note{color:var(--muted);font-size:12.5px;margin-top:16px;max-width:580px}
+ .link-home{margin-top:18px;color:var(--accent);font-weight:650;text-decoration:none;display:inline-block}
+ /* layout */
+ #appView{display:flex;min-height:100dvh}
+ .side{width:256px;flex:0 0 256px;background:var(--dark);color:#C3CEDD;display:flex;flex-direction:column;padding:20px 13px;gap:4px;position:sticky;top:0;height:100dvh}
+ .side .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 16px}
+ .side .brand .mk{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#1D6FF2,#0B4EA2);display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff}
+ .side .brand b{font-size:14.5px;line-height:1.15;color:#F2F6FC}
+ .side .brand small{display:block;color:#8494AC;font-size:10.5px}
+ .nav-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;border:0;color:#B7C3D6;padding:11px 12px;border-radius:11px;font-size:14.5px;font-weight:550}
+ .nav-btn .ic{font-size:16px;width:20px;text-align:center}
+ .nav-btn.on{background:rgba(29,111,242,.22);color:#CFE3FF}
+ .nav-btn .bdg{margin-left:auto;background:#1D6FF2;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+ .side .sp{flex:1}
+ .side .who{padding:12px 8px 2px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+ .side .who .nm{font-weight:650;color:#F2F6FC}
+ .side .who .rl{color:#8494AC;font-size:12px}
+ .sel-mini{border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#EDF3E7;border-radius:9px;padding:7px 9px;font-size:12.5px;width:100%;margin-top:8px}
+ .side button.mini{background:transparent;border:1px solid rgba(255,255,255,.22);color:#D5DEEA;border-radius:9px;padding:7px 10px;font-size:12.5px;margin-top:8px;width:100%}
+ .main{flex:1;min-width:0;padding:26px 30px 90px;max-width:1300px;margin:0 auto;width:100%}
+ .topbar{display:none}
+ /* components */
+ .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 2px 10px rgba(16,24,40,.04)}
+ .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+ .kpi{border-radius:var(--r);padding:16px;background:var(--card);border:1px solid var(--line)}
+ .kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:650}
+ .kpi .val{font-size:26px;font-weight:800;margin:4px 0 2px}
+ .kpi .sub{font-size:12px;color:var(--muted)}
+ .sec-title{font-size:25px;margin-bottom:4px}
+ .sec-sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+ .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650}
+ .rowline{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+ .rowline:last-child{border-bottom:0}
+ .grow{flex:1;min-width:0}
+ .sub{font-size:12.5px;color:var(--muted)}
+ .avatar{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 42px;background:var(--bg2)}
+ .chip{display:inline-flex;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600}
+ .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+ .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+ .empty{text-align:center;color:var(--muted);padding:28px 12px}
+ .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ input.inp,select.inp,textarea.inp{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;font-size:14.5px}
+ label.fld{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin:12px 0 5px}
+ .bar-track{height:10px;background:#EAEFF6;border-radius:99px;overflow:hidden}
+ .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#1D6FF2,#0B4EA2)}
+ /* car cards */
+ .car-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+ .car-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(16,24,40,.05);cursor:pointer;transition:.18s}
+ .car-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+ .car-photo{position:relative;height:190px;background:linear-gradient(140deg,#233550,#0B4EA2 60%,#1D6FF2);overflow:hidden}
+ .car-photo img{width:100%;height:100%;object-fit:cover;display:block}
+ .car-photo .ph-emo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px}
+ .car-photo .st{position:absolute;left:12px;top:12px}
+ .car-photo .grade{position:absolute;right:12px;top:12px;background:rgba(14,21,32,.82);color:#fff;border-radius:9px;padding:4px 9px;font-size:12px;font-weight:750}
+ .car-photo .cnt{position:absolute;right:12px;bottom:12px;background:rgba(14,21,32,.78);color:#fff;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:650}
+ .car-body{padding:15px 16px 16px}
+ .car-name{font-size:17px;font-weight:750}
+ .spec-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+ .spec-chips span{background:#F0F3F8;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;color:#344054}
+ .price-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+ .price-big{font-size:19px;font-weight:800;color:var(--accent)}
+ /* detail */
+ .gal-main{position:relative;border-radius:18px;overflow:hidden;height:380px;background:linear-gradient(140deg,#233550,#0B4EA2);cursor:zoom-in}
+ .gal-main img{width:100%;height:100%;object-fit:cover;display:block}
+ .gal-thumbs{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+ .gal-thumb{width:104px;height:70px;border-radius:12px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:#233550}
+ .gal-thumb.on{border-color:var(--accent2)}
+ .gal-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+ .spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .spec-it{background:#F7F9FC;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+ .spec-it .l{font-size:11px;color:var(--muted);font-weight:650}
+ .spec-it .v{font-weight:750;font-size:14.5px}
+ .cost-row{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+ .cost-row:last-child{border-bottom:0}
+ .stacked{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+ .stacked span{display:block;height:100%}
+ .mstone{position:relative;padding:0 0 0 46px;margin-bottom:14px}
+ .mstone .dot{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#fff;border:2px solid var(--line);color:var(--muted)}
+ .mstone.done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+ .mstone.cur .dot{background:#fff;border-color:var(--accent2);color:var(--accent);box-shadow:0 0 0 5px rgba(29,111,242,.15)}
+ .mstone:before{content:"";position:absolute;left:16px;top:38px;bottom:-14px;width:2px;background:var(--line)}
+ .mstone:last-child:before{display:none}
+ .mstone .card{padding:12px 14px}
+ .mstone.cur .card{border-color:var(--accent2);box-shadow:0 4px 16px rgba(11,78,162,.12)}
+ .doc-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;display:flex;gap:11px;align-items:center}
+ .doc-ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 46px;background:linear-gradient(135deg,#E3EEFC,#CFE1F8)}
+ /* kanban */
+ .kanban{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+ .kb-col{flex:0 0 278px;background:#EDF1F7;border-radius:16px;padding:12px;min-height:200px}
+ .kb-col h4{margin:2px 2px 10px;font-size:14px;display:flex;justify-content:space-between}
+ .kb-card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;cursor:pointer;box-shadow:0 2px 8px rgba(16,24,40,.05)}
+ .kb-card .ph{height:118px;background:linear-gradient(140deg,#233550,#0B4EA2);position:relative}
+ .kb-card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+ .kb-card .bd{padding:10px 12px}
+ /* sheets + lightbox */
+ .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+ .sheet-wrap.open{display:block}
+ .sheet-bg{position:absolute;inset:0;background:rgba(10,16,28,.55)}
+ .sheet{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:22px 20px 34px;max-width:760px;margin:0 auto;width:100%}
+ .sheet h3{font-size:20px}
+ .sheet .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg2);font-size:16px;z-index:3}
+ #lightbox{position:fixed;inset:0;z-index:120;background:rgba(5,8,14,.94);display:none;align-items:center;justify-content:center;flex-direction:column}
+ #lightbox.open{display:flex}
+ #lightbox img{max-width:94vw;max-height:80dvh;border-radius:14px}
+ .lb-btn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px}
+ .lb-x{position:absolute;top:18px;right:18px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px}
+ #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#0E1520;color:#EAF2FE;border-radius:14px;padding:13px 20px;font-weight:600;z-index:200;transition:.3s;max-width:88vw;text-align:center;box-shadow:var(--shadow)}
+ #toast.show{transform:translateX(-50%) translateY(0)}
+ .mob-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:none}
+ .mob-tabbar .row{display:flex;max-width:520px;margin:0 auto}
+ .mob-tabbar button{flex:1;background:none;border:0;padding:9px 2px 12px;font-size:11px;font-weight:650;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+ .mob-tabbar button.on{color:var(--accent)}
+ .mob-tabbar button .ic{font-size:19px}
+ @media (max-width:980px){
+  .side{display:none}
+  .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;background:rgba(242,244,248,.94);backdrop-filter:blur(8px);padding:12px 16px;border-bottom:1px solid var(--line)}
+  .topbar .mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#1D6FF2,#0B4EA2);display:flex;align-items:center;justify-content:center;color:#fff}
+  .main{padding:18px 16px 40px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gal-main{height:250px}
+  .mob-tabbar{display:block}
+  body.has-mobtab .main{padding-bottom:110px}
+ }
+</style>
+</head>
+<body>
+
+<div id="bootView">
+  <div class="logo-mark">🚙</div>
+  <h1 class="boot-title">AUTO IMPORT PRO</h1>
+  <p class="boot-sub">Импорт автомобилей из Европы, Японии, Кореи, США и ОАЭ под ключ: аукционы, проверка, доставка, таможня и ЭПТС — с фотографиями каждого автомобиля на каждом этапе.</p>
+  <div class="role-grid" id="bootRoles"></div>
+  <button class="btn blue" id="guestBtn" style="padding:15px 34px;font-size:16px">Открыть платформу →</button>
+  <p class="boot-note">Выберите роль: руководитель видит аналитику, байер торгуется на аукционах, логист ведёт маршруты, менеджер общается с клиентами, а клиент следит за своим автомобилем по этапам — как в Porsche Track.</p>
+  <a class="link-home" href="/">← На главную LidMarket</a>
+</div>
+
+<div id="appView" class="hidden">
+  <aside class="side">
+    <div class="brand"><div class="mk">🚙</div><div><b>AUTO IMPORT PRO</b><small>импорт авто под ключ</small></div></div>
+    <nav id="sideNav"></nav>
+    <div class="sp"></div>
+    <div class="who">
+      <div class="nm" id="whoName">—</div>
+      <div class="rl" id="whoRole">—</div>
+      <select class="sel-mini" id="roleSwitchSide"></select>
+      <button class="mini" id="bellSide">🔔 Уведомления <span id="bellCountSide"></span></button>
+      <button class="mini" id="resetBtnSide">↺ Сбросить данные</button>
+      <button class="mini" id="logoutBtnSide">Выйти</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="mk">🚙</div>
+      <div class="grow"><b style="font-size:15px">AUTO IMPORT PRO</b><div class="sub" id="topRole">—</div></div>
+      <select id="roleSwitchTop" aria-label="Сменить роль" style="font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid #D0D5DD;border-radius:9px;padding:5px 7px;max-width:128px;background:#fff;color:#175CD3"></select><button class="btn ghost small" id="bellTop">🔔<span id="bellCountTop"></span></button>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<nav class="mob-tabbar" id="mobTabbar"><div class="row" id="mobTabs"></div></nav>
+<div id="sheetWrap" class="sheet-wrap"><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheetBox"></div></div>
+<div id="lightbox">
+  <button class="lb-x" id="lbClose">✕</button>
+  <button class="lb-btn" id="lbPrev" style="left:14px">‹</button>
+  <img id="lbImg" alt="">
+  <button class="lb-btn" id="lbNext" style="right:14px">›</button>
+  <div id="lbCap" style="color:#C9D6EA;margin-top:12px;font-weight:650"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+const fmt = n => (n || 0).toLocaleString("ru-RU");
+const money = n => fmt(Math.round(n || 0)) + " ₽";
+const dtf = d => { if (!d) return "—"; const x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }); };
+const dtfTime = d => { if (!d) return "—"; const x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + ", " + x.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); };
+let toastTimer = null;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200); }
+
+let S = null;
+let ROLE = "owner";
+let view = "dashboard";
+let carDetailId = null;
+let galIdx = 0;
+let catFilter = "all";
+let catCountry = "all";
+let catSort = "new";
+let catSearch = "";
+const ROLE_ORDER = ["owner", "manager", "buyer", "logistics", "accountant", "client"];
+const ROLE_SHORT = { owner: "Руководитель", manager: "Менеджер продаж", buyer: "Байер · закупщик", logistics: "Логист", accountant: "Бухгалтер", client: "Клиент" };
+const ST_STYLE = {
+  auction: "background:#FEF3C7;color:#92400E", bought: "background:#DBEAFE;color:#1E40AF",
+  shipping: "background:#E0F2FE;color:#075985", customs: "background:#FCE7F3;color:#9D174D",
+  in_stock: "background:#DCFCE7;color:#166534", reserved: "background:#F3E8FF;color:#6B21A8",
+  sold: "background:#101828;color:#fff",
+};
+function stPill(c) { return '<span class="pill" style="' + (ST_STYLE[c.status] || "") + '">' + esc(c.statusLabel || c.status) + "</span>"; }
+function carById(id) { return S.cars.find(c => c.id === Number(id)); }
+function photoImg(src, alt, cls) {
+  return '<img' + (cls ? ' class="' + cls + '"' : "") + ' src="' + esc(src) + '" alt="' + esc(alt || "") + '" loading="lazy" onerror="this.style.display=\'none\'">';
+}
+function initials(name) { return String(name || "?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase(); }
+
+async function apiFetch(path, opts) {
+  const r = await fetch(path, opts);
+  const text = await r.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) { /* ignore */ }
+  if (!r.ok) throw new Error((data && data.error) || ("HTTP " + r.status));
+  return data;
+}
+async function fetchState(retries) {
+  for (let i = 0; i <= (retries || 2); i++) {
+    try { return await apiFetch("/api/fst?mode=autoimp-state"); } catch (e) { if (i >= (retries || 2)) throw e; await new Promise(r => setTimeout(r, 900)); }
+  }
+}
+async function loadState(retries) {
+  const st = await fetchState(retries);
+  S = st; ROLE = st.role || ROLE;
+  const allowed = NAV.filter(n => n[3].includes(ROLE)).map(n => n[0]);
+  if (!allowed.includes(view) && view !== "car") view = defaultViewForRole(ROLE);
+  renderChrome(); renderAll();
+}
+async function act(body) {
+  return apiFetch("/api/fst?mode=autoimp-action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+async function actAndRefresh(body, okMsg) { const r = await act(body); await loadState(1); if (okMsg) toast(okMsg); return r; }
+
+const NAV = [
+  ["dashboard", "Дашборд", "📊", ["owner", "manager", "accountant"]],
+  ["catalog", "Витрина автомобилей", "🚙", ["owner", "manager", "buyer", "logistics", "accountant", "client"]],
+  ["pipeline", "Воронка сделок", "🧭", ["owner", "manager", "buyer", "logistics"]],
+  ["auctions", "Аукционы", "🔨", ["owner", "buyer", "manager"]],
+  ["logistics", "Логистика", "🚢", ["owner", "logistics", "manager"]],
+  ["calc", "Калькулятор импорта", "🧮", ["owner", "manager", "buyer", "accountant"]],
+  ["clients", "Клиенты", "👥", ["owner", "manager"]],
+  ["mycar", "Мой автомобиль", "🛣", ["client"]],
+  ["finances", "Финансы", "💰", ["owner", "accountant"]],
+  ["analytics", "Аналитика", "📈", ["owner"]],
+];
+function defaultViewForRole(r) {
+  return ({ owner: "dashboard", manager: "catalog", buyer: "auctions", logistics: "logistics", accountant: "finances", client: "mycar" })[r] || "dashboard";
+}
+function renderChrome() {
+  document.body.classList.toggle("has-mobtab", ROLE === "client");
+  $("#whoName").textContent = ROLE === "client" ? (S.me.clientName || "Клиент") : "AUTO IMPORT PRO";
+  $("#whoRole").textContent = S.roleLabel || ROLE_SHORT[ROLE];
+  $("#topRole").textContent = S.roleLabel || "";
+  $("#roleSwitchSide").innerHTML = ROLE_ORDER.map(r => '<option value="' + r + '"' + (r === ROLE ? " selected" : "") + ">" + ROLE_SHORT[r] + "</option>").join("");
+  const tsTop2 = $("#roleSwitchTop"); if (tsTop2) { tsTop2.innerHTML = $("#roleSwitchSide").innerHTML; if (!tsTop2.dataset.bound) { tsTop2.dataset.bound = "1"; tsTop2.addEventListener("change", e => switchRole(e.target.value)); } }
+  const unread = S.unreadCount || 0;
+  $("#bellCountSide").textContent = unread ? " · " + unread : "";
+  $("#bellCountTop").textContent = unread ? " " + unread : "";
+  $("#sideNav").innerHTML = NAV.filter(n => n[3].includes(ROLE)).map(n =>
+    '<button class="nav-btn' + (view === n[0] ? " on" : "") + '" data-view="' + n[0] + '"><span class="ic">' + n[2] + "</span>" + esc(n[1])
+    + (n[0] === "auctions" && S.stats.endingSoon ? '<span class="bdg">' + S.stats.endingSoon + "</span>" : "") + "</button>").join("");
+  $$("#sideNav [data-view]").forEach(b => b.addEventListener("click", () => { view = b.dataset.view; renderChrome(); renderAll(); window.scrollTo(0, 0); }));
+  if (ROLE === "client") {
+    const tabs = [["mycar", "🛣", "Мой авто"], ["catalog", "🚙", "Витрина"]];
+    $("#mobTabs").innerHTML = tabs.map(t => '<button class="' + (view === t[0] ? "on" : "") + '" data-mview="' + t[0] + '"><span class="ic">' + t[1] + "</span>" + t[2] + "</button>").join("");
+    $$("#mobTabs [data-mview]").forEach(b => b.addEventListener("click", () => { view = b.dataset.mview; renderChrome(); renderAll(); window.scrollTo(0, 0); }));
+    $("#mobTabbar").style.display = "block";
+  } else $("#mobTabbar").style.display = "none";
+}
+function switchRole(r) {
+  act({ action: "set_role", role: r }).then(async () => { view = defaultViewForRole(r); await loadState(1); toast("Роль: " + ROLE_SHORT[r]); }).catch(e => toast(e.message));
+}
+function openSheet(html) { $("#sheetBox").innerHTML = '<button class="x" id="sheetX">✕</button>' + html; $("#sheetWrap").classList.add("open"); $("#sheetX").addEventListener("click", closeSheet); }
+function closeSheet() { $("#sheetWrap").classList.remove("open"); }
+$("#sheetBg").addEventListener("click", closeSheet);
+
+function kpiCard(icon, label, val, sub, col) {
+  return '<div class="kpi"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">' + label + '</span><span style="font-size:20px">' + icon + '</span></div><div class="val" style="color:' + (col || "var(--ink)") + '">' + val + '</div><div class="sub">' + sub + "</div></div>";
+}
+function donutSvg(parts, size) {
+  const total = parts.reduce((a, p) => a + p.v, 0) || 1;
+  const r = size / 2 - 14, cx = size / 2, cy = size / 2, C = 2 * Math.PI * r;
+  let acc = 0;
+  const segs = parts.map(p => {
+    const frac = p.v / total;
+    const dash = frac * C;
+    const el = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + p.color + '" stroke-width="16" stroke-dasharray="' + Math.max(0, dash - 2) + " " + (C - dash + 2) + '" stroke-dashoffset="' + (-acc * C) + '" transform="rotate(-90 ' + cx + " " + cy + ')"/>';
+    acc += frac;
+    return el;
+  }).join("");
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">' + segs + '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" font-size="24" font-weight="800" fill="#101828">' + total + '</text><text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" font-size="11" fill="#667085">автомобилей</text></svg>';
+}
+const COUNTRY_COLORS = { germany: "#1D6FF2", japan: "#DC2626", korea: "#0EA5E9", usa: "#F59E0B", uae: "#10B981", uk: "#8B5CF6" };
+
+function milestonesHtml(car, compact) {
+  const stages = car.milestones && car.milestones.length ? car.milestones : (S.dict.milestoneStages || []).map(l => ({ label: l, date: null }));
+  const curIdx = stages.findIndex(m => !m.date);
+  return stages.map((m, i) => {
+    const done = !!m.date;
+    const cur = i === curIdx;
+    return '<div class="mstone' + (done ? " done" : cur ? " cur" : "") + '"><div class="dot">' + (done ? "✓" : (i + 1)) + '</div><div class="card" style="padding:12px 14px;opacity:' + (done || cur ? 1 : .62) + '"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>' + esc(m.label) + "</b><span class=\"sub\">" + (done ? dtf(m.date) : cur ? "сейчас" : "далее") + '</span></div></div></div>';
+  }).join("");
+}
+function carCard(c) {
+  const photo = (c.photos && c.photos[0]) || "";
+  const price = ROLE === "client" && !c.own ? c.totalRub : c.salePriceRub;
+  const priceLbl = ROLE === "client" && !c.own ? "под ключ" : "цена для клиента";
+  return '<div class="car-card" data-car-open="' + c.id + '">'
+    + '<div class="car-photo"><div class="ph-emo">🚙</div>' + (photo ? photoImg(photo, c.name) : "") + '<span class="st">' + stPill(c) + '</span>'
+    + (c.grade ? '<span class="grade">★ ' + esc(c.grade) + "</span>" : "")
+    + '<span class="cnt">📷 ' + ((c.photos || []).length + 2) + "</span></div>"
+    + '<div class="car-body"><div class="car-name">' + esc(c.name) + '</div><div class="sub">' + c.year + " · " + esc(c.color) + " · " + esc(c.countryName) + (c.clientName ? " · " + esc(c.clientName) : "") + "</div>"
+    + '<div class="spec-chips"><span>⚙ ' + fmt(c.engineCc) + " см³</span><span>🐎 " + fmt(c.powerHp) + " л.с.</span><span>🛣 " + fmt(c.mileageKm) + " км</span><span>" + esc(c.drive || "") + "</span></div>"
+    + '<div class="price-row"><div><div class="sub">' + priceLbl + '</div><div class="price-big">' + money(price) + "</div></div>"
+    + '<span class="sub">' + esc(c.countryName) + " · " + esc(c.currency) + " " + fmt(c.priceForeign) + "</span></div></div></div>";
+}
+
+/* ---------- dashboard ---------- */
+function viewDashboard() {
+  const s = S.stats;
+  const profit = s.revenueMonthRub - s.expenseMonthRub;
+  const funnelOrder = ["auction", "bought", "shipping", "customs", "in_stock", "reserved", "sold"];
+  const maxF = Math.max(1, ...funnelOrder.map(k => s.byStatus[k] || 0));
+  const funnel = funnelOrder.map(k => {
+    const v = s.byStatus[k] || 0;
+    return '<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>' + esc(S.dict.statuses[k]) + '</span><b>' + v + '</b></div><div class="bar-track" style="margin-top:4px"><div class="bar-fill" style="width:' + Math.round(v / maxF * 100) + '%"></div></div></div>';
+  }).join("");
+  const countryParts = Object.keys(s.byCountry).map(k => ({ label: (S.dict.countries[k] || {}).name || k, v: s.byCountry[k], color: COUNTRY_COLORS[k] || "#94A3B8" }));
+  const legend = countryParts.map(p => '<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px"><span style="width:11px;height:11px;border-radius:3px;background:' + p.color + '"></span>' + esc(p.label) + "<b style=\"margin-left:auto\">" + p.v + "</b></div>").join("");
+  const maxP = Math.max(1, ...s.profitByMonth.map(p => Math.abs(p.sum)));
+  const bars = s.profitByMonth.map(p => '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-size:11px;font-weight:700;color:' + (p.sum >= 0 ? "#12805C" : "#C0392B") + '">' + (Math.abs(p.sum) >= 1000 ? Math.round(p.sum / 1000) + "к" : "") + '</div><div style="width:100%;max-width:46px;height:' + Math.max(4, Math.round(Math.abs(p.sum) / maxP * 100)) + 'px;border-radius:8px 8px 4px 4px;background:' + (p.sum >= 0 ? "linear-gradient(180deg,#34D399,#12805C)" : "linear-gradient(180deg,#F87171,#C0392B)") + '"></div><div style="font-size:11px;color:var(--muted)">' + esc(p.label) + "</div></div>").join("");
+  const attention = S.cars.filter(c => c.status === "auction" || c.status === "customs").slice(0, 5).map(c =>
+    '<div class="rowline" style="cursor:pointer" data-car-open="' + c.id + '"><span class="avatar" style="overflow:hidden;padding:0">' + (c.photos[0] ? photoImg(c.photos[0], c.name) : "🚙") + '</span><div class="grow"><b>' + esc(c.name) + "</b> " + stPill(c) + '<div class="sub">' + (c.status === "auction" ? "Торги заканчиваются: " + dtfTime(c.endsAt) : "Таможня и ЭПТС — нужен выпуск") + "</div></div><span class=\"sub\">" + esc(c.countryName) + "</span></div>"
+  ).join("");
+  return '<h2 class="sec-title">Дашборд руководителя</h2><p class="sec-sub">Импорт автомобилей под ключ: от аукционного листа и ставки байера — до ЭПТС, выдачи и прибыли по каждой машине.</p>'
+    + '<div class="kpis">'
+    + kpiCard("🚙", "В наличии в Москве", s.inStock + s.reserved, "готовы к выдаче · " + s.reserved + " в брони")
+    + kpiCard("🚢", "В пути и на таможне", s.inTransit, "сушатся маршруты из " + Object.keys(s.byCountry).length + " стран")
+    + kpiCard("💰", "Выручка месяца", money(s.revenueMonthRub), "прибыль ≈ " + money(profit), "#0B4EA2")
+    + kpiCard("🔨", "Активные аукционы", s.onAuction, s.endingSoon ? s.endingSoon + " заканчиваются скоро" : "торги идут по графику", "#B26A1B")
+    + "</div>"
+    + '<div class="grid3">'
+    + '<div class="card"><h3 style="margin-bottom:12px">Воронка автомобилей</h3>' + funnel + "</div>"
+    + '<div class="card"><h3 style="margin-bottom:8px">Автопарк по странам</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + donutSvg(countryParts, 168) + '<div class="grow" style="min-width:140px">' + legend + "</div></div></div>"
+    + '<div class="card"><h3 style="margin-bottom:12px">Деньги по месяцам</h3><div style="display:flex;align-items:flex-end;gap:8px;height:150px">' + bars + '</div><div class="sub" style="margin-top:8px">Доходы минус расходы по операциям системы, тыс. ₽</div></div>'
+    + "</div>"
+    + '<div class="grid2" style="margin-top:16px">'
+    + '<div class="card"><h3 style="margin-bottom:6px">Требует внимания</h3>' + (attention || '<div class="empty">Всё спокойно</div>') + "</div>"
+    + '<div class="card"><h3 style="margin-bottom:6px">Активность команды</h3>' + (S.activity.slice(0, 8).map(a => '<div class="rowline"><div class="grow"><b>' + esc(a.actor) + '</b> <span class="sub">' + esc(a.text) + '</span></div><span class="sub">' + dtfTime(a.at) + "</span></div>").join("") || '<div class="empty">Пока пусто</div>') + "</div>"
+    + "</div>";
+}
+
+/* ---------- catalog ---------- */
+function filteredCars() {
+  let list = S.cars.slice();
+  if (catFilter !== "all") list = list.filter(c => c.status === catFilter);
+  if (catCountry !== "all") list = list.filter(c => c.country === catCountry || c.countryName === catCountry);
+  if (catSearch) { const q = catSearch.toLowerCase(); list = list.filter(c => (c.name + " " + c.color + " " + c.countryName).toLowerCase().includes(q)); }
+  if (catSort === "priceAsc") list.sort((a, b) => a.salePriceRub - b.salePriceRub);
+  else if (catSort === "priceDesc") list.sort((a, b) => b.salePriceRub - a.salePriceRub);
+  else if (catSort === "yearDesc") list.sort((a, b) => b.year - a.year);
+  else list.sort((a, b) => a.id - b.id);
+  return list;
+}
+function viewCatalog() {
+  const filters = [["all", "Все"], ["in_stock", "В наличии"], ["shipping", "В пути"], ["auction", "Аукцион"], ["reserved", "Бронь"], ["sold", "Проданы"]];
+  const countries = Object.keys(S.dict.countries).map(k => '<option value="' + k + '"' + (catCountry === k ? " selected" : "") + ">" + S.dict.countries[k].name + "</option>").join("");
+  const list = filteredCars();
+  const addBtn = S.caps.createCar ? '<button class="btn blue" id="addCarBtn">+ Лот на аукцион</button>' : "";
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px"><div><h2 class="sec-title">' + (ROLE === "client" ? "Витрина автомобилей" : "Каталог автомобилей") + '</h2><p class="sec-sub">Каждый автомобиль — с собственной фотографией, аукционной оценкой и ценой под ключ в России.</p></div>' + addBtn + "</div>"
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><input class="inp" id="catSearch" placeholder="Поиск: марка, модель, цвет…" value="' + esc(catSearch) + '" style="max-width:300px"><select class="inp" id="catCountry" style="max-width:200px"><option value="all">Все страны</option>' + countries + '</select><select class="inp" id="catSort" style="max-width:210px"><option value="new">Сначала новые</option><option value="priceAsc">Цена: по возрастанию</option><option value="priceDesc">Цена: по убыванию</option><option value="yearDesc">Год выпуска</option></select></div>'
+    + '<div class="chips">' + filters.map(f => '<button class="chip' + (catFilter === f[0] ? " on" : "") + '" data-cfilter="' + f[0] + '">' + f[1] + "</button>").join("") + "</div>"
+    + (list.length ? '<div class="car-grid">' + list.map(carCard).join("") + "</div>" : '<div class="card empty">По этим фильтрам автомобилей нет — ослабьте условия</div>');
+}
+
+/* ---------- car detail ---------- */
+function costBreakdownHtml(c) {
+  if (!c.costs) return "";
+  const k = c.costs;
+  const rows = [
+    ["Цена автомобиля", k.priceRub, "#0B4EA2"],
+    ["Доставка до России", k.shippingRub, "#1D6FF2"],
+    ["Страховка", k.insuranceRub, "#38BDF8"],
+    ["Таможенная пошлина", k.dutyRub, "#F59E0B"],
+    ["Таможенный сбор", k.customsFeeRub, "#A78BFA"],
+    ["Утилизационный сбор", k.recyclingRub, "#F472B6"],
+    ["Брокер и оформление", k.brokerRub + 0, "#34D399"],
+    ["Доставка по России", k.deliveryRuRub, "#94A3B8"],
+  ];
+  const total = k.totalRub || 1;
+  const segs = rows.filter(r => r[1] > 0).map(r => '<span style="width:' + (r[1] / total * 100).toFixed(1) + "%;background:" + r[2] + '" title="' + esc(r[0]) + '"></span>').join("");
+  return '<h3 style="margin:20px 0 4px">Стоимость под ключ</h3><div class="card" style="padding:14px 16px">'
+    + '<div class="stacked">' + segs + "</div>"
+    + rows.filter(r => r[1] > 0).map(r => '<div class="cost-row"><span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:' + r[2] + ';margin-right:8px"></span>' + r[0] + "</span><b>" + money(r[1]) + "</b></div>").join("")
+    + '<div class="cost-row" style="border-top:2px solid var(--line);border-bottom:0;margin-top:4px"><span><b>Итого под ключ</b></span><b style="color:var(--accent);font-size:17px">' + money(k.totalRub) + "</b></div>"
+    + (c.marginRub != null && c.marginRub > 0 && ROLE !== "client" ? '<div class="cost-row"><span>Маржа компании</span><b style="color:var(--ok)">' + money(c.marginRub) + "</b></div>" : "")
+    + (ROLE !== "client" || c.own ? '<div class="cost-row"><span>Цена клиенту</span><b>' + money(c.salePriceRub) + "</b></div>" : "")
+    + "</div>";
+}
+function docsHtml(carId) {
+  const docs = (S.docsByCar[carId] || []).slice().sort((a, b) => (a.at < b.at ? -1 : 1));
+  const ic = { auction_sheet: "🧾", inspection: "🔍", contract: "📄", invoice: "🧾", customs_doc: "🛂", photo_extra: "📸" };
+  return docs.map(d => '<div class="doc-card"><div class="doc-ic">' + (ic[d.type] || "🗂") + '</div><div class="grow"><b style="font-size:13px">' + esc(S.dict.docTypes[d.type] || d.type) + '</b><div class="sub">' + esc(d.name) + "<br>" + esc(d.by || "") + " · " + dtf(d.at) + "</div></div></div>").join("") || '<div class="empty" style="padding:12px">Документов пока нет</div>';
+}
+function viewCarDetail() {
+  const c = carById(carDetailId);
+  if (!c) return '<div class="card empty">Автомобиль не найден</div>';
+  const photos = c.photos && c.photos.length ? c.photos : [];
+  galIdx = Math.min(galIdx, Math.max(0, photos.length - 1));
+  const main = photos[galIdx] || "";
+  const thumbs = photos.map((p, i) => '<div class="gal-thumb' + (i === galIdx ? " on" : "") + '" data-gal="' + i + '">' + photoImg(p, c.name) + "</div>").join("");
+  const specs = [
+    ["Год выпуска", c.year], ["Цвет", c.color], ["Страна", c.countryName],
+    ["Двигатель", c.engineCc ? fmt(c.engineCc) + " см³ · " + fmt(c.powerHp) + " л.с." : fmt(c.powerHp) + " л.с. · электро"],
+    ["Привод", c.drive], ["Коробка", c.transmission],
+    ["Пробег", fmt(c.mileageKm) + " км"], ["Оценка аукциона", c.grade || "—"], ["VIN", c.vin || "—"],
+  ].map(s => '<div class="spec-it"><div class="l">' + s[0] + '</div><div class="v">' + esc(s[1]) + "</div></div>").join("");
+  let actions = "";
+  if (c.status === "auction" && S.caps.bid) {
+    const left = c.endsAt ? Math.max(0, Math.round((new Date(c.endsAt) - Date.now()) / 3600e3)) : null;
+    actions = '<div class="card" style="background:#FFFBEB;border-color:#FDE68A"><b>🔨 Аукцион ' + esc(c.auctionName || "") + "</b>"
+      + (left != null ? '<div class="sub">До конца торгов ≈ ' + left + " ч · текущая ставка: <b>" + fmt(c.bidForeign) + " " + esc(c.currency) + "</b> · цена победы " + fmt(c.priceForeign) + " " + esc(c.currency) + "</div>" : "")
+      + '<div style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="bidInput" type="number" placeholder="Ваша ставка, ' + esc(c.currency) + '" style="flex:1"><button class="btn blue" id="bidBtn">Сделать ставку</button></div></div>';
+  }
+  if (c.status === "auction") {
+    actions += '<div class="card" style="margin-top:12px"><b>🔍 Заключение инспектора</b><p style="margin:8px 0 0">' + esc(c.inspectorNote || "—") + "</p></div>";
+  }
+  const nextMap = { bought: "Отгрузить автомобиль", shipping: "Прибыл в порт — на таможню", customs: "Выпустить ЭПТС и доставить в Москву" };
+  if (S.caps.advance && nextMap[c.status]) actions += '<button class="btn blue big-act" id="advanceBtn" style="width:100%;margin-top:12px;padding:16px;font-size:16px">' + nextMap[c.status] + " →</button>";
+  if (S.caps.reserve && ["in_stock", "shipping", "customs"].includes(c.status)) {
+    const clOpts = S.clients.filter(x => !x.carId || x.stage === "new" || x.stage === "in_work" || x.id === c.clientId).map(x => '<option value="' + x.id + '">' + esc(x.name) + " · бюджет " + money(x.budgetRub) + "</option>").join("");
+    actions += '<div class="card" style="margin-top:12px"><b>Забронировать за клиентом</b><label class="fld">Клиент</label><select class="inp" id="resClient">' + clOpts + '</select><label class="fld">Цена для клиента, ₽</label><input class="inp" id="resPrice" type="number" value="' + Math.round(c.salePriceRub) + '"><button class="btn" id="reserveBtn" style="width:100%;margin-top:12px">Забронировать</button></div>';
+  }
+  if (c.status === "reserved" && S.caps.reserve) actions += '<button class="btn ghost" id="releaseBtn" style="width:100%;margin-top:12px">Снять бронь</button>';
+  if ((c.status === "reserved" || c.status === "in_stock") && S.caps.sell) actions += '<button class="btn" id="sellBtn" style="width:100%;margin-top:12px;padding:16px;font-size:16px;background:var(--ok)">Продать автомобиль за ' + money(c.salePriceRub) + "</button>";
+  const docBtns = ROLE !== "client"
+    ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn soft small" data-adddoc="inspection">📸 Фото осмотра</button><button class="btn soft small" data-adddoc="auction_sheet">🧾 Аукционный лист</button><button class="btn soft small" data-adddoc="customs_doc">🛂 ЭПТС</button><button class="btn soft small" id="addPhotoBtn">🖼 Добавить фото</button></div>' : "";
+  const clientCard = c.clientName ? '<div class="card" style="margin-top:14px"><b>Клиент</b><div class="sub" style="margin-top:4px">👤 ' + esc(c.clientName) + (c.clientPhone ? "<br>📞 " + esc(c.clientPhone) : "") + "</div></div>" : "";
+  return '<button class="btn ghost small" id="backBtn" style="margin-bottom:14px">← К каталогу</button>'
+    + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px"><div><h2 class="sec-title">' + esc(c.name) + '</h2><p class="sec-sub" style="margin-bottom:0">' + c.year + " · " + esc(c.color) + " · " + esc(c.countryName) + " · " + esc(c.auctionName || "") + "</p></div>" + stPill(c) + "</div>"
+    + '<div class="grid2" style="margin-top:16px;align-items:start"><div>'
+    + '<div class="gal-main" id="galMain">' + (main ? photoImg(main, c.name) : '<div style="display:flex;height:100%;align-items:center;justify-content:center;font-size:80px;color:#fff">🚙</div>') + '<span style="position:absolute;right:14px;bottom:14px;background:rgba(14,21,32,.8);color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:650">⛶ ' + (galIdx + 1) + " / " + photos.length + " · фото</span></div>"
+    + '<div class="gal-thumbs">' + thumbs + "</div>"
+    + '<h3 style="margin:20px 0 10px">Характеристики</h3><div class="spec-grid">' + specs + "</div>"
+    + costBreakdownHtml(c)
+    + "</div><div>"
+    + actions + clientCard
+    + '<h3 style="margin:20px 0 10px">Путь автомобиля</h3>' + milestonesHtml(c)
+    + '<h3 style="margin:6px 0 10px">Документы и галерея осмотра</h3><div style="display:grid;gap:8px">' + docsHtml(c.id) + "</div>" + docBtns
+    + "</div></div>";
+}
+function openLightbox(carId, idx) {
+  const c = carById(carId);
+  if (!c || !c.photos.length) return;
+  galIdx = Math.max(0, Math.min(idx || 0, c.photos.length - 1));
+  const upd = () => {
+    $("#lbImg").src = c.photos[galIdx];
+    $("#lbCap").textContent = c.name + " · " + (galIdx + 1) + " из " + c.photos.length;
+  };
+  $("#lightbox").dataset.car = carId;
+  upd();
+  $("#lightbox").classList.add("open");
+  $("#lbPrev").onclick = () => { galIdx = (galIdx - 1 + c.photos.length) % c.photos.length; upd(); };
+  $("#lbNext").onclick = () => { galIdx = (galIdx + 1) % c.photos.length; upd(); };
+}
+$("#lbClose").addEventListener("click", () => $("#lightbox").classList.remove("open"));
+$("#lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") e.currentTarget.classList.remove("open"); });
+function bindCarDetail() {
+  const c = carById(carDetailId);
+  if (!c) return;
+  const bb = $("#backBtn");
+  if (bb) bb.addEventListener("click", () => { view = ROLE === "client" ? "mycar" : "catalog"; renderChrome(); renderAll(); window.scrollTo(0, 0); });
+  $$("[data-gal]").forEach(t => t.addEventListener("click", () => { galIdx = Number(t.dataset.gal); renderAll(); }));
+  const gm = $("#galMain");
+  if (gm) gm.addEventListener("click", () => openLightbox(c.id, galIdx));
+  const bid = $("#bidBtn");
+  if (bid) bid.addEventListener("click", async () => { try { await actAndRefresh({ action: "place_bid", carId: c.id, amount: Number($("#bidInput").value) }, "Ставка принята"); } catch (e) { toast(e.message); } });
+  const adv = $("#advanceBtn");
+  if (adv) adv.addEventListener("click", async () => { try { await actAndRefresh({ action: "advance_car", carId: c.id }, "Этап обновлён"); } catch (e) { toast(e.message); } });
+  const rb = $("#reserveBtn");
+  if (rb) rb.addEventListener("click", async () => { try { await actAndRefresh({ action: "reserve_car", carId: c.id, clientId: Number($("#resClient").value), salePriceRub: Number($("#resPrice").value) }, "Автомобиль забронирован"); } catch (e) { toast(e.message); } });
+  const rl = $("#releaseBtn");
+  if (rl) rl.addEventListener("click", async () => { try { await actAndRefresh({ action: "release_car", carId: c.id }, "Бронь снята"); } catch (e) { toast(e.message); } });
+  const sl = $("#sellBtn");
+  if (sl) sl.addEventListener("click", async () => { try { await actAndRefresh({ action: "sell_car", carId: c.id }, "Автомобиль продан"); } catch (e) { toast(e.message); } });
+  $$("[data-adddoc]").forEach(b => b.addEventListener("click", async () => { try { await actAndRefresh({ action: "add_document", carId: c.id, type: b.dataset.adddoc }, "Документ добавлен"); } catch (e) { toast(e.message); } }));
+  const ap = $("#addPhotoBtn");
+  if (ap) ap.addEventListener("click", () => {
+    const all = [];
+    Object.keys(S.dict.photoSets || {}).forEach(() => {});
+    const sets = { "s-class": ["/assets/cars/s-class-1.jpg", "/assets/cars/s-class-2.jpg"], "m8": ["/assets/cars/m8-1.jpg", "/assets/cars/m8-2.jpg"], "porsche": ["/assets/cars/porsche-1.jpg", "/assets/cars/porsche-2.jpg"], "rs7": ["/assets/cars/rs7-1.jpg", "/assets/cars/rs7-2.jpg"], "rr": ["/assets/cars/rr-1.jpg", "/assets/cars/rr-2.jpg"], "aston": ["/assets/cars/aston-1.jpg", "/assets/cars/aston-2.jpg"], "lc300": ["/assets/cars/lc300-1.jpg", "/assets/cars/lc300-2.jpg"], "tesla": ["/assets/cars/tesla-1.jpg", "/assets/cars/tesla-2.jpg"], "sonata": ["/assets/cars/sonata-1.jpg", "/assets/cars/sonata-2.jpg"], "k5": ["/assets/cars/k5-1.jpg", "/assets/cars/k5-2.jpg"], "x5": ["/assets/cars/x5-1.jpg", "/assets/cars/x5-2.jpg"], "lexus": ["/assets/cars/lexus-1.jpg", "/assets/cars/lexus-2.jpg"], "int": ["/assets/cars/int-1.jpg", "/assets/cars/int-2.jpg", "/assets/cars/int-3.jpg"] };
+    Object.keys(sets).forEach(k => sets[k].forEach(f => all.push(f)));
+    openSheet("<h3>Добавить фото в галерею</h3><p class=\"sub\">Фото осмотра из пула: интерьер, третье фото модели и т.д.</p><div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px\">"
+      + all.map(f => '<div data-pickphoto="' + f + '" style="border-radius:12px;overflow:hidden;height:84px;background:#233550;cursor:pointer">' + photoImg(f, "") + "</div>").join("") + "</div>");
+    $$("[data-pickphoto]").forEach(el => el.addEventListener("click", async () => { try { await actAndRefresh({ action: "add_photo", carId: c.id, photo: el.dataset.pickphoto }, "Фото добавлено в галерею"); closeSheet(); } catch (e) { toast(e.message); } }));
+  });
+}
+
+/* ---------- pipeline / auctions / logistics ---------- */
+function kbCard(c) {
+  return '<div class="kb-card" data-car-open="' + c.id + '"><div class="ph">' + (c.photos[0] ? photoImg(c.photos[0], c.name) : "") + "</div>"
+    + '<div class="bd"><b style="font-size:14px">' + esc(c.name) + '</b><div class="sub">' + c.year + " · " + esc(c.countryName) + " · " + money(c.salePriceRub) + "</div>"
+    + (c.clientName ? '<div class="sub" style="margin-top:3px">👤 ' + esc(c.clientName) + "</div>" : "") + "</div></div>";
+}
+function viewPipeline() {
+  const order = ["auction", "bought", "shipping", "customs", "in_stock", "reserved", "sold"];
+  const cols = order.map(k => {
+    const list = S.cars.filter(c => c.status === k);
+    return '<div class="kb-col"><h4>' + esc(S.dict.statuses[k]) + '<span class="pill" style="background:#fff;color:var(--accent);border:1px solid var(--line)">' + list.length + "</span></h4>" + (list.map(kbCard).join("") || '<div class="sub" style="text-align:center;padding:14px 0">пусто</div>') + "</div>";
+  }).join("");
+  return '<h2 class="sec-title">Воронка сделок</h2><p class="sec-sub">Каждый автомобиль проходит путь от аукционного листа до выдачи клиенту. Нажмите карточку, чтобы открыть автомобиль.</p><div class="kanban">' + cols + "</div>";
+}
+function viewAuctions() {
+  const list = S.cars.filter(c => c.status === "auction");
+  const cards = list.map(c => {
+    const left = c.endsAt ? Math.max(0, Math.round((new Date(c.endsAt) - Date.now()) / 3600e3)) : null;
+    return '<div class="car-card" data-car-open="' + c.id + '"><div class="car-photo"><div class="ph-emo">🔨</div>' + (c.photos[0] ? photoImg(c.photos[0], c.name) : "") + '<span class="st">' + stPill(c) + "</span>"
+      + (c.grade ? '<span class="grade">★ ' + esc(c.grade) + "</span>" : "") + (left != null ? '<span class="cnt">⏱ ' + left + " ч</span>" : "") + "</div>"
+      + '<div class="car-body"><div class="car-name">' + esc(c.name) + '</div><div class="sub">' + c.year + " · " + esc(c.color) + " · " + esc(c.countryName) + " · " + esc(c.auctionName || "") + '</div>'
+      + '<p class="sub" style="margin:8px 0 0">' + esc(c.inspectorNote || "") + "</p>"
+      + '<div class="price-row"><div><div class="sub">Текущая ставка</div><div class="price-big">' + fmt(c.bidForeign) + " " + esc(c.currency) + '</div></div><span class="sub">победа: ' + fmt(c.priceForeign) + " " + esc(c.currency) + "</span></div></div></div>";
+  }).join("");
+  const addBtn = S.caps.createCar ? '<button class="btn blue" id="addCarBtn">+ Лот на аукцион</button>' : "";
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px"><div><h2 class="sec-title">Аукционы</h2><p class="sec-sub">Лоты с аукционными листами и замечаниями инспекторов. Байер делает ставки — при достижении цены автомобиль уходит в покупку.</p></div>' + addBtn + '</div>'
+    + (list.length ? '<div class="car-grid">' + cards + "</div>" : '<div class="card empty">Активных лотов сейчас нет</div>');
+}
+function viewLogistics() {
+  const moving = S.cars.filter(c => ["bought", "shipping", "customs"].includes(c.status));
+  const rows = moving.map(c => {
+    const pct = Math.round((c.milestoneDone || 0) / 8 * 100);
+    const country = S.dict.countries[c.country] || {};
+    return '<div class="rowline" style="cursor:pointer" data-car-open="' + c.id + '"><span class="avatar" style="overflow:hidden;padding:0">' + (c.photos[0] ? photoImg(c.photos[0], c.name) : "🚢") + '</span><div class="grow"><b>' + esc(c.name) + "</b> " + stPill(c) + '<div class="sub">🚢 ' + esc(country.port || "") + " → Владивосток → Москва · " + esc(c.countryName) + (c.clientName ? " · клиент " + esc(c.clientName) : "") + '</div><div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:' + pct + '%"></div></div></div><b style="font-size:13px">' + pct + "%</b></div>";
+  }).join("");
+  const routeSvg = '<svg viewBox="0 0 880 190" style="width:100%;height:auto;display:block">'
+    + '<rect width="880" height="190" rx="14" fill="#0E1520"/>'
+    + '<path d="M40 140 Q220 60 430 110 T840 90" fill="none" stroke="#1D6FF2" stroke-width="3" stroke-dasharray="8 6"/>'
+    + '<circle cx="40" cy="140" r="8" fill="#F59E0B"/><text x="40" y="168" fill="#C9D6EA" font-size="12" text-anchor="middle">порт отправления</text>'
+    + '<circle cx="300" cy="95" r="8" fill="#38BDF8"/><text x="300" y="74" fill="#EAF2FE" font-size="12" text-anchor="middle">в пути · море</text>'
+    + '<circle cx="560" cy="108" r="8" fill="#F472B6"/><text x="560" y="132" fill="#EAF2FE" font-size="12" text-anchor="middle">Владивосток · таможня</text>'
+    + '<circle cx="840" cy="90" r="8" fill="#34D399"/><text x="840" y="68" fill="#EAF2FE" font-size="12" text-anchor="middle">Москва</text>'
+    + '<text x="440" y="34" fill="#8FA6C4" font-size="13" text-anchor="middle">Схема маршрута импорта</text></svg>';
+  return '<h2 class="sec-title">Логистика</h2><p class="sec-sub">Автомобили в пути: от порта отправления через море и таможню — до Москвы. Прогресс считается по пройденным этапам.</p>'
+    + '<div class="card" style="padding:12px">' + routeSvg + "</div>"
+    + '<div class="card" style="margin-top:16px;padding-top:8px;padding-bottom:8px"><h3 style="margin:8px 4px 4px">Сейчас перемещается: ' + moving.length + "</h3>" + (rows || '<div class="empty">Сейчас ничего не перемещается</div>') + "</div>";
+}
+
+/* ---------- calculator ---------- */
+let calcState = { price: 65000, currency: "EUR", cc: 3000, year: 2023, country: "germany", margin: 14 };
+function calcImport(v) {
+  const rates = S.dict.rates || {};
+  const countries = S.dict.countries || {};
+  const rate = rates[v.currency] || 1;
+  const priceRub = Math.round(v.price * rate);
+  const ctry = countries[v.country] || { shippingRub: 430000 };
+  const age = Math.max(0, new Date().getFullYear() - v.year);
+  const cc = v.cc;
+  let duty;
+  if (cc <= 0) duty = Math.round(priceRub * 0.15);
+  else if (age < 3) { const b = [[1000, 1.5], [1500, 1.7], [1800, 2.5], [2300, 2.7], [3000, 3.0], [1e9, 3.6]]; duty = Math.round(Math.max(priceRub * 0.48, cc * b.find(x => cc <= x[0])[1] * (rates.EUR || 98.5))); }
+  else if (age < 5) { const b = [[1000, 3.3], [1500, 3.4], [1800, 3.8], [2300, 4.2], [3000, 5.0], [1e9, 5.7]]; duty = Math.round(cc * b.find(x => cc <= x[0])[1] * (rates.EUR || 98.5)); }
+  else { const b = [[1000, 3.5], [1500, 4.1], [1800, 4.5], [2300, 4.8], [3000, 5.5], [1e9, 6.2]]; duty = Math.round(cc * b.find(x => cc <= x[0])[1] * (rates.EUR || 98.5)); }
+  const mk = (shipMul, delRu) => {
+    const shippingRub = Math.round(ctry.shippingRub * shipMul);
+    const insuranceRub = Math.round((priceRub + shippingRub) * 0.012);
+    const recyclingRub = cc >= 3000 ? 612000 : cc > 0 ? 340000 : 0;
+    const total = priceRub + shippingRub + insuranceRub + duty + 45000 + recyclingRub + 60000 + delRu;
+    return { shippingRub, insuranceRub, recyclingRub, deliveryRuRub: delRu, totalRub: total, dutyRub: duty, priceRub };
+  };
+  const viaVlad = mk(1, (v.country === "japan" || v.country === "korea") ? 165000 : 120000);
+  const direct = mk(1.35, 60000);
+  return { viaVlad, direct, rate };
+}
+function viewCalc() {
+  const r = calcImport(calcState);
+  const a = r.viaVlad, b = r.direct;
+  const segColors = ["#0B4EA2", "#1D6FF2", "#38BDF8", "#F59E0B", "#A78BFA", "#F472B6", "#34D399", "#94A3B8"];
+  const mkStack = (k) => {
+    const rows = [["Автомобиль", k.priceRub], ["Доставка", k.shippingRub], ["Страховка", k.insuranceRub], ["Пошлина", k.dutyRub], ["Сборы", 45000], ["Утильсбор", k.recyclingRub], ["Брокер", 60000], ["По России", k.deliveryRuRub]];
+    const tot = k.totalRub || 1;
+    return '<div class="stacked">' + rows.map((x, i) => '<span style="width:' + (x[1] / tot * 100).toFixed(1) + "%;background:" + segColors[i] + '"></span>').join("") + "</div>"
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px">' + rows.map((x, i) => '<span style="font-size:12px"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + segColors[i] + ';margin-right:5px"></span>' + x[0] + " · " + money(x[1]) + "</span>").join("") + "</div>";
+  };
+  const curOpts = Object.keys(S.dict.rates || {}).filter(x => x !== "RUB").map(x => '<option value="' + x + '"' + (calcState.currency === x ? " selected" : "") + ">" + x + "</option>").join("");
+  const ctryOpts = Object.keys(S.dict.countries).map(k => '<option value="' + k + '"' + (calcState.country === k ? " selected" : "") + ">" + S.dict.countries[k].name + " · порт " + S.dict.countries[k].port + " · ~" + S.dict.countries[k].days + " дн.</option>").join("");
+  return '<h2 class="sec-title">Калькулятор импорта</h2><p class="sec-sub">Цена под ключ в России: автомобиль, доставка, страховка, пошлина по двигателю и возрасту, сборы и доставка по стране. Сравнение двух маршрутов.</p>'
+    + '<div class="grid2" style="align-items:start"><div class="card">'
+    + '<label class="fld">Цена автомобиля</label><div style="display:flex;gap:8px"><input class="inp" id="calcPrice" type="number" value="' + calcState.price + '" style="flex:1"><select class="inp" id="calcCur" style="width:110px">' + curOpts + "</select></div>"
+    + '<label class="fld">Страна и порт отправления</label><select class="inp" id="calcCountry">' + ctryOpts + "</select>"
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="fld">Объём двигателя, см³ (0 — электро)</label><input class="inp" id="calcCc" type="number" value="' + calcState.cc + '"></div><div><label class="fld">Год выпуска</label><input class="inp" id="calcYear" type="number" value="' + calcState.year + '"></div></div>'
+    + '<label class="fld">Маржа компании, %</label><input class="inp" id="calcMargin" type="number" value="' + calcState.margin + '">'
+    + '<div class="sub" style="margin-top:12px">Курсы системы: ' + Object.keys(S.dict.rates).filter(x => x !== "RUB").map(x => x + " " + S.dict.rates[x]).join(" · ") + '. Расчёт оценочный — точная пошлина считается по таможенной декларации.</div>'
+    + "</div><div style=\"display:grid;gap:14px\">"
+    + '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🚢 Через Владивосток</b><span class="pill" style="background:#DCFCE7;color:#166534">выгоднее</span></div>' + mkStack(a) + '<div style="display:flex;justify-content:space-between;margin-top:12px;align-items:flex-end"><div><div class="sub">Итого под ключ</div><div style="font-size:24px;font-weight:800;color:var(--accent)">' + money(a.totalRub) + '</div></div><div style="text-align:right"><div class="sub">Цена клиенту (+' + calcState.margin + '%)</div><b>' + money(Math.round(a.totalRub * (1 + calcState.margin / 100))) + "</b></div></div></div>"
+    + '<div class="card"><b>✈ Прямая доставка в Москву</b>' + mkStack(b) + '<div style="display:flex;justify-content:space-between;margin-top:12px;align-items:flex-end"><div><div class="sub">Итого под ключ</div><div style="font-size:24px;font-weight:800">' + money(b.totalRub) + '</div></div><div style="text-align:right"><div class="sub">Цена клиенту (+' + calcState.margin + '%)</div><b>' + money(Math.round(b.totalRub * (1 + calcState.margin / 100))) + "</b></div></div></div>"
+    + '<div class="card" style="background:#F0F7FF;border-color:#BFDBFE"><b>Разница маршрутов</b><div class="sub" style="margin-top:4px">Прямая доставка дороже на <b>' + money(b.totalRub - a.totalRub) + "</b>, но быстрее примерно на 6–10 дней. Для Японии и Кореи маршрут через Владивосток почти всегда оптимален.</div></div>"
+    + "</div></div>";
+}
+function bindCalc() {
+  const upd = () => {
+    calcState.price = Number($("#calcPrice").value) || 0;
+    calcState.currency = $("#calcCur").value;
+    calcState.cc = Number($("#calcCc").value) || 0;
+    calcState.year = Number($("#calcYear").value) || 2024;
+    calcState.country = $("#calcCountry").value;
+    calcState.margin = Number($("#calcMargin").value) || 0;
+    renderAll();
+  };
+  ["calcPrice", "calcCc", "calcYear", "calcMargin"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("change", upd); });
+  ["calcCur", "calcCountry"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("change", upd); });
+}
+
+/* ---------- clients / mycar / finances / analytics ---------- */
+function viewClients() {
+  const rows = S.clients.map(cl => {
+    const car = cl.carId ? carById(cl.carId) : null;
+    const stageLbl = { new: "Новый", in_work: "В работе", reserved: "Бронь", done: "Сделка завершена" }[cl.stage] || cl.stage;
+    const stageStyle = cl.stage === "done" ? "background:#101828;color:#fff" : cl.stage === "reserved" ? "background:#F3E8FF;color:#6B21A8" : cl.stage === "in_work" ? "background:#DBEAFE;color:#1E40AF" : "background:#FEF3C7;color:#92400E";
+    return '<div class="rowline"><span class="avatar" style="background:#E3EEFC;font-weight:800;color:var(--accent);font-size:14px">' + initials(cl.name) + '</span><div class="grow"><b>' + esc(cl.name) + '</b> <span class="pill" style="' + stageStyle + '">' + stageLbl + '</span><div class="sub">📞 ' + esc(cl.phone) + " · " + esc(cl.source) + "<br>🎯 Хочет: " + esc(cl.wants || "—") + " · бюджет " + money(cl.budgetRub) + (cl.spentRub ? " · куплено на " + money(cl.spentRub) : "") + (cl.note ? "<br>📝 " + esc(cl.note) : "") + "</div></div>"
+      + (car ? '<div style="text-align:right"><div style="width:96px;height:60px;border-radius:10px;overflow:hidden;background:#233550;cursor:pointer" data-car-open="' + car.id + '">' + (car.photos[0] ? photoImg(car.photos[0], car.name) : "") + '</div><div class="sub" style="max-width:110px;margin-top:3px">' + esc(car.name) + "</div></div>" : "")
+      + "</div>";
+  }).join("");
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px"><div><h2 class="sec-title">Клиенты</h2><p class="sec-sub">CRM: кто что хочет, какой бюджет и на каком этапе его автомобиль.</p></div><button class="btn blue" id="addClientBtn">+ Клиент</button></div>'
+    + '<div class="card" style="padding-top:8px;padding-bottom:8px">' + rows + "</div>";
+}
+function viewMyCar() {
+  const switcher = '<div class="card" style="margin-bottom:14px;background:#0E1520;color:#EAF2FE;border:0"><label style="font-size:12px;font-weight:700;color:#8FA6C4">КАБИНЕТ КЛИЕНТА (переключение для просмотра)</label><select class="inp" id="clientSelect" style="margin-top:8px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)">'
+    + S.clients.map(c => '<option value="' + c.id + '"' + (c.id === S.me.clientId ? " selected" : "") + ">" + esc(c.name) + "</option>").join("") + "</select></div>";
+  const mine = S.cars.find(c => c.own);
+  if (!mine) {
+    return '<h2 class="sec-title">Мой автомобиль</h2><p class="sec-sub">Здесь появится ваш автомобиль, как только менеджер подберёт или забронирует его за вами.</p>' + switcher
+      + '<div class="card empty">🚙<br><br>У вас пока нет автомобиля в работе. Загляните на витрину — там автомобили в наличии и на аукционах.</div>';
+  }
+  const stages = mine.milestones || [];
+  const curIdx = stages.findIndex(m => !m.date);
+  const nextLbl = curIdx >= 0 ? stages[curIdx].label : "Автомобиль у вас";
+  const ctry = S.dict.countries[mine.country] || {};
+  return '<h2 class="sec-title">Мой автомобиль</h2><p class="sec-sub">Путь вашего автомобиля от аукциона до выдачи — с фотографиями и датами каждого этапа.</p>' + switcher
+    + '<div class="car-card" style="cursor:default;margin-bottom:18px"><div class="car-photo" style="height:320px"><div class="ph-emo">🚙</div>' + (mine.photos[0] ? photoImg(mine.photos[0], mine.name) : "") + '<span class="st">' + stPill(mine) + '</span><span class="cnt">📷 ' + (mine.photos.length + 2) + " фото</span></div>"
+    + '<div class="car-body"><div class="car-name" style="font-size:21px">' + esc(mine.name) + '</div><div class="sub">' + mine.year + " · " + esc(mine.color) + " · " + esc(mine.countryName) + " · порт " + esc(ctry.port || "") + '</div>'
+    + '<div class="spec-chips"><span>⚙ ' + fmt(mine.engineCc) + " см³</span><span>🐎 " + fmt(mine.powerHp) + " л.с.</span><span>🛣 " + fmt(mine.mileageKm) + " км</span><span>" + esc(mine.drive || "") + "</span></div>"
+    + '<div class="price-row"><div><div class="sub">Цена под ключ</div><div class="price-big">' + money(mine.salePriceRub) + '</div></div><button class="btn blue small" data-car-open="' + mine.id + '">Открыть автомобиль</button></div></div></div>'
+    + '<div class="grid2" style="align-items:start"><div><h3 style="margin-bottom:12px">Прогресс доставки</h3>' + milestonesHtml(mine) + "</div>"
+    + '<div><div class="card" style="background:#F0F7FF;border-color:#BFDBFE"><b>Следующий этап</b><div style="margin-top:4px">' + esc(nextLbl) + '</div><div class="sub">Менеджер обновит статус, как только этап будет пройден.</div></div>'
+    + '<h3 style="margin:18px 0 10px">Документы и фото осмотра</h3><div style="display:grid;gap:8px">' + docsHtml(mine.id) + "</div>"
+    + (S.staff[0] ? '<div class="card" style="margin-top:16px"><b>Ваш менеджер</b><div class="sub" style="margin-top:4px">👤 ' + esc(S.staff[0].name) + "<br>📞 " + esc(S.staff[0].phone) + "</div></div>" : "")
+    + "</div></div>";
+}
+function viewFinances() {
+  const inc = S.finances.filter(f => f.type === "income").reduce((a, f) => a + f.amount, 0);
+  const exp = S.finances.filter(f => f.type === "expense").reduce((a, f) => a + f.amount, 0);
+  const rows = S.finances.slice(0, 50).map(f =>
+    '<div class="rowline"><span class="avatar" style="background:' + (f.type === "income" ? "#DCFCE7" : "#FCE7E7") + '">' + (f.type === "income" ? "⬇" : "⬆") + '</span><div class="grow"><b>' + esc(f.description || f.category) + '</b><div class="sub">' + esc(f.category) + (f.counterparty ? " · " + esc(f.counterparty) : "") + "</div></div><b style=\"color:" + (f.type === "income" ? "#12805C" : "#C0392B") + '">' + (f.type === "income" ? "+" : "−") + " " + money(f.amount) + '</b><span class="sub">' + dtf(f.date) + "</span></div>"
+  ).join("");
+  const addBtn = S.caps.finances ? '<button class="btn blue" id="addFinBtn">+ Операция</button>' : "";
+  return '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px"><div><h2 class="sec-title">Финансы</h2><p class="sec-sub">Покупка на аукционе и импорт списываются автоматически, продажа клиенту приходит доходом.</p></div>' + addBtn + "</div>"
+    + '<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
+    + kpiCard("💰", "Доходы", money(inc), "продажи и брони")
+    + kpiCard("🧾", "Расходы", money(exp), "покупки, доставка, таможня", "#C0392B")
+    + kpiCard("⚖️", "Сальдо", money(inc - exp), "по всем операциям", "#0B4EA2")
+    + "</div>"
+    + '<div class="card" style="padding-top:8px;padding-bottom:8px">' + rows + "</div>";
+}
+function viewAnalytics() {
+  const s = S.stats;
+  const countryParts = Object.keys(s.byCountry).map(k => ({ label: (S.dict.countries[k] || {}).name || k, v: s.byCountry[k], color: COUNTRY_COLORS[k] || "#94A3B8" }));
+  const legend = countryParts.map(p => '<div style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px"><span style="width:11px;height:11px;border-radius:3px;background:' + p.color + '"></span>' + esc(p.label) + "<b style=\"margin-left:auto\">" + p.v + "</b></div>").join("");
+  const maxP = Math.max(1, ...s.profitByMonth.map(p => Math.abs(p.sum)));
+  const bars = s.profitByMonth.map(p => '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-size:11px;font-weight:700;color:' + (p.sum >= 0 ? "#12805C" : "#C0392B") + '">' + (Math.abs(p.sum) >= 1000 ? Math.round(p.sum / 1000) + "к" : "") + '</div><div style="width:100%;max-width:52px;height:' + Math.max(4, Math.round(Math.abs(p.sum) / maxP * 120)) + 'px;border-radius:8px 8px 4px 4px;background:' + (p.sum >= 0 ? "linear-gradient(180deg,#34D399,#12805C)" : "linear-gradient(180deg,#F87171,#C0392B)") + '"></div><div style="font-size:11px;color:var(--muted)">' + esc(p.label) + "</div></div>").join("");
+  const sold = S.cars.filter(c => c.status === "sold");
+  const margins = sold.map(c => '<div class="rowline"><span class="avatar" style="overflow:hidden;padding:0">' + (c.photos[0] ? photoImg(c.photos[0], c.name) : "🚙") + '</span><div class="grow"><b>' + esc(c.name) + '</b><div class="sub">клиент: ' + esc(c.clientName || "—") + " · себестоимость " + money(c.costs ? c.costs.totalRub : 0) + '</div></div><b style="color:var(--ok)">' + money(c.marginRub || 0) + "</b></div>").join("") || '<div class="empty">Проданных автомобилей пока нет</div>';
+  const avgCheck = sold.length ? Math.round(sold.reduce((a, c) => a + c.salePriceRub, 0) / sold.length) : 0;
+  return '<h2 class="sec-title">Аналитика</h2><p class="sec-sub">Маржинальность, география поставок и динамика денег компании.</p>'
+    + '<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
+    + kpiCard("🚙", "Автомобилей продано", s.sold, "средний чек " + money(avgCheck))
+    + kpiCard("💎", "Стоимость склада", money(s.stockValueRub), "в наличии и в брони")
+    + kpiCard("📈", "Выручка месяца", money(s.revenueMonthRub), "расходы " + money(s.expenseMonthRub), "#0B4EA2")
+    + "</div>"
+    + '<div class="grid2">'
+    + '<div class="card"><h3 style="margin-bottom:8px">Поставки по странам</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + donutSvg(countryParts, 190) + '<div class="grow" style="min-width:150px">' + legend + "</div></div></div>"
+    + '<div class="card"><h3 style="margin-bottom:12px">Финансовый результат по месяцам</h3><div style="display:flex;align-items:flex-end;gap:8px;height:170px">' + bars + '</div><div class="sub" style="margin-top:8px">Доходы минус расходы, тыс. ₽</div></div>'
+    + "</div>"
+    + '<div class="card" style="margin-top:16px"><h3 style="margin-bottom:6px">Маржа по проданным автомобилям</h3>' + margins + "</div>";
+}
+
+/* ---------- sheets ---------- */
+function openAddCar() {
+  const ctryOpts = Object.keys(S.dict.countries).map(k => '<option value="' + k + '">' + S.dict.countries[k].name + " (" + S.dict.countries[k].currency + ")</option>").join("");
+  const setOpts = Object.keys(S.dict.photoSets || ["sonata"]).map(k => '<option value="' + k + '">' + k + "</option>").join("");
+  openSheet("<h3>Новый лот на аукцион</h3><p class=\"sub\">Байер добавляет автомобиль с аукциона: фото подберутся из галереи модели.</p>"
+    + '<label class="fld">Название</label><input class="inp" id="ncName" placeholder="BMW X5 xDrive40i">'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="fld">Год</label><input class="inp" id="ncYear" type="number" value="2024"></div><div><label class="fld">Цвет</label><input class="inp" id="ncColor" placeholder="Чёрный"></div></div>'
+    + '<label class="fld">Страна аукциона</label><select class="inp" id="ncCountry">' + ctryOpts + "</select>"
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="fld">Цена победы, валюта страны</label><input class="inp" id="ncPrice" type="number" placeholder="65000"></div><div><label class="fld">Пробег, км</label><input class="inp" id="ncMileage" type="number" placeholder="12000"></div></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="fld">Двигатель, см³</label><input class="inp" id="ncCc" type="number" value="3000"></div><div><label class="fld">Мощность, л.с.</label><input class="inp" id="ncHp" type="number" value="381"></div></div>'
+    + '<label class="fld">Привод</label><input class="inp" id="ncDrive" value="Полный">'
+    + '<label class="fld">Оценка и фото модели</label><select class="inp" id="ncSet">' + setOpts + '</select>'
+    + '<label class="fld">Заключение инспектора</label><textarea class="inp" id="ncNote" rows="3" placeholder="Состояние, замечания, пробег…"></textarea>'
+    + '<button class="btn blue" id="ncSend" style="width:100%;margin-top:16px">Добавить лот</button>');
+  $("#ncSend").addEventListener("click", async () => {
+    try {
+      await actAndRefresh({ action: "create_car", name: $("#ncName").value, year: Number($("#ncYear").value), color: $("#ncColor").value, country: $("#ncCountry").value, priceForeign: Number($("#ncPrice").value), mileageKm: Number($("#ncMileage").value), engineCc: Number($("#ncCc").value), powerHp: Number($("#ncHp").value), drive: $("#ncDrive").value, photoSet: $("#ncSet").value, inspectorNote: $("#ncNote").value }, "Лот добавлен на аукцион");
+      closeSheet();
+    } catch (e) { toast(e.message); }
+  });
+}
+function openAddClient() {
+  openSheet("<h3>Новый клиент</h3>"
+    + '<label class="fld">Имя</label><input class="inp" id="nclName" placeholder="Иван Петров">'
+    + '<label class="fld">Телефон</label><input class="inp" id="nclPhone">'
+    + '<label class="fld">Что хочет</label><input class="inp" id="nclWants" placeholder="BMW X5 из Германии">'
+    + '<label class="fld">Бюджет, ₽</label><input class="inp" id="nclBudget" type="number" placeholder="9000000">'
+    + '<button class="btn blue" id="nclSend" style="width:100%;margin-top:16px">Добавить клиента</button>');
+  $("#nclSend").addEventListener("click", async () => {
+    try { await actAndRefresh({ action: "create_client", name: $("#nclName").value, phone: $("#nclPhone").value, wants: $("#nclWants").value, budgetRub: Number($("#nclBudget").value) }, "Клиент добавлен"); closeSheet(); }
+    catch (e) { toast(e.message); }
+  });
+}
+function openAddFinance() {
+  openSheet("<h3>Финансовая операция</h3>"
+    + '<label class="fld">Тип</label><select class="inp" id="finType"><option value="income">Доход</option><option value="expense" selected>Расход</option></select>'
+    + '<label class="fld">Категория</label><select class="inp" id="finCat"><option>Продажа автомобиля</option><option>Покупка и импорт</option><option>Логистика и таможня</option><option>Аукционные сборы</option><option>Бронь автомобиля</option><option>Прочее</option></select>'
+    + '<label class="fld">Сумма, ₽</label><input class="inp" id="finAmt" type="number">'
+    + '<label class="fld">Описание</label><input class="inp" id="finDesc">'
+    + '<label class="fld">Контрагент</label><input class="inp" id="finCp">'
+    + '<button class="btn blue" id="finSend" style="width:100%;margin-top:16px">Внести операцию</button>');
+  $("#finSend").addEventListener("click", async () => {
+    try { await actAndRefresh({ action: "add_finance", type: $("#finType").value, category: $("#finCat").value, amount: Number($("#finAmt").value), description: $("#finDesc").value, counterparty: $("#finCp").value }, "Операция внесена"); closeSheet(); }
+    catch (e) { toast(e.message); }
+  });
+}
+function openNotifications() {
+  const items = S.notifications.map(n => '<div class="rowline"><span class="avatar" style="background:' + (n.read ? "#EDF1F7" : "#FEF3C7") + '">🔔</span><div class="grow"><b>' + esc(n.title) + '</b><div class="sub">' + esc(n.body || "") + "</div></div><span class=\"sub\">" + dtfTime(n.at) + "</span></div>").join("") || '<div class="empty">Уведомлений нет</div>';
+  openSheet("<h3>Уведомления</h3>" + items + '<button class="btn ghost" id="notifRead" style="width:100%;margin-top:14px">Отметить все прочитанными</button>');
+  $("#notifRead").addEventListener("click", async () => { await actAndRefresh({ action: "mark_notifications_read" }); closeSheet(); });
+}
+
+/* ---------- render + bind ---------- */
+function renderAll() {
+  if (!S) return;
+  const c = $("#content");
+  if (view === "dashboard") c.innerHTML = viewDashboard();
+  else if (view === "catalog") c.innerHTML = viewCatalog();
+  else if (view === "car") { c.innerHTML = viewCarDetail(); bindCarDetail(); }
+  else if (view === "pipeline") c.innerHTML = viewPipeline();
+  else if (view === "auctions") c.innerHTML = viewAuctions();
+  else if (view === "logistics") c.innerHTML = viewLogistics();
+  else if (view === "calc") { c.innerHTML = viewCalc(); bindCalc(); }
+  else if (view === "clients") c.innerHTML = viewClients();
+  else if (view === "mycar") c.innerHTML = viewMyCar();
+  else if (view === "finances") c.innerHTML = viewFinances();
+  else if (view === "analytics") c.innerHTML = viewAnalytics();
+  bindView();
+}
+function bindView() {
+  $$("[data-car-open]").forEach(el => el.addEventListener("click", () => { carDetailId = Number(el.dataset.carOpen); galIdx = 0; view = "car"; renderChrome(); renderAll(); window.scrollTo(0, 0); }));
+  $$("[data-cfilter]").forEach(b => b.addEventListener("click", () => { catFilter = b.dataset.cfilter; renderAll(); }));
+  const acb = $("#addCarBtn"); if (acb) acb.addEventListener("click", openAddCar);
+  const acl = $("#addClientBtn"); if (acl) acl.addEventListener("click", openAddClient);
+  const afn = $("#addFinBtn"); if (afn) afn.addEventListener("click", openAddFinance);
+  const cs = $("#catSearch");
+  if (cs) cs.addEventListener("input", () => { catSearch = cs.value; const pos = cs.selectionStart; renderAll(); const n = $("#catSearch"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } });
+  const cc = $("#catCountry"); if (cc) cc.addEventListener("change", () => { catCountry = cc.value; renderAll(); });
+  const cso = $("#catSort"); if (cso) cso.addEventListener("change", () => { catSort = cso.value; renderAll(); });
+  const cls = $("#clientSelect");
+  if (cls) cls.addEventListener("change", () => actAndRefresh({ action: "set_active_client", clientId: Number(cls.value) }, "Кабинет клиента сменён"));
+}
+
+/* ---------- init ---------- */
+function renderBootRoles() {
+  $("#bootRoles").innerHTML = ROLE_ORDER.map(r => '<button class="role-chip' + (r === ROLE ? " on" : "") + '" data-bootrole="' + r + '">' + ROLE_SHORT[r] + "</button>").join("");
+  $$("#bootRoles [data-bootrole]").forEach(b => b.addEventListener("click", () => {
+    ROLE = b.dataset.bootrole;
+    $$("#bootRoles .role-chip").forEach(x => x.classList.toggle("on", x.dataset.bootrole === ROLE));
+  }));
+}
+async function enterApp(role) {
+  if (role && ROLE_ORDER.includes(role)) {
+    try { await act({ action: "set_role", role }); } catch (e) { /* state fetch also carries role */ }
+  }
+  view = defaultViewForRole(ROLE);
+  await loadState(2);
+  $("#bootView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  renderAll();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  renderBootRoles();
+  $("#guestBtn").addEventListener("click", async () => {
+    const btn = $("#guestBtn"); btn.disabled = true; btn.textContent = "Открываем…";
+    try {
+      await apiFetch("/api/auth-guest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) }).catch(() => null);
+      await enterApp(ROLE);
+    } catch (e) { btn.disabled = false; btn.textContent = "Открыть платформу →"; toast(e.message || "Не удалось открыть"); }
+  });
+  $("#logoutBtnSide").addEventListener("click", () => { location.href = "/"; });
+  $("#roleSwitchSide").addEventListener("change", e => switchRole(e.target.value));
+  $("#resetBtnSide").addEventListener("click", async () => { try { await actAndRefresh({ action: "reset_autoimp" }, "Данные сброшены"); } catch (e) { toast(e.message); } });
+  const bell = () => { if (S) openNotifications(); };
+  $("#bellSide").addEventListener("click", bell);
+  $("#bellTop").addEventListener("click", bell);
+  window._autoimpKeep = setInterval(() => { fetch("/api/fst?mode=warm").catch(() => {}); }, 60000);
+  try {
+    const params = new URLSearchParams(location.search);
+    const wantRole = params.get("role");
+    if (params.get("guest") === "1" || wantRole) {
+      if (wantRole && ROLE_ORDER.includes(wantRole)) {
+        ROLE = wantRole;
+        $$("#bootRoles .role-chip").forEach(x => x.classList.toggle("on", x.dataset.bootrole === ROLE));
+      }
+      $("#guestBtn").disabled = true; $("#guestBtn").textContent = "Открываем…";
+      apiFetch("/api/auth-guest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) })
+        .then(() => enterApp(ROLE))
+        .catch(() => { const gb = $("#guestBtn"); gb.disabled = false; gb.textContent = "Открыть платформу →"; });
+    }
+  } catch (e) { /* manual boot */ }
+});
+
+/* ===== global: app switcher + Escape closes overlays ===== */
+(function(){
+ try{
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    try{if(typeof closeSheet==='function')closeSheet();}catch(_){}
+    try{if(typeof closeModal==='function')closeModal();}catch(_){}
+    var lb=document.getElementById('lightbox');if(lb)lb.classList.remove('open');
+    var m=document.getElementById('appSwitchMenu');if(m)m.style.display='none';
+  });
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 PHUKET RENT FLOW"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
+  var here=location.pathname;
+  var box=document.createElement('div');box.id='appSwitchBox';
+  box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
+  var links=APPS.map(function(a){var path=a[0].split('?')[0];var cur=(path==='/'&&here==='/')||(path!=='/'&&here.indexOf(path)===0);return '<a href="'+a[0]+'" style="display:block;padding:9px 11px;border-radius:10px;color:'+(cur?'#7FB3FF':'#EAF2FE')+';text-decoration:none;font-weight:600;font-size:13.5px'+(cur?';background:rgba(255,255,255,.08)':'')+'">'+a[1]+(cur?' · вы здесь':'')+'</a>';}).join('');
+  box.innerHTML='<div id="appSwitchMenu" style="display:none;background:#101828;color:#EAF2FE;border-radius:16px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:244px;margin-bottom:10px;margin-left:auto">'+links+'</div>'
+   +'<button id="appSwitchBtn" type="button" style="float:right;background:#101828;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.3)">☰ Системы</button>';
+  document.body.appendChild(box);
+  var btn=document.getElementById('appSwitchBtn'),menu=document.getElementById('appSwitchMenu');
+  if(btn&&menu)btn.addEventListener('click',function(){menu.style.display=menu.style.display==='block'?'none':'block';});
+ }catch(_){}
+})();
+
+/* ===== global: browser back/forward for view-based navigation ===== */
+(function(){
+ try{
+  if(!window.history||!window.history.pushState)return;
+  function cur(){try{return view;}catch(_){return null;}}
+  function go(v){if(v==null)return;try{view=v;}catch(_){return;}try{if(typeof renderChrome==='function')renderChrome();}catch(_){}try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}}
+  try{if(!location.hash)history.replaceState({v:cur()},'','#'+cur());}catch(_){}
+  var last=cur();
+  setInterval(function(){var c=cur();if(c&&c!==last){last=c;try{history.pushState({v:c,a:1},'','#'+c);}catch(_){}}},250);
+  window.addEventListener('popstate',function(e){
+    var v=e.state&&e.state.v;
+    if(v&&v!==cur()){last=v;go(v);return;}
+    var h=(location.hash||'').slice(1);
+    if(h&&h!==cur()){last=h;go(h);}
+  });
+ }catch(_){}
+})();
+
+
+/* ===== global: restore section from URL after page reload ===== */
+(function(){
+ try{
+  var targetH=(location.hash||'').slice(1);
+  var tries=0;
+  var iv=setInterval(function(){
+   tries++;
+   try{
+    var h=targetH;if(!h){clearInterval(iv);return;}
+    var bvs=document.querySelectorAll('[id*="boot"],.boot');var bootVis=false;
+    for(var i=0;i<bvs.length;i++){var el=bvs[i];if(el.offsetParent!==null&&!el.classList.contains('hidden')){bootVis=true;break;}}
+    if(bootVis){if(tries>40)clearInterval(iv);return;}
+    var ok=false;
+    try{ok=typeof NAV!=='undefined'&&Array.isArray(NAV)&&NAV.some(function(n){return n[0]===h||n.id===h;});}catch(_){}
+    if(ok){view=h;
+      try{if(typeof renderChrome==='function')renderChrome();}catch(_){}
+      try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}
+    }
+    clearInterval(iv);
+   }catch(_){if(tries>40)clearInterval(iv);}
+  },350);
+ }catch(_){}
+})();
+
+/* ===== global: breadcrumbs (single component for all products) ===== */
+(function(){
+ try{
+  var APP="AUTO IMPORT PRO";
+  var style=document.createElement('style');
+  style.textContent='#breadcrumbs{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid rgba(16,24,40,.12);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:650;color:#667085;box-shadow:0 6px 20px rgba(16,24,40,.12);max-width:calc(100vw - 24px);white-space:nowrap;font-family:inherit}'
+   +'#breadcrumbs .bc-sep{opacity:.45}'
+   +'#breadcrumbs .bc-txt{display:inline-block;overflow:hidden;text-overflow:ellipsis;max-width:190px;vertical-align:bottom}'
+   +'#breadcrumbs a{text-decoration:none;color:inherit}'
+   +'#breadcrumbs .bc-cur{color:#101828;font-weight:800}'
+   +'#breadcrumbs .bc-back{font-weight:800;color:#175cd3;white-space:nowrap}'
+   +'@media(max-width:640px){#breadcrumbs{font-size:11.5px;padding:6px 11px;max-width:calc(100vw - 16px);top:8px}#breadcrumbs .bc-txt{max-width:110px}}';
+  document.head.appendChild(style);
+  var bar=document.createElement('nav');bar.id='breadcrumbs';bar.setAttribute('aria-label','Хлебные крошки');
+  document.body.appendChild(bar);
+  function curSectionId(){
+    try{if(typeof ui!=='undefined'&&ui&&ui.section)return ui.section;}catch(_){}
+    try{return view;}catch(_){}
+    return null;
+  }
+  function cleanLbl(btn,lbl){
+    try{
+      if(lbl)return lbl.textContent.trim();
+      var c=btn.cloneNode(true);
+      var bad=c.querySelectorAll('.ic,.bdg,.nbadge,.icon');for(var j=0;j<bad.length;j++)bad[j].remove();
+      return c.textContent.replace(/\s+/g,' ').trim().replace(/\d+$/,'').trim();
+    }catch(_){return btn.textContent.trim();}
+  }
+  function sectionLabel(){
+    var id=curSectionId();
+    try{
+      if(id&&typeof NAV!=='undefined'&&Array.isArray(NAV)){var n=NAV.find(function(x){return x[0]===id||x.id===id;});if(n)return (n[1]||n.label).replace(/^[^A-Za-zА-Яа-яЁё0-9]+/,'');}
+    }catch(_){}
+    if(id){
+      var btns=document.querySelectorAll('.nav-item,.nav-btn');
+      for(var i=0;i<btns.length;i++){
+        var oc=btns[i].getAttribute('onclick')||'';
+        if(oc.indexOf("'"+id+"'")>=0||oc.indexOf('"'+id+'"')>=0||btns[i].dataset&&btns[i].dataset.view===id||btns[i].dataset&&btns[i].dataset.v===id){
+          var lbl=btns[i].querySelector('.nlbl');return cleanLbl(btns[i],lbl);
+        }
+      }
+    }
+    var act=document.querySelector('.nav-item.active .nlbl,.nav-btn.on');
+    return act?cleanLbl(act,null):'';
+  }
+  function detailLabel(){
+    try{if(curSectionId()==='car'&&typeof carById==='function'&&typeof carDetailId!=='undefined'){var c=carById(carDetailId);if(c)return c.name;}}catch(_){}
+    var cands=document.querySelectorAll('.sheet-wrap.open h3,.sheet-wrap.open h2,.modal.open h3,.modal.open h2,[class*="sheet"].open h3,[class*="modal"].open h3');
+    for(var i=0;i<cands.length;i++){var t=cands[i].textContent.trim();if(t)return t.slice(0,44);}
+    return '';
+  }
+  function bootVisible(){
+    var bvs=document.querySelectorAll('[id*="boot"]');
+    for(var i=0;i<bvs.length;i++){var el=bvs[i];if(el.offsetParent!==null&&!el.classList.contains('hidden'))return true;}
+    return false;
+  }
+  function escT(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function render(){
+    if(bootVisible()){bar.style.display='none';return;}
+    bar.style.display='flex';
+    try{var hd=document.querySelectorAll('header,.topbar,.appbar,.top-bar,#topbar,.app-header');var tp=70;for(var hi=0;hi<hd.length;hi++){var hr=hd[hi].getBoundingClientRect();if(hr.height>4&&hr.bottom>0&&hr.bottom<170){tp=Math.max(tp,hr.bottom+8);}}bar.style.top=tp+'px';}catch(_){}
+    var sec=sectionLabel(),det=detailLabel();
+    var parts=[];
+    parts.push('<a href="#" data-bc-back="1" class="bc-back">‹ Назад</a>');parts.push('<span class="bc-sep">›</span>');parts.push('<a href="/">⌂ LidMarket</a>');
+    parts.push('<span class="bc-sep">›</span>');
+    if(sec||det)parts.push('<a href="#" data-bc-app="1">'+escT(APP)+'</a>');
+    else parts.push('<span class="bc-cur">'+escT(APP)+'</span>');
+    if(sec){parts.push('<span class="bc-sep">›</span>');parts.push(det?'<span class="bc-txt">'+escT(sec)+'</span>':'<span class="bc-txt bc-cur">'+escT(sec)+'</span>');}
+    if(det){parts.push('<span class="bc-sep">›</span>');parts.push('<a href="#" data-bc-det="1" class="bc-txt bc-cur">'+escT(det)+'</a>');}
+    var html=parts.join('');
+    if(bar.innerHTML!==html)bar.innerHTML=html;
+  }
+  bar.addEventListener('click',function(e){
+    var back=e.target.closest('[data-bc-back]');var app=e.target.closest('[data-bc-app]');
+    if(back){e.preventDefault();try{if(window.history.state&&window.history.state.a)history.back();else{var fb=document.querySelector('.nav-btn.on,.nav-item.active,.nav-btn,.nav-item');if(fb)fb.click();}}catch(_){}e.stopPropagation();return;}
+    var det=e.target.closest('[data-bc-det]');
+    if(app){e.preventDefault();var b=document.querySelector('.nav-btn,.nav-item');if(b)b.click();}
+    else if(det){e.preventDefault();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
+    e.stopPropagation();
+  });
+  setInterval(render,350);render();
+ }catch(_){}
+})();
+
+</script>
+
+<script>
+/* ===== global: clickable KPI cards and charts ===== */
+(function(){try{
+var MAP={"воронк": "pipeline", "сделк": "pipeline", "аукцион": "auctions", "логистик": "logistics", "таможн": "logistics", "доставк": "logistics", "в пути": "logistics", "калькулятор": "calc", "пошлин": "calc", "выруч": "finances", "финанс": "finances", "прибыл": "finances", "клиент": "clients", "аналитик": "analytics", "витрин": "catalog", "автомобил": "catalog", "в наличии": "catalog"};var VALID=["dashboard", "catalog", "pipeline", "auctions", "logistics", "calc", "clients", "mycar", "finances", "analytics"];var CHART="analytics";
+var st=document.createElement('style');st.textContent='[data-lmclick]{cursor:pointer!important}';document.head.appendChild(st);
+function navTo(id){try{if(typeof goSection==='function'){goSection(id);return;}}catch(_){}
+ try{view=id;}catch(_){return;}
+ try{if(typeof renderChrome==='function')renderChrome();}catch(_){}
+ try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}
+ try{window.scrollTo(0,0);}catch(_){}}
+function pick(el){
+ var c=el.closest('.card,.panel,.widget,section,[class*="card"]');
+ var h=c?c.querySelector('h1,h2,h3,h4,.card-title,.sec-title,.card-h,.sec-t,.card-t'):null;
+ var txt=((h?h.textContent+' ':'')+(el.textContent||'')).toLowerCase();
+ for(var k in MAP){if(txt.indexOf(k)>=0)return MAP[k];}
+ return null;}
+function bindOne(el){
+ if(el.dataset.lmclick||el.offsetParent===null)return;
+ var t=pick(el);
+ if(!t){var cn=(typeof el.className==='string'?el.className:'');if(/bar/.test(cn)||el.closest('.bars,.bars7,.chart,.chart7'))t=CHART;}
+ if(!t||VALID.indexOf(t)<0)return;
+ el.dataset.lmclick='1';el.title='Открыть раздел';
+ el.addEventListener('click',function(e){e.stopPropagation();navTo(t);});
+}
+function bind(){
+ document.querySelectorAll('.kpi,.kpi-card,.stat-card,.metric-card,.metric,.bars .bar-col,.bars>div,.bar-col,.chart-bar,.bars7 .col,.bars7>div,.chart7 .col').forEach(bindOne);
+ document.querySelectorAll('.card .bar-track').forEach(function(el){
+   if(el.closest('[data-trip-open],[data-car-open]'))return;
+   bindOne(el);
+ });
+}
+setInterval(bind,700);bind();
+}catch(_){}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07332F">
+<title>PHUKET RENT FLOW — аренда байков и гидроциклов на Пхукете</title>
+<style>
+ :root{
+  --bg:#F3FBF8; --bg2:#E6F4EE; --card:#FFFFFF; --ink:#0C2B2E; --muted:#5E7A7E;
+  --line:#D8ECE4; --teal:#0E7C7B; --teal2:#0A5C5B; --emerald:#10A37F; --aqua:#2EC4B6;
+  --dark:#07332F; --sand:#F7EBD3; --sand2:#EFD9AC;
+  --ok:#11703F; --warn:#9A6A12; --bad:#B3341F; --blue:#1D6FF2;
+  --shadow:0 10px 30px rgba(7,51,47,.10); --r:16px;
+ }
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ html,body{margin:0;padding:0;overflow-x:hidden}
+ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,#F3FBF8,#EAF6F1);color:var(--ink);font-size:15px;line-height:1.45}
+ button{font:inherit;cursor:pointer}
+ input,select,textarea{font:inherit}
+ .hidden{display:none !important}
+ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+ a{color:var(--teal2)}
+ /* boot */
+ #bootView{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center;background:radial-gradient(900px 480px at 50% -10%,#D8F3EA,transparent),linear-gradient(180deg,#F2FBF7,#E4F3EC)}
+ .logo-mark{width:74px;height:74px;border-radius:22px;background:linear-gradient(145deg,#07332F,#0E7C7B);color:#BFF3E4;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;box-shadow:var(--shadow)}
+ .boot-title{font-size:32px;margin-top:18px}
+ .boot-sub{color:var(--muted);max-width:640px;margin:10px auto 0}
+ .role-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 14px;max-width:760px}
+ .role-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 17px;font-size:14px;font-weight:600;color:var(--ink)}
+ .role-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+ .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 20px;font-weight:650;background:var(--teal);color:#fff;transition:.15s;text-decoration:none}
+ .btn:active{transform:scale(.98)}
+ .btn.gold{background:linear-gradient(135deg,#E8BE6A,#C99A3C);color:#3A2A08}
+ .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+ .btn.soft{background:var(--bg2);color:var(--teal2)}
+ .btn.small{padding:8px 13px;font-size:13px;border-radius:10px}
+ .btn.danger{background:var(--bad);color:#fff}
+ .btn:disabled{opacity:.5;cursor:default}
+ .boot-note{color:var(--muted);font-size:12.5px;margin-top:16px;max-width:560px}
+ .link-home{margin-top:18px;color:var(--teal2);font-weight:650;text-decoration:none;display:inline-block}
+ /* layout */
+ #appView{display:flex;min-height:100dvh}
+ .side{width:262px;flex:0 0 262px;background:linear-gradient(180deg,#07332F,#0A4A44);color:#BFE6DB;display:flex;flex-direction:column;padding:20px 13px;gap:4px;position:sticky;top:0;height:100dvh}
+ .side .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 16px}
+ .side .brand .mk{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#2EC4B6,#0E7C7B);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#FFFFFF}
+ .side .brand b{font-size:15px;line-height:1.15;color:#E9FFF7}
+ .side .brand small{display:block;color:#7FB8AC;font-size:10.5px;letter-spacing:.06em}
+ .nav-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;border:0;color:#A9D8CC;padding:11px 12px;border-radius:11px;font-size:14.5px;font-weight:550}
+ .nav-btn .ic{font-size:16px;width:20px;text-align:center}
+ .nav-btn.on{background:rgba(46,196,182,.22);color:#EFFFFA}
+ .nav-btn .bdg{margin-left:auto;background:#E4572E;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+ .side .sp{flex:1}
+ .side .who{padding:12px 8px 2px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
+ .side .who .nm{font-weight:650;color:#E9FFF7}
+ .side .who .rl{color:#7FB8AC;font-size:12px}
+ .side button.mini{background:transparent;border:1px solid rgba(255,255,255,.25);color:#D8F3EC;border-radius:9px;padding:7px 10px;font-size:12.5px;margin-top:8px;width:100%}
+ .main{flex:1;min-width:0;padding:108px 30px 90px;max-width:1280px;margin:0 auto;width:100%}
+ .topbar{display:none}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 2px 10px rgba(7,51,47,.05)}
+ .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+ .kpi{border-radius:var(--r);padding:16px;cursor:pointer}
+ .kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:650}
+ .kpi .val{font-size:25px;font-weight:800;margin:4px 0 2px}
+ .kpi .sub{font-size:12px;color:var(--muted)}
+ .sec-title{font-size:24px;margin-bottom:4px}
+ .sec-sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+ .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+ .p-ok{background:#DFF3E4;color:#11703F}.p-warn{background:#FBEED3;color:#8A5A12}.p-bad{background:#FBD9D3;color:#A02718}
+ .p-blue{background:#E1ECFD;color:#1449B3}.p-gray{background:#EAF0F1;color:#4C6368}.p-teal{background:#D8F1EE;color:#0A6B6A}.p-sand{background:#F7EBD3;color:#7A5A12}
+ .st-available{background:#DFF3E4;color:#11703F}.st-reserved{background:#E1ECFD;color:#1449B3}.st-rented{background:#D8F1EE;color:#0A6B6A}.st-maintenance{background:#FBE3DC;color:#A02718}.st-overdue{background:#B3341F;color:#fff}.st-active{background:#D8F1EE;color:#0A6B6A}.st-completed{background:#EAF0F1;color:#4C6368}.st-cancelled{background:#ECECEC;color:#8A8A8A}
+ .rowline{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+ .rowline:last-child{border-bottom:0}
+ .grow{flex:1;min-width:0}
+ .sub{font-size:12.5px;color:var(--muted)}
+ .avatar{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 42px;background:var(--bg2)}
+ .chip{display:inline-flex;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600}
+ .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+ .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+ .empty{text-align:center;color:var(--muted);padding:28px 12px}
+ .bar-track{height:10px;background:#E4F0EC;border-radius:99px;overflow:hidden}
+ .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--aqua))}
+ .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ input.inp,select.inp,textarea.inp{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;font-size:14.5px;color:var(--ink)}
+ input.inp:focus,select.inp:focus,textarea.inp:focus{outline:2px solid rgba(14,124,123,.35);border-color:var(--teal)}
+ label.fld{display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin:12px 0 5px}
+ .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+ .sheet-wrap.open{display:block}
+ .sheet-bg{position:absolute;inset:0;background:rgba(7,40,38,.5)}
+ .sheet{position:absolute;left:0;right:0;bottom:0;max-height:94dvh;overflow-y:auto;background:#FBFFFD;border-radius:24px 24px 0 0;padding:22px 20px 34px;max-width:820px;margin:0 auto;width:100%}
+ .sheet h3{font-size:20px}
+ .sheet .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg2);font-size:16px}
+ #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#07332F;color:#E9FFF7;border-radius:14px;padding:13px 20px;font-weight:600;z-index:200;transition:.3s;max-width:88vw;text-align:center;box-shadow:var(--shadow)}
+ #toast.show{transform:translateX(-50%) translateY(0)}
+ .tl{position:relative;padding-left:22px}
+ .tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+ .tl-it{position:relative;padding:5px 0 5px 8px}
+ .tl-it:before{content:"";position:absolute;left:-20px;top:11px;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--teal)}
+ .tl-it.done:before{border-color:var(--emerald)}
+ .mob-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:none}
+ .mob-tabbar .row{display:flex;max-width:520px;margin:0 auto}
+ .mob-tabbar button{flex:1;background:none;border:0;padding:9px 2px 12px;font-size:11px;font-weight:650;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+ .mob-tabbar button.on{color:var(--teal)}
+ .mob-tabbar button .ic{font-size:19px}
+ .sel-mini{border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#EDFAF5;border-radius:9px;padding:7px 9px;font-size:12.5px;width:100%;margin-top:8px}
+ .bell{position:relative}
+ .hero-strip{border-radius:20px;padding:22px;margin-bottom:18px;position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,rgba(7,51,47,.88),rgba(14,124,123,.78) 55%,rgba(46,196,182,.72)),url('assets/phuket/phuket.jpg') center/cover}
+ .hero-strip .big{font-size:30px;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+ .hero-strip .sub{color:#D9F5EC}
+ .veh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .veh-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(7,51,47,.05)}
+ .veh-card img{width:100%;height:150px;object-fit:cover;display:block}
+ .veh-body{padding:14px 16px 16px}
+ .price-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+ .price-chip{background:var(--bg2);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:650;color:var(--teal2)}
+ .barchart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+ .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;cursor:pointer}
+ .bar-col .b{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--aqua),var(--teal));min-height:4px}
+ .bar-col .v{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+ .bar-col .l{font-size:11.5px;color:var(--muted);text-transform:capitalize}
+ .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+ .tbl th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px 8px;border-bottom:1.5px solid var(--line)}
+ .tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+ .tbl tr:last-child td{border-bottom:0}
+ .msg{max-width:82%;border-radius:16px;padding:10px 13px;font-size:14px}
+ .msg.me{background:#DFF3E4;margin-left:auto;border-bottom-right-radius:5px}
+ .msg.them{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+ .msg .who{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:2px}
+ .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+ .filters .f{min-width:150px;flex:1}
+ .thumb{width:58px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 58px;border:1px solid var(--line)}
+ .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:10px 0}
+ .kv .k{font-size:12px;color:var(--muted);font-weight:650}
+ .kv .val{font-weight:700}
+ .note-box{background:#FFF8EA;border:1px solid #F0DFB2;border-radius:12px;padding:11px 13px;font-size:13px;margin:10px 0}
+ .err-box{background:#FDECEA;border:1px solid #F3B8B2;color:#8A2415;border-radius:12px;padding:11px 13px;font-size:13px;margin:10px 0}
+ .ok-box{background:#E7F6EC;border:1px solid #B7DFC4;color:#14532D;border-radius:12px;padding:11px 13px;font-size:13px;margin:10px 0}
+ .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px}
+ .legend .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
+ [data-nav]{cursor:pointer}
+ @media (max-width:980px){
+  .side{display:none}
+  .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;background:rgba(243,251,248,.95);backdrop-filter:blur(8px);padding:12px 16px;border-bottom:1px solid var(--line)}
+  .topbar .mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#2EC4B6,#0E7C7B);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+  .main{padding:18px 16px 40px}
+  #content{margin-top:58px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2,.grid3,.veh-grid{grid-template-columns:1fr}
+  .fgrid,.kv{grid-template-columns:1fr}
+  .mob-tabbar{display:block}
+  body.has-mobtab .main{padding-bottom:110px}
+ }
+</style>
+</head>
+<body>
+
+<div id="bootView">
+  <div class="logo-mark">🌴</div>
+  <h1 class="boot-title">PHUKET RENT FLOW</h1>
+  <p class="boot-sub">Цифровая система аренды техники на Пхукете: байки, мотоциклы и гидроциклы — парк, бронирования, выдача и возврат, доставка, залоги, ТО и финансы в одном окне.</p>
+  <div class="role-grid" id="bootRoles"></div>
+  <button class="btn gold" id="guestBtn" style="padding:15px 34px;font-size:16px">Открыть систему →</button>
+  <p class="boot-note">Выберите роль, чтобы посмотреть систему её глазами. Все данные связаны: бронь, созданная менеджером, сразу занимает технику, выдача фиксирует залог, а возврат с просрочкой или ущербом попадает в финансы и ТО.</p>
+  <a class="link-home" href="/">← На главную LidMarket</a>
+</div>
+
+<div id="appView" class="hidden">
+  <aside class="side">
+    <div class="brand"><div class="mk">🌴</div><div><b>PHUKET RENT FLOW</b><small>АРЕНДА ТЕХНИКИ · ПХУКЕТ</small></div></div>
+    <nav id="sideNav"></nav>
+    <div class="sp"></div>
+    <div class="who">
+      <div class="nm" id="whoName">—</div>
+      <div class="rl" id="whoRole">—</div>
+      <select class="sel-mini" id="roleSwitchSide"></select>
+      <button class="mini bell" id="bellSide">🔔 Уведомления <span id="bellCountSide"></span></button>
+      <button class="mini" id="resetBtnSide">↺ Сбросить данные</button>
+      <button class="mini" id="logoutBtnSide">Выйти</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="mk">🌴</div>
+      <div class="grow" style="min-width:0"><b style="font-size:13.5px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis">PHUKET RENT FLOW</b><div class="sub" id="topRole">—</div></div>
+      <select id="roleSwitchTop" aria-label="Сменить роль" style="font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid #CFD8DC;border-radius:9px;padding:5px 7px;width:118px;max-width:118px;background:#fff;color:#0A5C5B"></select><button class="btn ghost small bell" id="bellTop">🔔<span id="bellCountTop"></span></button>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<nav class="mob-tabbar" id="mobTabbar"><div class="row" id="mobTabs"></div></nav>
+<div id="sheetWrap" class="sheet-wrap"><div class="sheet-bg" id="sheetBg"></div><div class="sheet" id="sheetBox"></div></div>
+<div id="toast"></div>
+
+<script>
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>\"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })); }
+const fmt = n => Math.round(n || 0).toLocaleString("ru-RU");
+const money = n => fmt(n) + " ฿";
+const dtf = d => { if (!d) return "—"; const x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }); };
+const dtfTime = d => { if (!d) return "—"; const x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + ", " + x.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); };
+let toastTimer = null;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3400); }
+
+let S = null;
+let ROLE = "owner";
+let view = "dashboard";
+let catFilter = "all", vehStatusFilter = "all", vehPointFilter = "all", vehSearch = "";
+let availFrom = "", availTo = "";
+let bookFilter = "all", rentFilter = "active", clientSearch = "", payFilter = "all";
+let OFFLINE = false, QUEUE = [];
+const ROLE_ORDER = ["owner", "manager", "admin", "booker", "deliverer", "mechanic", "accountant"];
+const ROLE_SHORT = { owner: "Собственник", manager: "Управляющий", admin: "Администратор", booker: "Бронирования", deliverer: "Выдача и возврат", mechanic: "Механик", accountant: "Финансист" };
+const ROLE_FULL = { owner: "Собственник", manager: "Управляющий", admin: "Администратор", booker: "Менеджер бронирований", deliverer: "Сотрудник выдачи и возврата", mechanic: "Механик", accountant: "Финансовый менеджер" };
+const D = 86400e3;
+
+async function apiFetch(path, opts) {
+  const r = await fetch(path, opts);
+  const text = await r.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) { /* ignore */ }
+  if (!r.ok) throw new Error((data && data.error) || ("HTTP " + r.status));
+  return data;
+}
+async function fetchState(retries) {
+  for (let i = 0; i <= (retries || 2); i++) {
+    try { return await apiFetch("/api/fst?mode=phuket-state"); } catch (e) { if (i >= (retries || 2)) throw e; await new Promise(r => setTimeout(r, 900)); }
+  }
+}
+async function loadState(retries) {
+  const st = await fetchState(retries);
+  S = st; ROLE = st.role || ROLE;
+  const allowed = NAV.filter(n => n[3].includes(ROLE)).map(n => n[0]);
+  if (!allowed.includes(view)) view = defaultViewForRole(ROLE);
+  renderChrome(); renderAll();
+}
+async function act(body) {
+  const r = await apiFetch("/api/fst?mode=phuket-action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r;
+}
+async function actAndRefresh(body, okMsg) { const r = await act(body); await loadState(1); if (okMsg) toast(okMsg); return r; }
+
+const NAV = [
+  ["dashboard", "Главная", "🏝", ["owner", "manager", "admin", "booker", "deliverer", "mechanic", "accountant"]],
+  ["catalog", "Техника и парк", "🛵", ["owner", "manager", "admin", "booker", "deliverer", "mechanic", "accountant"]],
+  ["bookings", "Бронирования", "📅", ["owner", "manager", "admin", "booker"]],
+  ["rentals", "Аренды и выдача", "🔑", ["owner", "manager", "admin", "booker", "deliverer", "accountant"]],
+  ["clients", "Клиенты", "👥", ["owner", "manager", "admin", "booker", "deliverer", "accountant"]],
+  ["delivery", "Доставка и возврат", "🗺", ["owner", "manager", "admin", "booker", "deliverer"]],
+  ["finances", "Финансы", "💰", ["owner", "manager", "accountant"]],
+  ["maintenance", "Обслуживание и ТО", "🔧", ["owner", "manager", "admin", "mechanic"]],
+  ["settings", "Настройки", "⚙️", ["owner", "manager", "admin", "booker", "deliverer", "mechanic", "accountant"]],
+];
+function defaultViewForRole(r) {
+  return ({ owner: "dashboard", manager: "dashboard", admin: "dashboard", booker: "bookings", deliverer: "delivery", mechanic: "maintenance", accountant: "finances" })[r] || "dashboard";
+}
+function navLabel(id) { const n = NAV.find(x => x[0] === id); return n ? n[1] : id; }
+function renderChrome() {
+  document.body.classList.toggle("has-mobtab", true);
+  $("#whoName").textContent = S.me && S.me.name ? S.me.name : "Команда";
+  $("#whoRole").textContent = S.roleLabel || ROLE_FULL[ROLE];
+  $("#topRole").textContent = S.roleLabel || "";
+  const opts = ROLE_ORDER.map(r => '<option value="' + r + '"' + (r === ROLE ? " selected" : "") + ">" + (ROLE_SHORT[r]) + "</option>").join("");
+  $("#roleSwitchSide").innerHTML = opts;
+  const tsTop = $("#roleSwitchTop"); if (tsTop) { tsTop.innerHTML = opts; if (!tsTop.dataset.bound) { tsTop.dataset.bound = "1"; tsTop.addEventListener("change", e => switchRole(e.target.value)); } }
+  const unread = S.unreadCount || 0;
+  $("#bellCountSide").textContent = unread ? " · " + unread : "";
+  $("#bellCountTop").textContent = unread ? " " + unread : "";
+  const overdue = (S.stats && S.stats.rentalsOverdue) || 0;
+  $("#sideNav").innerHTML = NAV.filter(n => n[3].includes(ROLE)).map(n =>
+    '<button class="nav-btn' + (view === n[0] ? " on" : "") + '" data-view="' + n[0] + '"><span class="ic">' + n[2] + "</span>" + esc(n[1]) +
+    (n[0] === "rentals" && overdue ? '<span class="bdg">' + overdue + "</span>" : "") + "</button>").join("");
+  $$("#sideNav [data-view]").forEach(b => b.addEventListener("click", () => goView(b.dataset.view)));
+  const tabDefs = [["dashboard", "🏝", "Главная"], ["catalog", "🛵", "Техника"], ["bookings", "📅", "Брони"], ["rentals", "🔑", "Аренды"], ["delivery", "🗺", "Доставка"], ["finances", "💰", "Финансы"], ["maintenance", "🔧", "ТО"]];
+  const allowedIds = NAV.filter(n => n[3].includes(ROLE)).map(n => n[0]);
+  const tabs = tabDefs.filter(t => allowedIds.includes(t[0])).slice(0, 5);
+  $("#mobTabs").innerHTML = tabs.map(t => '<button class="' + (view === t[0] ? "on" : "") + '" data-mview="' + t[0] + '"><span class="ic">' + t[1] + "</span>" + t[2] + "</button>").join("");
+  $$("#mobTabs [data-mview]").forEach(b => b.addEventListener("click", () => goView(b.dataset.mview)));
+}
+function goView(v) { view = v; renderChrome(); renderAll(); window.scrollTo(0, 0); }
+function switchRole(r) {
+  act({ action: "set_role", role: r }).then(async () => { view = defaultViewForRole(r); await loadState(1); toast("Роль: " + ROLE_FULL[r]); }).catch(e => toast(e.message));
+}
+function openSheet(html) { $("#sheetBox").innerHTML = '<button class="x" id="sheetX">✕</button>' + html; $("#sheetWrap").classList.add("open"); $("#sheetX").addEventListener("click", closeSheet); }
+function closeSheet() { $("#sheetWrap").classList.remove("open"); }
+$("#sheetBg").addEventListener("click", closeSheet);
+
+function caps() { return S.caps || {}; }
+function vehById(id) { return (S.vehicles || []).find(v => v.id === id); }
+function rentalById(id) { return (S.rentals || []).find(r => r.id === Number(id)); }
+function clientById(id) { return (S.clients || []).find(c => c.id === id); }
+function vehicleHist(vid) { return (S.rentals || []).filter(r => r.vehicleId === vid).slice(0, 8); }
+function hasConflict(vehicleId, startMs, endMs, excludeId) {
+  return (S.rentals || []).some(r => r.vehicleId === vehicleId && r.id !== (excludeId || -1) && ["reserved", "active"].includes(r.status) && new Date(r.startAt).getTime() < endMs && new Date(r.endAt).getTime() > startMs);
+}
+function calcPriceLocal(v, days) {
+  let d = Math.max(1, Math.round(days)); let total = 0;
+  const m = Math.floor(d / 30); if (m) { total += m * v.priceMonth; d -= m * 30; }
+  const w = Math.floor(d / 7); if (w) { total += w * v.priceWeek; d -= w * 7; }
+  total += d * v.priceDay;
+  return total;
+}
+function extrasPriceLocal(keys, days) {
+  let sum = 0;
+  (keys || []).forEach(k => { const e = (S.dict.extras || []).find(x => x.key === k); if (e) sum += e.price * (e.perDay ? Math.max(1, days) : 1); });
+  return sum;
+}
+function daysBetweenLocal(a, b) { return Math.max(1, Math.ceil((new Date(b).getTime() - new Date(a).getTime()) / D)); }
+function stPill(status, label) { return '<span class="pill st-' + esc(status) + '">' + esc(label || status) + "</span>"; }
+function rentalStatusPill(r) {
+  if (r.displayStatus === "overdue") return '<span class="pill st-overdue">Просрочка ' + r.lateDays + " дн.</span>";
+  return stPill(r.status, S.dict.rentalStatuses[r.status] || r.status);
+}
+function vehicleStatusPill(v) { return stPill(v.status, S.dict.vehicleStatuses[v.status] || v.status); }
+function toLocalInput(d) {
+  const x = new Date(d); if (isNaN(x)) return "";
+  const p = n => String(n).padStart(2, "0");
+  return x.getFullYear() + "-" + p(x.getMonth() + 1) + "-" + p(x.getDate()) + "T" + p(x.getHours()) + ":" + p(x.getMinutes());
+}
+function relDaysLabel(ms) {
+  const days = Math.ceil((ms - Date.now()) / D);
+  if (days < 0) return "просрочено на " + Math.abs(days) + " дн.";
+  if (days === 0) return "сегодня";
+  if (days === 1) return "завтра";
+  return "через " + days + " дн.";
+}
+function kpiCard(bg, col, icon, label, val, sub, navTo) {
+  return '<div class="kpi card" data-nav="' + esc(navTo) + '" style="background:' + bg + '"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">' + label + '</span><span style="font-size:20px">' + icon + "</span></div>" +
+    '<div class="val" style="color:' + col + '">' + val + '</div><div class="sub">' + sub + "</div></div>";
+}
+
+/* ---------- dashboard ---------- */
+function viewDashboard() {
+  const st = S.stats || {};
+  const revMax = Math.max(1, ...(st.revenueByDay || []).map(d => d.sum));
+  const bars = (st.revenueByDay || []).map(d =>
+    '<div class="bar-col" data-nav="finances" title="' + esc(money(d.sum)) + '"><div class="v">' + (d.sum ? fmt(d.sum) : "") + '</div><div class="b" style="height:' + Math.max(4, Math.round(d.sum / revMax * 120)) + 'px"></div><div class="l">' + esc(d.label) + "</div></div>").join("");
+  const totalV = Math.max(1, st.vehiclesTotal || 1);
+  const segs = [["available", "#2FA84F", st.vehiclesFree || 0], ["reserved", "#1D6FF2", st.vehiclesReserved || 0], ["rented", "#0E7C7B", st.vehiclesRented || 0], ["maintenance", "#E4572E", st.vehiclesMaintenance || 0]];
+  let acc = 0; const R = 52, CIRC = 2 * Math.PI * R;
+  const circles = segs.map(sg => {
+    const len = CIRC * sg[2] / totalV;
+    const str = '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + sg[1] + '" stroke-width="17" stroke-dasharray="' + len.toFixed(1) + " " + (CIRC - len).toFixed(1) + '" stroke-dashoffset="' + (-acc).toFixed(1) + '" transform="rotate(-90 70 70)"/>';
+    acc += len; return str;
+  }).join("");
+  const legend = segs.map(sg => '<div><span class="dot" style="background:' + sg[1] + '"></span>' + esc(S.dict.vehicleStatuses[sg[0]]) + " · <b>" + sg[2] + "</b></div>").join("");
+  const retList = (st.upcomingReturns || []).map(r =>
+    '<div class="rowline" data-rental-open="' + r.id + '" style="cursor:pointer"><img class="thumb" src="' + esc(r.vehiclePhoto || "") + '" alt=""><div class="grow"><b>' + esc(r.vehicleName) + '</b><div class="sub">' + esc(r.clientName) + " · возврат " + dtfTime(r.endAt) + "</div></div>" + (r.isOverdue ? '<span class="pill st-overdue">Просрочка</span>' : '<span class="pill p-teal">В аренде</span>') + "</div>").join("") || '<div class="empty">Нет активных аренд</div>';
+  const bookList = (st.upcomingBookings || []).map(r =>
+    '<div class="rowline" data-rental-open="' + r.id + '" style="cursor:pointer"><img class="thumb" src="' + esc(r.vehiclePhoto || "") + '" alt=""><div class="grow"><b>' + esc(r.vehicleName) + '</b><div class="sub">' + esc(r.clientName) + " · выдача " + dtfTime(r.startAt) + "</div></div>" + stPill("reserved", "Бронь") + "</div>").join("") || '<div class="empty">Ближайших броней нет</div>';
+  const alerts = (st.alerts || []).map(a =>
+    '<div class="rowline" style="cursor:pointer" data-nav="' + (a.kind === "service" ? "maintenance" : "rentals") + '"><div class="avatar">' + (a.kind === "service" ? "🔧" : "🔴") + '</div><div class="grow">' + esc(a.text) + "</div></div>").join("") || '<div class="empty">Тревожных событий нет</div>';
+  const activity = (S.activity || []).slice(0, 6).map(a =>
+    '<div class="tl-it"><div><b>' + esc(a.actor) + "</b> " + esc(a.text) + '</div><div class="sub">' + dtfTime(a.at) + "</div></div>").join("");
+  return '<div class="hero-strip"><div class="big">' + money(st.revenueToday || 0) + " сегодня</div>" +
+    '<div class="sub">PHUKET RENT FLOW · Пхукет — активные аренды: ' + (st.rentalsActive || 0) + " · загрузка парка " + (st.occupancy || 0) + "%</div></div>" +
+    '<div class="kpis">' +
+    kpiCard("#EAF7EF", "#11703F", "🔑", "Активные аренды", st.rentalsActive || 0, "техники у клиентов сейчас", "rentals") +
+    kpiCard((st.rentalsOverdue ? "#FDECEA" : "#F2F7F5"), (st.rentalsOverdue ? "#A02718" : "#0C2B2E"), "⏰", "Просрочки возврата", st.rentalsOverdue || 0, st.rentalsOverdue ? "нужен возврат сегодня" : "все возвраты в срок", "rentals") +
+    kpiCard("#E6F4EE", "#0A5C5B", "🛵", "Свободная техника", st.vehiclesFree || 0, "из " + (st.vehiclesTotal || 0) + " единиц в парке", "catalog") +
+    kpiCard("#FFF6E0", "#8A5A12", "📅", "Брони на подходе", st.bookingsUpcoming || 0, "предстоящие выдачи", "bookings") +
+    "</div>" +
+    '<div class="kpis">' +
+    kpiCard("#EAF7EF", "#11703F", "💰", "Выручка за месяц", money(st.revenueMonth || 0), "прибыль " + money((st.profitMonth || 0)) + " (за вычетом ТО)", "finances") +
+    kpiCard("#EAF4FF", "#1449B3", "🏦", "Залоги в удержании", money(st.depositsHeld || 0), "на активных арендах", "finances") +
+    kpiCard("#FFF3E0", "#9A6A12", "🔧", "На обслуживании", st.vehiclesMaintenance || 0, "техника недоступна для брони", "maintenance") +
+    kpiCard("#F2F7F5", "#0C2B2E", "📊", "Загрузка парка", (st.occupancy || 0) + "%", "занято арендами и бронями", "catalog") +
+    "</div>" +
+    '<div class="grid2">' +
+    '<div class="card"><h3 style="margin-bottom:2px">Выручка по дням</h3><div class="sub" style="margin-bottom:6px">Оплаты аренды и доп. платежи за 7 дней · ฿</div><div class="barchart">' + bars + "</div></div>" +
+    '<div class="card"><h3 style="margin-bottom:6px">Состояние парка</h3><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg width="140" height="140" viewBox="0 0 140 140">' + circles + '<text x="70" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="#0C2B2E">' + (st.vehiclesTotal || 0) + '</text><text x="70" y="84" text-anchor="middle" font-size="11" fill="#5E7A7E">единиц</text></svg><div class="legend" style="flex-direction:column;gap:7px">' + legend + "</div></div></div>" +
+    "</div>" +
+    '<div class="grid2" style="margin-top:16px">' +
+    '<div class="card"><h3 style="margin-bottom:6px">Предстоящие возвраты</h3>' + retList + "</div>" +
+    '<div class="card"><h3 style="margin-bottom:6px">Ближайшие брони</h3>' + bookList + "</div>" +
+    "</div>" +
+    '<div class="grid2" style="margin-top:16px">' +
+    '<div class="card"><h3 style="margin-bottom:6px">Требует внимания</h3>' + alerts + "</div>" +
+    '<div class="card"><h3 style="margin-bottom:6px">Последние действия</h3><div class="tl">' + activity + "</div></div>" +
+    "</div>";
+}
+
+/* ---------- catalog ---------- */
+function filteredVehicles() {
+  let list = S.vehicles || [];
+  if (catFilter !== "all") list = list.filter(v => v.category === catFilter);
+  if (vehStatusFilter !== "all") list = list.filter(v => v.status === vehStatusFilter);
+  if (vehPointFilter !== "all") list = list.filter(v => v.pointId === vehPointFilter);
+  if (vehSearch.trim()) { const q = vehSearch.trim().toLowerCase(); list = list.filter(v => (v.name + " " + v.number + " " + v.categoryLabel).toLowerCase().includes(q)); }
+  if (availFrom && availTo) {
+    const s = new Date(availFrom).getTime(), e = new Date(availTo).getTime();
+    if (e > s) list = list.filter(v => v.status !== "maintenance" && !hasConflict(v.id, s, e));
+  }
+  return list;
+}
+function viewCatalog() {
+  const list = filteredVehicles();
+  const catChips = [["all", "Вся техника"], ["scooter", "🛵 Скутеры"], ["motorbike", "🏍 Мотоциклы"], ["jetski", "🌊 Гидроциклы"]]
+    .map(c => '<button class="chip' + (catFilter === c[0] ? " on" : "") + '" data-cat="' + c[0] + '">' + c[1] + "</button>").join("");
+  const statusOpts = ["all", "available", "reserved", "rented", "maintenance"]
+    .map(s => '<option value="' + s + '"' + (vehStatusFilter === s ? " selected" : "") + ">" + (s === "all" ? "Любой статус" : S.dict.vehicleStatuses[s]) + "</option>").join("");
+  const pointOpts = ['<option value="all"' + (vehPointFilter === "all" ? " selected" : "") + ">Все точки</option>"]
+    .concat((S.dict.points || []).map(p => '<option value="' + p.id + '"' + (vehPointFilter === p.id ? " selected" : "") + ">" + esc(p.name) + "</option>")).join("");
+  const cards = list.map(v => {
+    const svc = v.serviceInDays;
+    const svcTxt = svc === null ? "" : (svc < 0 ? "ТО просрочено" : svc === 0 ? "ТО сегодня" : "ТО через " + svc + " дн.");
+    return '<div class="veh-card" data-vehicle-open="' + v.id + '"><img src="' + esc(v.photo || "") + '" alt="' + esc(v.name) + '" loading="lazy">' +
+      '<div class="veh-body"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><b style="font-size:16px">' + esc(v.name) + "</b>" + vehicleStatusPill(v) + "</div>" +
+      '<div class="sub">' + esc(S.dict.categoryIcons[v.category] || "") + " " + esc(v.categoryLabel) + " · " + esc(v.year || "") + " · № " + esc(v.number || "") + "</div>" +
+      '<div class="sub">📍 ' + esc(v.pointName || "") + " · пробег " + fmt(v.mileage || 0) + " км</div>" +
+      '<div class="sub">' + esc(v.condition || "") + (svcTxt ? " · " + svcTxt : "") + "</div>" +
+      '<div class="price-row"><span class="price-chip">' + money(v.priceDay) + " / день</span><span class=\"price-chip\">" + money(v.priceWeek) + " / неделя</span><span class=\"price-chip\">" + money(v.priceMonth) + " / месяц</span></div>" +
+      '<div class="sub" style="margin-top:6px">Залог ' + money(v.deposit) + "</div></div></div>";
+  }).join("") || '<div class="empty">Техника не найдена по фильтрам</div>';
+  return "<h1 class=\"sec-title\">Техника и парк</h1><p class=\"sec-sub\">Скутеры, мотоциклы и гидроциклы на точках Пхукета. Статус пересчитывается из броней и обслуживания: техника на ТО недоступна для бронирования.</p>" +
+    '<div class="card" style="margin-bottom:16px"><div class="filters" style="margin-bottom:0">' +
+    '<div class="f"><label class="fld" style="margin-top:0">Поиск</label><input class="inp" id="vehSearch" placeholder="Honda, номер, категория…" value="' + esc(vehSearch) + '"></div>' +
+    '<div class="f"><label class="fld" style="margin-top:0">Статус</label><select class="inp" id="vehStatusF">' + statusOpts + "</select></div>" +
+    '<div class="f"><label class="fld" style="margin-top:0">Точка</label><select class="inp" id="vehPointF">' + pointOpts + "</select></div>" +
+    '<div class="f"><label class="fld" style="margin-top:0">Свободна с</label><input class="inp" type="date" id="availFrom" value="' + esc(availFrom) + '"></div>' +
+    '<div class="f"><label class="fld" style="margin-top:0">по</label><input class="inp" type="date" id="availTo" value="' + esc(availTo) + '"></div>' +
+    "</div>" +
+    (availFrom && availTo ? '<div style="margin-top:10px"><button class="chip" id="clearAvail">Сбросить период доступности</button></div>' : "") +
+    "</div>" +
+    '<div class="chips">' + catChips + (caps().createBooking ? '<span style="flex:1"></span><button class="btn small" id="addVehicleBtn">＋ Добавить технику</button>' : "") + "</div>" +
+    '<div class="veh-grid">' + cards + "</div>";
+}
+
+/* ---------- bookings & rentals lists ---------- */
+function rentalRow(r, showActions) {
+  const vehicle = vehById(r.vehicleId);
+  const overdue = r.displayStatus === "overdue";
+  return '<div class="rowline" data-rental-open="' + r.id + '" style="cursor:pointer">' +
+    (vehicle ? '<img class="thumb" src="' + esc(vehicle.photo || "") + '" alt="">' : '<div class="avatar">🛵</div>') +
+    '<div class="grow"><b>' + esc(r.vehicleName) + "</b> " + rentalStatusPill(r) +
+    '<div class="sub">' + esc(r.number) + " · договор " + esc(r.contractNo || "") + "</div>" +
+    '<div class="sub">👤 ' + esc(r.clientName) + " · " + dtfTime(r.startAt) + " → " + dtfTime(r.endAt) + " (" + r.days + " дн.)</div>" +
+    (r.actualReturnAt ? '<div class="sub">Фактический возврат: ' + dtfTime(r.actualReturnAt) + "</div>" : "") +
+    "</div>" +
+    '<div style="text-align:right;flex:0 0 auto"><b>' + money(r.priceTotal) + '</b><div class="sub">залог ' + money(r.deposit) + (r.depositPaid ? " · получен" : " · не получен") + "</div>" +
+    '<div class="sub">оплачено ' + money(r.paidRental || 0) + "</div></div></div>";
+}
+function viewBookings() {
+  let list = S.rentals || [];
+  if (bookFilter === "upcoming") list = list.filter(r => r.status === "reserved");
+  else if (bookFilter === "active") list = list.filter(r => r.status === "active");
+  else if (bookFilter === "done") list = list.filter(r => r.status === "completed");
+  else if (bookFilter === "cancelled") list = list.filter(r => r.status === "cancelled");
+  const chips = [["all", "Все"], ["upcoming", "Предстоящие"], ["active", "В аренде"], ["done", "Завершённые"], ["cancelled", "Отменённые"]]
+    .map(c => '<button class="chip' + (bookFilter === c[0] ? " on" : "") + '" data-bookf="' + c[0] + '">' + c[1] + "</button>").join("");
+  return "<h1 class=\"sec-title\">Бронирования</h1><p class=\"sec-sub\">Создание, перенос и отмена броней. Двойное бронирование одной техники на пересекающиеся периоды невозможно — система проверяет доступность автоматически.</p>" +
+    '<div class="chips">' + chips + (caps().createBooking ? '<span style="flex:1"></span><button class="btn small" id="createBookingBtn">＋ Новое бронирование</button>' : "") + "</div>" +
+    '<div class="card">' + (list.map(r => rentalRow(r)).join("") || '<div class="empty">Нет аренд в этом фильтре</div>') + "</div>";
+}
+function viewRentals() {
+  let list = S.rentals || [];
+  if (rentFilter === "active") list = list.filter(r => r.status === "active");
+  else if (rentFilter === "reserved") list = list.filter(r => r.status === "reserved");
+  else if (rentFilter === "done") list = list.filter(r => r.status === "completed");
+  const chips = [["active", "В аренде сейчас"], ["reserved", "К выдаче (бронь)"], ["done", "Завершённые"], ["all", "Все аренды"]]
+    .map(c => '<button class="chip' + (rentFilter === c[0] ? " on" : "") + '" data-rentf="' + c[0] + '">' + c[1] + "</button>").join("");
+  const overdueList = (S.rentals || []).filter(r => r.displayStatus === "overdue");
+  const alert = overdueList.length ? '<div class="err-box">⏰ Просрочены возвраты: ' + overdueList.map(r => esc(r.vehicleName) + " (" + esc(r.clientName) + ", +" + r.lateDays + " дн.)").join("; ") + ". Откройте аренду, чтобы принять возврат или продлить.</div>" : "";
+  return "<h1 class=\"sec-title\">Аренды и выдача</h1><p class=\"sec-sub\">Выдача и возврат техники с фиксацией топлива, состояния, залога и договора. Просрочка при возврате считается автоматически по дневному тарифу.</p>" +
+    alert + '<div class="chips">' + chips + "</div>" +
+    '<div class="card">' + (list.map(r => rentalRow(r)).join("") || '<div class="empty">Нет аренд в этом фильтре</div>') + "</div>";
+}
+
+/* ---------- clients ---------- */
+function viewClients() {
+  let list = S.clients || [];
+  if (clientSearch.trim()) { const q = clientSearch.trim().toLowerCase(); list = list.filter(c => (c.name + " " + c.phone + " " + c.passport).toLowerCase().includes(q)); }
+  const canEdit = !!caps().clients;
+  const rows = list.map(c => {
+    const stars = "★★★★★".slice(0, Math.round(c.rating || 0)) + "☆☆☆☆☆".slice(0, 5 - Math.round(c.rating || 0));
+    return '<div class="rowline" data-client-open="' + c.id + '" style="cursor:pointer"><div class="avatar">' + esc(c.natFlag || "🌍") + "</div>" +
+      '<div class="grow"><b>' + esc(c.name) + "</b> " + (c.problem ? '<span class="pill p-bad">Проблемный</span>' : "") + (c.activeRentals ? '<span class="pill p-teal">В аренде · ' + c.activeRentals + "</span>" : "") +
+      '<div class="sub">' + esc(c.nationality || "") + " · " + esc(c.phone || "") + " · паспорт " + esc(c.passport || "—") + "</div>" +
+      '<div class="sub">Категория прав: ' + esc(c.license || "—") + " · аренд: " + (c.rentalsCount || 0) + " · оплачено: " + money(c.paidTotal || 0) + "</div></div>" +
+      '<div style="text-align:right;flex:0 0 auto"><div style="color:#C9973F;font-size:14px">' + stars + '</div><div class="sub">' + (c.rating || 0).toFixed(1) + "</div></div></div>";
+  }).join("") || '<div class="empty">Клиенты не найдены</div>';
+  return "<h1 class=\"sec-title\">Клиенты</h1><p class=\"sec-sub\">Контакты, документы, история бронирований и платежей. Проблемные клиенты помечаются для менеджеров бронирований.</p>" +
+    '<div class="filters"><div class="f"><label class="fld" style="margin-top:0">Поиск клиента</label><input class="inp" id="clientSearch" placeholder="Имя, телефон, паспорт…" value="' + esc(clientSearch) + '"></div>' +
+    (canEdit ? '<button class="btn" id="addClientBtn">＋ Добавить клиента</button>' : "") + "</div>" +
+    '<div class="card">' + rows + "</div>";
+}
+
+/* ---------- delivery ---------- */
+function viewDelivery() {
+  const points = S.dict.points || [];
+  const deliveries = (S.rentals || []).filter(r => r.delivery && r.delivery.needed && ["reserved", "active"].includes(r.status));
+  const pending = deliveries.filter(r => r.delivery.status === "pending");
+  const delivered = deliveries.filter(r => r.delivery.status === "delivered");
+  const pointBtns = points.map(p => {
+    const onPoint = deliveries.filter(r => r.delivery.pointId === p.id).length;
+    return '<button class="chip" data-point-jump="' + p.id + '">📍 ' + esc(p.name.split("·")[0].trim()) + (onPoint ? " · " + onPoint : "") + "</button>";
+  }).join("");
+  const dots = points.map(p => {
+    const n = deliveries.filter(r => r.delivery.pointId === p.id).length;
+    return '<g><circle cx="' + p.x + '" cy="' + p.y + '" r="9" fill="#0E7C7B" stroke="#fff" stroke-width="2.5"/><text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">' + n + '</text><text x="' + p.x + '" y="' + (p.y + 22) + '" text-anchor="middle" font-size="9.5" font-weight="650" fill="#0C2B2E">' + esc(p.name.split("·")[0].trim()) + "</text></g>";
+  }).join("");
+  const mapSvg = '<svg viewBox="0 0 360 280" style="width:100%;max-width:600px;height:auto;display:block;border-radius:14px;margin:0 auto" role="img" aria-label="Карта точек выдачи Пхукета">' +
+    '<defs><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BDECE3"/><stop offset="1" stop-color="#7FD3C4"/></linearGradient></defs>' +
+    '<rect width="360" height="280" fill="url(#sea)"/>' +
+    '<path d="M70 60 C110 30 190 26 240 48 C300 74 322 130 300 190 C282 240 210 262 150 248 C96 236 62 200 58 150 C54 108 48 82 70 60 Z" fill="#FDF6E3" stroke="#E3C98F" stroke-width="2"/>' +
+    '<path d="M96 92 C140 70 210 68 252 92 C276 106 258 132 220 140 C170 150 104 128 96 92 Z" fill="#E9F3DF" opacity=".7"/>' +
+    dots + "</svg>";
+  function dRow(r) {
+    const d = r.delivery;
+    const staffOpts = '<option value="">— не назначен —</option>' + (S.staff || []).filter(s => s.role === "deliverer" || s.role === "admin").map(s => '<option value="' + s.id + '"' + (d.staffId === s.id ? " selected" : "") + ">" + esc(s.name) + "</option>").join("");
+    return '<div class="rowline"><img class="thumb" src="' + esc(r.vehiclePhoto || "") + '" alt=""><div class="grow" data-rental-open="' + r.id + '" style="cursor:pointer"><b>' + esc(r.vehicleName) + "</b> " + stPill(r.status === "active" ? "rented" : "reserved", r.status === "active" ? "В аренде" : "Бронь") +
+      '<div class="sub">' + esc(r.number) + " · " + esc(r.clientName) + " · " + esc(r.pointName || "") + (d.address ? " · " + esc(d.address) : "") + "</div>" +
+      '<div class="sub">Статус доставки: <b>' + esc(d.status === "pending" ? "ожидает выдачи" : d.status === "delivered" ? "выдано клиенту" : d.status) + "</b> · сотрудник: " + esc(r.deliveryStaffName || "не назначен") + "</div></div>" +
+      '<div style="display:flex;gap:8px;align-items:center;flex:0 0 auto;flex-wrap:wrap"><select class="inp" style="width:auto;padding:7px 9px;font-size:12.5px" data-deliv-staff="' + r.id + '">' + staffOpts + "</select>" +
+      (d.status === "pending" ? '<button class="btn small" data-deliv-status="' + r.id + '" data-st="delivered">Выдано клиенту</button>' : '<button class="btn small soft" data-deliv-status="' + r.id + '" data-st="pending">Сбросить</button>') +
+      "</div></div>";
+  }
+  return "<h1 class=\"sec-title\">Доставка и возврат</h1><p class=\"sec-sub\">Точки выдачи и возврата на Пхукете, назначенные сотрудники и подтверждение передачи техники клиенту и обратно на базу.</p>" +
+    '<div class="chips">' + pointBtns + "</div>" +
+    '<div class="card" style="margin-bottom:16px">' + mapSvg + '<div class="sub" style="margin-top:8px">Цифра на точке — активные доставки и возвраты. Нажмите на аренду, чтобы открыть детали и фотофиксацию состояния.</div></div>' +
+    '<div class="card"><h3 style="margin-bottom:6px">Ожидают выдачи (' + pending.length + ")</h3>" + (pending.map(dRow).join("") || '<div class="empty">Нет доставок в ожидании</div>') + "</div>" +
+    (delivered.length ? '<div class="card" style="margin-top:16px"><h3 style="margin-bottom:6px">Выдано клиенту, ожидается возврат (' + delivered.length + ")</h3>" + delivered.map(dRow).join("") + "</div>" : "");
+}
+
+/* ---------- finances ---------- */
+function viewFinances() {
+  if (!caps().finances) {
+    return "<h1 class=\"sec-title\">Финансы</h1><div class=\"card empty\">Раздел финансов доступен собственнику, управляющему и финансовому менеджеру.<div style='margin-top:12px'><button class='btn ghost small' data-nav='dashboard'>На главную</button></div></div>";
+  }
+  const st = S.stats || {};
+  const revMax = Math.max(1, ...(st.revenueByDay || []).map(d => d.sum));
+  const bars = (st.revenueByDay || []).map(d => '<div class="bar-col" title="' + esc(money(d.sum)) + '"><div class="v">' + (d.sum ? fmt(d.sum) : "") + '</div><div class="b" style="height:' + Math.max(4, Math.round(d.sum / revMax * 120)) + 'px"></div><div class="l">' + esc(d.label) + "</div></div>").join("");
+  const catTotal = Math.max(1, (st.byCategory || []).reduce((a, c) => a + c.sum, 0));
+  const catRows = (st.byCategory || []).map(c =>
+    '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between"><span><b>' + esc(c.icon) + " " + esc(c.label) + "</b></span><span>" + money(c.sum) + "</span></div>" +
+    '<div class="bar-track" style="margin-top:5px"><div class="bar-fill" style="width:' + Math.round(c.sum / catTotal * 100) + '%"></div></div></div>').join("") || '<div class="empty">Пока нет завершённых аренд</div>';
+  let payList = S.payments || [];
+  if (payFilter !== "all") payList = payList.filter(p => p.type === payFilter);
+  const payRows = payList.slice(0, 25).map(p => {
+    const r = rentalById(p.rentalId);
+    const sign = p.type === "refund" ? "−" : "+";
+    const colr = p.type === "refund" ? "#A02718" : "#11703F";
+    return "<tr><td>" + dtf(p.at) + '</td><td><span class="pill ' + (p.type === "refund" ? "p-bad" : p.type === "deposit" ? "p-blue" : "p-ok") + '">' + esc(S.dict.paymentTypes[p.type] || p.type) + "</span></td>" +
+      '<td data-rental-open="' + p.rentalId + '" style="cursor:pointer;color:#0A5C5B;font-weight:650">' + esc(r ? r.number : "—") + (r ? '<div class="sub" style="font-weight:400">' + esc(r.vehicleName) + "</div>" : "") + "</td>" +
+      "<td>" + esc(S.dict.payMethods[p.method] || p.method) + "</td>" +
+      '<td style="text-align:right;font-weight:800;color:' + colr + '">' + sign + fmt(p.amount) + " ฿</td></tr>";
+  }).join("") || '<tr><td colspan="5"><div class="empty">Платежей нет</div></td></tr>';
+  const payChips = [["all", "Все операции"], ["rental", "Аренда"], ["deposit", "Залоги"], ["refund", "Возвраты"], ["extra", "Доп. платежи"]]
+    .map(c => '<button class="chip' + (payFilter === c[0] ? " on" : "") + '" data-payf="' + c[0] + '">' + c[1] + "</button>").join("");
+  const maintRows = (S.maintenance || []).filter(m => m.status === "done").slice(0, 6).map(m => {
+    const v = vehById(m.vehicleId);
+    return '<div class="rowline" data-nav="maintenance" style="cursor:pointer"><div class="grow"><b>' + esc(v ? v.name : "—") + "</b><div class=\"sub\">" + esc(m.type) + " · " + dtf(m.date) + "</div></div><b>" + money(m.cost) + "</b></div>";
+  }).join("");
+  return "<h1 class=\"sec-title\">Финансы</h1><p class=\"sec-sub\">Выручка, залоги, возвраты и расходы на обслуживание считаются из реальных операций системы: оплат по арендам и записей ТО.</p>" +
+    '<div class="kpis">' +
+    kpiCard("#EAF7EF", "#11703F", "💰", "Выручка сегодня", money(st.revenueToday || 0), "оплаты за текущий день", "dashboard") +
+    kpiCard("#EAF7EF", "#11703F", "📈", "Выручка за месяц", money(st.revenueMonth || 0), "завершено аренд: " + (st.completedMonth || 0), "dashboard") +
+    kpiCard("#EAF4FF", "#1449B3", "🏦", "Залоги в удержании", money(st.depositsHeld || 0), "вернутся клиентам при возврате", "finances") +
+    kpiCard("#FFF3E0", "#9A6A12", "🔧", "Расходы на ТО (мес.)", money(st.expenseMonth || 0), "прибыль месяца: " + money(st.profitMonth || 0), "maintenance") +
+    "</div>" +
+    '<div class="grid2">' +
+    '<div class="card"><h3 style="margin-bottom:2px">Выручка по дням</h3><div class="sub" style="margin-bottom:6px">Последние 7 дней · ฿</div><div class="barchart">' + bars + "</div>" +
+    '<div class="sub" style="margin-top:6px">Возвраты залогов за месяц: <b>' + money(st.refundsMonth || 0) + "</b></div></div>" +
+    '<div class="card"><h3 style="margin-bottom:10px">Выручка по категориям</h3>' + catRows + "</div>" +
+    "</div>" +
+    '<div class="card" style="margin-top:16px"><h3 style="margin-bottom:10px">Операции</h3><div class="chips" style="margin-bottom:8px">' + payChips + "</div>" +
+    '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Дата</th><th>Тип</th><th>Аренда</th><th>Метод</th><th style="text-align:right">Сумма</th></tr></thead><tbody>' + payRows + "</tbody></table></div></div>" +
+    (maintRows ? '<div class="card" style="margin-top:16px"><h3 style="margin-bottom:6px">Последние расходы на ТО</h3>' + maintRows + "</div>" : "");
+}
+
+/* ---------- maintenance ---------- */
+function viewMaintenance() {
+  const dueSoon = (S.vehicles || []).filter(v => v.status !== "maintenance" && v.serviceInDays !== null && v.serviceInDays <= 7)
+    .sort((a, b) => a.serviceInDays - b.serviceInDays);
+  const dueRows = dueSoon.map(v =>
+    '<div class="rowline" data-vehicle-open="' + v.id + '" style="cursor:pointer"><div class="avatar">🔧</div><div class="grow"><b>' + esc(v.name) + "</b><div class=\"sub\">" + esc(v.number) + " · следующая дата ТО: " + dtf(v.nextServiceAt) + "</div></div>" +
+    (v.serviceInDays < 0 ? '<span class="pill p-bad">ТО просрочено</span>' : '<span class="pill p-warn">' + relDaysLabel(new Date(v.nextServiceAt).getTime()) + "</span>") + "</div>").join("");
+  const onMaint = (S.vehicles || []).filter(v => v.status === "maintenance");
+  const onMaintRows = onMaint.map(v =>
+    '<div class="rowline" data-vehicle-open="' + v.id + '" style="cursor:pointer"><img class="thumb" src="' + esc(v.photo || "") + '" alt=""><div class="grow"><b>' + esc(v.name) + "</b><div class=\"sub\">" + esc(v.number) + " · " + esc(v.condition || "") + '</div></div><span class="pill st-maintenance">На обслуживании</span></div>').join("");
+  const recRows = (S.maintenance || []).map(m => {
+    const v = vehById(m.vehicleId);
+    const mech = (S.staff || []).find(s => s.id === m.mechanicId);
+    return "<tr><td>" + dtf(m.date) + '</td><td data-vehicle-open="' + m.vehicleId + '" style="cursor:pointer;color:#0A5C5B;font-weight:650">' + esc(v ? v.name : "—") + "</td>" +
+      "<td>" + esc(m.type) + (m.note ? '<div class="sub">' + esc(m.note) + "</div>" : "") + "</td>" +
+      "<td>" + esc(mech ? mech.name : "—") + "</td><td>" + money(m.cost) + "</td>" +
+      '<td><span class="pill ' + (m.status === "done" ? "p-ok" : m.status === "in_progress" ? "p-warn" : "p-gray") + '">' + esc(S.dict.maintStatuses[m.status] || m.status) + "</span></td>" +
+      '<td>' + (m.status !== "done" && caps().maintAdd ? '<button class="btn small soft" data-maint-done="' + m.id + '">Завершить</button>' : "") + "</td></tr>";
+  }).join("");
+  return "<h1 class=\"sec-title\">Обслуживание и ТО</h1><p class=\"sec-sub\">Плановое обслуживание, замена масла, ремонт и диагностика. Техника на обслуживании автоматически недоступна для бронирования.</p>" +
+    '<div class="grid2">' +
+    '<div class="card"><h3 style="margin-bottom:6px">Скоро ТО</h3>' + (dueRows || '<div class="empty">Ближайших ТО нет</div>') + "</div>" +
+    '<div class="card"><h3 style="margin-bottom:6px">Сейчас на обслуживании</h3>' + (onMaintRows || '<div class="empty">Вся техника доступна</div>') + "</div>" +
+    "</div>" +
+    '<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>История обслуживания</h3>' +
+    (caps().maintAdd ? '<button class="btn small" id="addMaintBtn">＋ Добавить запись ТО</button>' : "") + "</div>" +
+    '<div style="overflow-x:auto;margin-top:8px"><table class="tbl"><thead><tr><th>Дата</th><th>Техника</th><th>Работа</th><th>Механик</th><th>Стоимость</th><th>Статус</th><th></th></tr></thead><tbody>' +
+    (recRows || '<tr><td colspan="7"><div class="empty">Записей ТО пока нет</div></td></tr>') + "</tbody></table></div></div>";
+}
+
+/* ---------- settings ---------- */
+function viewSettings() {
+  const capList = Object.keys(caps()).filter(k => caps()[k]).map(k => {
+    const names = { dashboard: "Главная панель", catalog: "Каталог техники", bookings: "Бронирования", rentals: "Аренды и выдача", clients: "Клиенты", delivery: "Доставка и возврат", finances: "Финансы", maintenance: "Обслуживание", prices: "Редактирование цен", createBooking: "Создание броней", issue: "Выдача и возврат", payments: "Платежи", maintAdd: "Записи ТО" };
+    return '<span class="pill p-teal" style="margin:2px">' + esc(names[k] || k) + "</span>";
+  }).join("");
+  const roleRows = ROLE_ORDER.map(r => '<div class="rowline"><div class="grow"><b>' + esc(ROLE_FULL[r]) + "</b>" + (r === ROLE ? ' <span class="pill p-teal">вы сейчас</span>' : "") + "</div>" + (r === ROLE ? "" : '<button class="btn small ghost" data-role-quick="' + r + '">Перейти</button>') + "</div>").join("");
+  return "<h1 class=\"sec-title\">Настройки и роли</h1><p class=\"sec-sub\">PHUKET RENT FLOW · аренда байков, мотоциклов и гидроциклов на Пхукете. Валюта отчётности — тайский бат (฿).</p>" +
+    '<div class="grid2">' +
+    '<div class="card"><h3 style="margin-bottom:8px">Ваши права — ' + esc(S.roleLabel || "") + "</h3><div>" + capList + "</div>" +
+    (S.canReset ? '<div style="margin-top:16px"><button class="btn danger small" id="resetBtnSettings">↺ Сбросить демо-данные</button><div class="sub" style="margin-top:6px">Восстановит начальное состояние парка, броней и финансов.</div></div>' : '<div class="sub" style="margin-top:12px">Сброс данных доступен собственнику.</div>') + "</div>" +
+    '<div class="card"><h3 style="margin-bottom:6px">Сменить роль</h3>' + roleRows + "</div>" +
+    "</div>";
+}
+
+/* ---------- rental detail sheet ---------- */
+function extrasListHtml(r) {
+  if (!r.extras || !r.extras.length) return '<span class="sub">без дополнений</span>';
+  return r.extras.map(k => {
+    const e = (S.dict.extras || []).find(x => x.key === k);
+    return e ? esc(e.name) + " — " + money(e.price * (e.perDay ? r.days : 1)) : k;
+  }).join("<br>");
+}
+function openRental(id) {
+  const r = rentalById(id); if (!r) return;
+  const v = vehById(r.vehicleId);
+  const c = clientById(r.clientId);
+  const canIssue = !!caps().issue;
+  const canBook = !!caps().createBooking;
+  const canPay = !!caps().payments;
+  const depositReceived = (r.payments || []).filter(p => p.type === "deposit").reduce((a, p) => a + p.amount, 0);
+  const depositLeft = Math.max(0, (r.deposit || 0) - depositReceived);
+  const payRows = (r.payments || []).map(p =>
+    '<div class="rowline"><div class="grow"><span class="pill ' + (p.type === "refund" ? "p-bad" : p.type === "deposit" ? "p-blue" : "p-ok") + '">' + esc(S.dict.paymentTypes[p.type] || p.type) + '</span> <span class="sub">' + esc(S.dict.payMethods[p.method] || p.method) + " · " + dtfTime(p.at) + "</span></div><b>" + (p.type === "refund" ? "−" : "+") + money(p.amount) + "</b></div>").join("") || '<div class="empty">Платежей пока нет</div>';
+  const comments = (r.comments || []).map(cm =>
+    '<div class="msg ' + (cm.by === (S.me && S.me.name) ? "me" : "them") + '"><div class="who">' + esc(cm.by) + "</div>" + esc(cm.text) + "</div>").join("");
+  const acts = [];
+  if (r.status === "reserved" && canIssue) acts.push('<button class="btn" id="rIssueBtn">🔑 Выдать технику</button>');
+  if (r.status === "reserved" && canBook) {
+    acts.push('<button class="btn ghost" id="rReschedBtn">Перенести даты</button>');
+    acts.push('<button class="btn danger" id="rCancelBtn">Отменить бронь</button>');
+  }
+  if (r.status === "active" && canIssue) acts.push('<button class="btn" id="rReturnBtn">↩ Принять возврат</button>');
+  if (r.status === "active" && canBook) acts.push('<button class="btn ghost" id="rExtendBtn">Продлить аренду</button>');
+  if (["reserved", "active"].includes(r.status) && canPay) acts.push('<button class="btn soft" id="rPayBtn">Добавить платёж</button>');
+  const lateHint = r.displayStatus === "overdue" && v ? '<div class="note-box">⏰ Просрочка ' + r.lateDays + " дн. При возврате будет начислено " + money(r.lateDays * v.priceDay) + " по дневному тарифу.</div>" : "";
+  openSheet('<h3>' + esc(r.number) + " · " + esc(r.vehicleName) + "</h3>" +
+    '<div class="sub">Договор ' + esc(r.contractNo || "") + " · создан " + dtfTime(r.createdAt) + "</div>" +
+    (v ? '<img src="' + esc(v.photo || "") + '" style="width:100%;height:210px;object-fit:cover;border-radius:14px;margin-top:12px" alt="">' : "") +
+    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' + rentalStatusPill(r) + (v ? vehicleStatusPill(v) : "") + "</div>" +
+    '<div class="kv">' +
+    "<div><div class=\"k\">Клиент</div><div class=\"val\">" + esc(r.clientName) + (c ? " · " + esc(c.phone || "") : "") + "</div></div>" +
+    "<div><div class=\"k\">Техника</div><div class=\"val\">" + esc(r.vehicleName) + " · № " + esc(r.vehiclePlate || "") + "</div></div>" +
+    "<div><div class=\"k\">Период аренды</div><div class=\"val\">" + dtfTime(r.startAt) + " → " + dtfTime(r.endAt) + " (" + r.days + " дн.)</div></div>" +
+    "<div><div class=\"k\">Фактический возврат</div><div class=\"val\">" + (r.actualReturnAt ? dtfTime(r.actualReturnAt) : "—") + "</div></div>" +
+    "<div><div class=\"k\">Стоимость</div><div class=\"val\">" + money(r.priceTotal) + " ฿</div><div class=\"sub\">база " + money(r.basePrice || 0) + " + допы " + money(r.extrasTotal || 0) + (r.extraCharges ? " + доп. начисления " + money(r.extraCharges) : "") + "</div></div>" +
+    "<div><div class=\"k\">Залог</div><div class=\"val\">" + money(r.deposit) + '</div><div class="sub">получено ' + money(depositReceived) + " · осталось " + money(depositLeft) + " · в удержании сейчас " + money(Math.max(0, r.depositHeld || 0)) + "</div></div>" +
+    "<div><div class=\"k\">Оплачено по аренде</div><div class=\"val\">" + money(r.paidRental || 0) + "</div></div>" +
+    "<div><div class=\"k\">Точка</div><div class=\"val\">" + esc(r.pointName || "") + "</div></div>" +
+    "<div><div class=\"k\">Выдал сотрудник</div><div class=\"val\">" + esc(r.issuedByName || "—") + "</div></div>" +
+    "<div><div class=\"k\">Доставка</div><div class=\"val\">" + (r.delivery && r.delivery.needed ? "нужна · " + esc(r.deliveryStaffName || "не назначен") + (r.delivery.address ? " · " + esc(r.delivery.address) : "") : "самовывоз со стойки") + "</div></div>" +
+    "</div>" +
+    lateHint +
+    (r.extras && r.extras.length ? '<label class="fld">Дополнения</label><div class="sub" style="color:var(--ink)">' + extrasListHtml(r) + "</div>" : "") +
+    ((r.issueFuel || r.returnFuel) ? '<div class="kv"><div><div class="k">Топливо при выдаче</div><div class="bar-track"><div class="bar-fill" style="width:' + (r.issueFuel || 0) + '%"></div></div><div class="sub">' + (r.issueFuel || "—") + "%</div></div><div><div class=\"k\">Топливо при возврате</div>" + (r.returnFuel ? '<div class="bar-track"><div class="bar-fill" style="width:' + r.returnFuel + '%"></div></div><div class="sub">' + r.returnFuel + "%</div>" : '<div class="sub">—</div>') + "</div></div>" : "") +
+    (r.issueNote ? '<label class="fld">Состояние при выдаче</label><div class="sub" style="color:var(--ink)">' + esc(r.issueNote) + "</div>" : "") +
+    (r.returnNote ? '<label class="fld">Состояние при возврате</label><div class="sub" style="color:var(--ink)">' + esc(r.returnNote) + "</div>" : "") +
+    (r.cancelReason ? '<div class="note-box">Причина отмены: ' + esc(r.cancelReason) + "</div>" : "") +
+    '<label class="fld">Платежи и залоги</label>' + payRows +
+    '<label class="fld">Комментарии</label><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">' + (comments || '<div class="sub">Комментариев пока нет</div>') + "</div>" +
+    '<div style="display:flex;gap:8px"><input class="inp" id="rCommentText" placeholder="Добавить комментарий…" style="flex:1"><button class="btn soft" id="rCommentBtn">Отправить</button></div>' +
+    (acts.length ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">' + acts.join("") + "</div>" : ""));
+  const cb = $("#rCommentBtn"); if (cb) cb.addEventListener("click", async () => {
+    const text = $("#rCommentText").value.trim(); if (!text) return;
+    try { await actAndRefresh({ action: "add_rental_comment", id: r.id, text }, "Комментарий добавлен"); openRental(id); } catch (e) { toast(e.message); }
+  });
+  const ib = $("#rIssueBtn"); if (ib) ib.addEventListener("click", () => openIssueSheet(r.id));
+  const rb = $("#rReturnBtn"); if (rb) rb.addEventListener("click", () => openReturnSheet(r.id));
+  const eb = $("#rExtendBtn"); if (eb) eb.addEventListener("click", () => openExtendSheet(r.id));
+  const pb = $("#rPayBtn"); if (pb) pb.addEventListener("click", () => openPaymentSheet(r.id));
+  const sb = $("#rReschedBtn"); if (sb) sb.addEventListener("click", () => openRescheduleSheet(r.id));
+  const xb = $("#rCancelBtn"); if (xb) xb.addEventListener("click", async () => {
+    if (!confirm("Отменить бронирование " + r.number + "?")) return;
+    try { await actAndRefresh({ action: "cancel_booking", id: r.id, reason: "Отменено в системе" }, "Бронирование отменено"); closeSheet(); } catch (e) { toast(e.message); }
+  });
+}
+function openIssueSheet(id) {
+  const r = rentalById(id); if (!r) return;
+  const depositReceived = (r.payments || []).filter(p => p.type === "deposit").reduce((a, p) => a + p.amount, 0);
+  const depositLeft = Math.max(0, (r.deposit || 0) - depositReceived);
+  openSheet("<h3>Выдача техники</h3><div class=\"sub\">" + esc(r.number) + " · " + esc(r.vehicleName) + " · клиент " + esc(r.clientName) + "</div>" +
+    '<label class="fld">Уровень топлива при выдаче, %</label><input class="inp" type="number" min="0" max="100" id="issFuel" value="90">' +
+    '<label class="fld">Состояние техники (царапины, вмятины)</label><textarea class="inp" id="issNote" rows="2" placeholder="Например: состояние отличное, на крыле мелкая царапина"></textarea>' +
+    '<label class="fld">Залог получен сейчас, ฿</label><input class="inp" type="number" min="0" id="issDeposit" value="' + depositLeft + '">' +
+    '<div class="sub" style="margin-top:6px">Залог по договору: ' + money(r.deposit) + " · уже получено: " + money(depositReceived) + "</div>" +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="issGo">Подтвердить выдачу</button><button class="btn ghost" id="issBack">Назад</button></div>');
+  $("#issBack").addEventListener("click", () => openRental(id));
+  $("#issGo").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      await actAndRefresh({ action: "issue_vehicle", id, fuelLevel: Number($("#issFuel").value), conditionNote: $("#issNote").value, depositCash: Number($("#issDeposit").value) }, "Техника выдана клиенту");
+      closeSheet();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+function openReturnSheet(id) {
+  const r = rentalById(id); if (!r) return;
+  const v = vehById(r.vehicleId);
+  const lateDays = r.lateDays || 0;
+  const lateFee = v ? lateDays * v.priceDay : 0;
+  openSheet("<h3>Приём возврата</h3><div class=\"sub\">" + esc(r.number) + " · " + esc(r.vehicleName) + " · клиент " + esc(r.clientName) + "</div>" +
+    (lateFee ? '<div class="note-box">⏰ Просрочка ' + lateDays + " дн. — будет начислено " + money(lateFee) + " по дневному тарифу (" + money(v.priceDay) + " / день).</div>" : "") +
+    '<label class="fld">Уровень топлива при возврате, %</label><input class="inp" type="number" min="0" max="100" id="retFuel" value="60">' +
+    '<label class="fld">Ущерб после аренды, ฿ (0 — повреждений нет)</label><input class="inp" type="number" min="0" id="retDamage" value="0"><div class="sub" style="margin-top:4px">При ущербе от 6 000 ฿ техника автоматически уйдёт на обслуживание.</div>' +
+    '<label class="fld">Состояние при возврате</label><textarea class="inp" id="retNote" rows="2" placeholder="Например: повреждений нет, бак на 60%"></textarea>' +
+    '<label class="fld">Метод расчёта за просрочку и ущерб</label><select class="inp" id="retMethod"><option value="cash">Наличные</option><option value="card">Карта</option><option value="transfer">Перевод</option></select>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600"><input type="checkbox" id="retRefund" checked> Вернуть залог клиенту (' + money(Math.max(0, r.depositHeld || 0)) + " в удержании)</label>" +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="retGo">Подтвердить возврат</button><button class="btn ghost" id="retBack">Назад</button></div>');
+  $("#retBack").addEventListener("click", () => openRental(id));
+  $("#retGo").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      const res = await actAndRefresh({ action: "return_vehicle", id, fuelLevel: Number($("#retFuel").value), damageCost: Number($("#retDamage").value), conditionNote: $("#retNote").value, payMethod: $("#retMethod").value, refundDeposit: $("#retRefund").checked }, "Возврат принят");
+      closeSheet();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+function openExtendSheet(id) {
+  const r = rentalById(id); if (!r) return;
+  const v = vehById(r.vehicleId);
+  openSheet("<h3>Продление аренды</h3><div class=\"sub\">" + esc(r.number) + " · " + esc(r.vehicleName) + " · текущее окончание " + dtfTime(r.endAt) + "</div>" +
+    '<label class="fld">Добавить дней</label><input class="inp" type="number" min="1" id="extDays" value="2">' +
+    '<div class="sub" style="margin-top:6px" id="extHint"></div>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="extPaid" checked> Клиент оплатил продление сейчас</label>' +
+    '<label class="fld">Метод оплаты</label><select class="inp" id="extMethod"><option value="cash">Наличные</option><option value="card">Карта</option><option value="transfer">Перевод</option></select>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="extGo">Продлить</button><button class="btn ghost" id="extBack">Назад</button></div>');
+  const upd = () => { const d = Math.max(1, Number($("#extDays").value) || 1); $("#extHint").textContent = "Стоимость: " + money(d * (v ? v.priceDay : 0)) + " (" + money(v ? v.priceDay : 0) + " × " + d + " дн.)"; };
+  $("#extDays").addEventListener("input", upd); upd();
+  $("#extBack").addEventListener("click", () => openRental(id));
+  $("#extGo").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try { await actAndRefresh({ action: "extend_rental", id, days: Number($("#extDays").value), paidNow: $("#extPaid").checked, payMethod: $("#extMethod").value }, "Аренда продлена"); closeSheet(); }
+    catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+function openPaymentSheet(id) {
+  const r = rentalById(id); if (!r) return;
+  openSheet("<h3>Добавить платёж</h3><div class=\"sub\">" + esc(r.number) + " · " + esc(r.vehicleName) + "</div>" +
+    '<label class="fld">Тип платежа</label><select class="inp" id="payType"><option value="rental">Оплата аренды</option><option value="deposit">Залог</option><option value="extra">Доп. платёж</option><option value="refund">Возврат залога</option></select>' +
+    '<label class="fld">Сумма, ฿</label><input class="inp" type="number" min="1" id="payAmount" value="1000">' +
+    '<label class="fld">Метод</label><select class="inp" id="payMethod"><option value="cash">Наличные</option><option value="card">Карта</option><option value="transfer">Перевод</option></select>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="payGo">Провести платёж</button><button class="btn ghost" id="payBack">Назад</button></div>');
+  $("#payBack").addEventListener("click", () => openRental(id));
+  $("#payGo").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try { await actAndRefresh({ action: "add_payment", rentalId: id, type: $("#payType").value, amount: Number($("#payAmount").value), method: $("#payMethod").value }, "Платёж проведён"); closeSheet(); }
+    catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+function openRescheduleSheet(id) {
+  const r = rentalById(id); if (!r) return;
+  const v = vehById(r.vehicleId);
+  openSheet("<h3>Перенос бронирования</h3><div class=\"sub\">" + esc(r.number) + " · " + esc(r.vehicleName) + "</div>" +
+    '<div class="fgrid"><div><label class="fld">Новая дата и время выдачи</label><input class="inp" type="datetime-local" id="rsStart" value="' + toLocalInput(r.startAt) + '"></div>' +
+    '<div><label class="fld">Новая дата и время возврата</label><input class="inp" type="datetime-local" id="rsEnd" value="' + toLocalInput(r.endAt) + '"></div></div>' +
+    '<div class="sub" style="margin-top:8px" id="rsHint"></div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="rsGo">Перенести</button><button class="btn ghost" id="rsBack">Назад</button></div>');
+  const upd = () => {
+    const s = new Date($("#rsStart").value).getTime(), e = new Date($("#rsEnd").value).getTime();
+    if (!isNaN(s) && !isNaN(e) && e > s) {
+      const clash = hasConflict(r.vehicleId, s, e, r.id);
+      const days = daysBetweenLocal($("#rsStart").value, $("#rsEnd").value);
+      const price = v ? calcPriceLocal(v, days) + extrasPriceLocal(r.extras, days) : 0;
+      $("#rsHint").innerHTML = clash ? '<span style="color:#A02718;font-weight:700">⚠ Техника занята на эти даты (аренда ' + ( (S.rentals || []).find(x => x.vehicleId === r.vehicleId && x.id !== r.id && ["reserved","active"].includes(x.status) && new Date(x.startAt).getTime() < e && new Date(x.endAt).getTime() > s) || {}).number + ")</span>" : "Новая стоимость: <b>" + money(price) + "</b> · " + days + " дн.";
+      $("#rsGo").disabled = clash;
+    }
+  };
+  $("#rsStart").addEventListener("input", upd); $("#rsEnd").addEventListener("input", upd); upd();
+  $("#rsBack").addEventListener("click", () => openRental(id));
+  $("#rsGo").addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget; btn.disabled = true;
+    try { await actAndRefresh({ action: "reschedule_booking", id, startAt: new Date($("#rsStart").value).toISOString(), endAt: new Date($("#rsEnd").value).toISOString() }, "Бронирование перенесено"); closeSheet(); }
+    catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+/* ---------- booking creation ---------- */
+function openCreateBooking(presetVehicleId) {
+  const now = Date.now();
+  const startIso = toLocalInput(new Date(now + D + 2 * H0())); // placeholder replaced below
+  function H0() { return 2 * 3600e3; }
+  const startVal = toLocalInput(new Date(now + D));
+  const endVal = toLocalInput(new Date(now + 4 * D));
+  const vehOpts = (S.vehicles || []).map(v => {
+    const dis = v.status === "maintenance";
+    return '<option value="' + v.id + '"' + (presetVehicleId === v.id ? " selected" : "") + (dis ? " disabled" : "") + ">" + esc(v.name) + " · " + esc(v.number) + " · " + money(v.priceDay) + "/день" + (dis ? " · на обслуживании" : "") + "</option>";
+  }).join("");
+  const clientOpts = '<option value="">— выбрать клиента —</option>' + (S.clients || []).map(c => '<option value="' + c.id + '">' + esc(c.name) + " · " + esc(c.phone || "") + "</option>").join("");
+  const extrasHtml = (S.dict.extras || []).map(e => '<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600"><input type="checkbox" class="bkExtra" value="' + e.key + '"> ' + esc(e.name) + ' <span class="sub">— ' + money(e.price) + (e.perDay ? " / день" : "") + "</span></label>").join("");
+  const staffOpts = '<option value="">— любой сотрудник —</option>' + (S.staff || []).filter(s => s.role === "deliverer").map(s => '<option value="' + s.id + '">' + esc(s.name) + "</option>").join("");
+  const pointOpts = (S.dict.points || []).map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join("");
+  openSheet("<h3>Новое бронирование</h3><div class=\"sub\">Стоимость пересчитается по длительности: месяц → неделя → дни. Занятая техника запрещена к бронированию на пересекающиеся даты.</div>" +
+    '<div class="fgrid"><div><label class="fld">Техника</label><select class="inp" id="bkVehicle">' + vehOpts + "</select></div>" +
+    '<div><label class="fld">Клиент</label><select class="inp" id="bkClient">' + clientOpts + "</select></div></div>" +
+    '<div id="bkNewClientWrap" class="hidden"><div class="fgrid"><div><label class="fld">Имя нового клиента</label><input class="inp" id="bkNcName" placeholder="Например: Анна Соколова"></div>' +
+    '<div><label class="fld">Телефон</label><input class="inp" id="bkNcPhone" placeholder="+7 …"></div></div>' +
+    '<div class="fgrid"><div><label class="fld">Паспорт</label><input class="inp" id="bkNcPassport" placeholder="Серия и номер"></div>' +
+    '<div><label class="fld">Гражданство</label><input class="inp" id="bkNcNat" placeholder="Россия"></div></div></div>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="bkNewClientToggle"> Новый клиент (создать карточку)</label>' +
+    '<div class="fgrid"><div><label class="fld">Дата и время выдачи</label><input class="inp" type="datetime-local" id="bkStart" value="' + startVal + '"></div>' +
+    '<div><label class="fld">Дата и время возврата</label><input class="inp" type="datetime-local" id="bkEnd" value="' + endVal + '"></div></div>' +
+    '<label class="fld">Дополнительно</label>' + extrasHtml +
+    '<div id="bkHint" style="margin-top:10px"></div>' +
+    '<div class="fgrid"><div><label class="fld">Залог, ฿</label><input class="inp" type="number" min="0" id="bkDeposit"></div>' +
+    '<div><label class="fld">Оплата</label><label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="bkPrepaid"> Клиент оплатил аренду сейчас</label></div></div>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="bkDelivery"> Нужна доставка клиенту</label>' +
+    '<div id="bkDeliveryWrap" class="hidden"><div class="fgrid"><div><label class="fld">Точка выдачи</label><select class="inp" id="bkPoint">' + pointOpts + "</select></div>" +
+    '<div><label class="fld">Сотрудник доставки</label><select class="inp" id="bkStaff">' + staffOpts + "</select></div></div>" +
+    '<label class="fld">Адрес клиента</label><input class="inp" id="bkAddress" placeholder="Отель, район, вилла…"></div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="bkGo">Создать бронирование</button><button class="btn ghost" id="bkCancel">Отмена</button></div>');
+  function recalc() {
+    const v = vehById(Number($("#bkVehicle").value));
+    const s = new Date($("#bkStart").value).getTime(), e = new Date($("#bkEnd").value).getTime();
+    const dep = $("#bkDeposit");
+    if (v && document.activeElement !== dep && !dep.dataset.touched) dep.value = v.deposit;
+    if (!v || isNaN(s) || isNaN(e) || e <= s) { $("#bkHint").innerHTML = '<div class="err-box">Проверьте даты аренды.</div>'; $("#bkGo").disabled = true; return; }
+    const days = daysBetweenLocal($("#bkStart").value, $("#bkEnd").value);
+    const extras = $$(".bkExtra").filter(x => x.checked).map(x => x.value);
+    const total = calcPriceLocal(v, days) + extrasPriceLocal(extras, days);
+    const clash = v.status === "maintenance" || hasConflict(v.id, s, e);
+    $("#bkHint").innerHTML = clash
+      ? '<div class="err-box">⚠ Техника недоступна на выбранный период: уже есть пересекающаяся аренда или она на обслуживании.</div>'
+      : '<div class="ok-box">Свободна · ' + days + " дн. · итого <b>" + money(total) + "</b> · залог " + money(Number(dep.value) || v.deposit) + "</div>";
+    $("#bkGo").disabled = clash;
+  }
+  ["bkVehicle", "bkStart", "bkEnd"].forEach(id => $("#" + id).addEventListener("change", recalc));
+  $$(".bkExtra").forEach(x => x.addEventListener("change", recalc));
+  $("#bkDeposit").addEventListener("input", function () { this.dataset.touched = "1"; recalc(); });
+  $("#bkNewClientToggle").addEventListener("change", function () { $("#bkNewClientWrap").classList.toggle("hidden", !this.checked); if (this.checked) $("#bkClient").value = ""; });
+  $("#bkClient").addEventListener("change", function () { if (this.value) { $("#bkNewClientToggle").checked = false; $("#bkNewClientWrap").classList.add("hidden"); } });
+  $("#bkDelivery").addEventListener("change", function () { $("#bkDeliveryWrap").classList.toggle("hidden", !this.checked); });
+  $("#bkCancel").addEventListener("click", closeSheet);
+  $("#bkGo").addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget; btn.disabled = true;
+    const body = {
+      action: "create_booking",
+      vehicleId: Number($("#bkVehicle").value),
+      startAt: new Date($("#bkStart").value).toISOString(),
+      endAt: new Date($("#bkEnd").value).toISOString(),
+      extras: $$(".bkExtra").filter(x => x.checked).map(x => x.value),
+      deposit: Number($("#bkDeposit").value) || 0,
+      prepaid: $("#bkPrepaid").checked,
+      payMethod: "card",
+      deliveryNeeded: $("#bkDelivery").checked,
+      deliveryPointId: $("#bkPoint").value,
+      deliveryAddress: $("#bkAddress").value,
+      deliveryStaffId: Number($("#bkStaff").value) || null,
+    };
+    if ($("#bkNewClientToggle").checked) {
+      body.newClient = { name: $("#bkNcName").value.trim(), phone: $("#bkNcPhone").value.trim(), passport: $("#bkNcPassport").value.trim(), nationality: $("#bkNcNat").value.trim() || "—" };
+      if (!body.newClient.name) { btn.disabled = false; toast("Укажите имя нового клиента"); return; }
+    } else {
+      body.clientId = Number($("#bkClient").value) || null;
+      if (!body.clientId) { btn.disabled = false; toast("Выберите клиента или создайте нового"); return; }
+    }
+    try { await actAndRefresh(body, "Бронирование создано"); closeSheet(); }
+    catch (err) { btn.disabled = false; recalc(); toast(err.message); }
+  });
+  recalc();
+}
+
+/* ---------- vehicle sheet ---------- */
+function openVehicle(id) {
+  const v = vehById(id); if (!v) return;
+  const hist = vehicleHist(id);
+  const svc = v.serviceInDays;
+  const canPrices = !!caps().prices, canMaint = !!caps().maintAdd;
+  const histRows = hist.map(r =>
+    '<div class="rowline" data-rental-open="' + r.id + '" style="cursor:pointer"><div class="grow"><b>' + esc(r.number) + "</b> " + rentalStatusPill(r) + '<div class="sub">' + esc(r.clientName) + " · " + dtf(r.startAt) + " → " + dtf(r.endAt) + " · " + money(r.priceTotal) + "</div></div></div>").join("") || '<div class="empty">Истории аренд пока нет</div>';
+  const pointOpts = (S.dict.points || []).map(p => '<option value="' + p.id + '"' + (v.pointId === p.id ? " selected" : "") + ">" + esc(p.name) + "</option>").join("");
+  const statusOpts = ["available", "reserved", "rented", "maintenance"].map(s => '<option value="' + s + '"' + (v.status === s ? " selected" : "") + ">" + esc(S.dict.vehicleStatuses[s]) + "</option>").join("");
+  openSheet("<h3>" + esc(v.name) + "</h3>" +
+    '<div class="sub">' + esc(S.dict.categoryIcons[v.category] || "") + " " + esc(v.categoryLabel) + " · " + esc(v.year || "") + " · гос. номер " + esc(v.number || "") + "</div>" +
+    '<img src="' + esc(v.photo || "") + '" style="width:100%;height:230px;object-fit:cover;border-radius:14px;margin-top:12px" alt="">' +
+    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' + vehicleStatusPill(v) +
+    (svc !== null ? '<span class="pill ' + (svc < 0 ? "p-bad" : svc <= 7 ? "p-warn" : "p-gray") + '">🔧 ТО: ' + (svc < 0 ? "просрочено" : "через " + svc + " дн.") + "</span>" : "") + "</div>" +
+    '<div class="kv">' +
+    "<div><div class=\"k\">Цена за день</div><div class=\"val\">" + money(v.priceDay) + "</div></div>" +
+    "<div><div class=\"k\">Цена за неделю</div><div class=\"val\">" + money(v.priceWeek) + "</div></div>" +
+    "<div><div class=\"k\">Цена за месяц</div><div class=\"val\">" + money(v.priceMonth) + "</div></div>" +
+    "<div><div class=\"k\">Залог</div><div class=\"val\">" + money(v.deposit) + "</div></div>" +
+    "<div><div class=\"k\">Точка</div><div class=\"val\">" + esc(v.pointName || "") + "</div></div>" +
+    "<div><div class=\"k\">Пробег</div><div class=\"val\">" + fmt(v.mileage || 0) + " км</div></div>" +
+    "<div><div class=\"k\">Состояние</div><div class=\"val\">" + esc(v.condition || "—") + "</div></div>" +
+    "<div><div class=\"k\">Следующее ТО</div><div class=\"val\">" + dtf(v.nextServiceAt) + "</div></div>" +
+    "</div>" +
+    (canPrices || canMaint ? '<label class="fld">Редактирование техники</label><div class="fgrid">' +
+      '<div><label class="fld">Статус</label><select class="inp" id="vStatus">' + statusOpts + "</select></div>" +
+      '<div><label class="fld">Точка</label><select class="inp" id="vPoint">' + pointOpts + "</select></div></div>" +
+      '<div class="fgrid"><div><label class="fld">Цена / день, ฿</label><input class="inp" type="number" id="vPriceDay" value="' + v.priceDay + '"></div>' +
+      '<div><label class="fld">Цена / неделя, ฿</label><input class="inp" type="number" id="vPriceWeek" value="' + v.priceWeek + '"></div></div>' +
+      '<div class="fgrid"><div><label class="fld">Цена / месяц, ฿</label><input class="inp" type="number" id="vPriceMonth" value="' + v.priceMonth + '"></div>' +
+      '<div><label class="fld">Залог, ฿</label><input class="inp" type="number" id="vDeposit" value="' + v.deposit + '"></div></div>' +
+      '<div class="fgrid"><div><label class="fld">Пробег, км</label><input class="inp" type="number" id="vMileage" value="' + (v.mileage || 0) + '"></div>' +
+      '<div><label class="fld">Следующее ТО</label><input class="inp" type="date" id="vNextSvc" value="' + ((v.nextServiceAt || "").slice(0, 10)) + '"></div></div>' +
+      '<label class="fld">Состояние</label><input class="inp" id="vCondition" value="' + esc(v.condition || "") + '">' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn soft" id="vSave">Сохранить</button>' +
+      (canMaint ? '<button class="btn ghost" id="vMaintBtn">Добавить запись ТО</button>' : "") + "</div>" : "") +
+    (caps().createBooking && v.status !== "maintenance" ? '<button class="btn" id="vBookBtn" style="margin-top:14px;width:100%">Создать бронирование этой техники</button>' : "") +
+    '<label class="fld" style="margin-top:18px">История аренд</label>' + histRows);
+  const sv = $("#vSave"); if (sv) sv.addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      await actAndRefresh({ action: "update_vehicle", id: v.id, status: $("#vStatus").value, pointId: $("#vPoint").value, priceDay: Number($("#vPriceDay").value), priceWeek: Number($("#vPriceWeek").value), priceMonth: Number($("#vPriceMonth").value), deposit: Number($("#vDeposit").value), mileage: Number($("#vMileage").value), condition: $("#vCondition").value, nextServiceAt: $("#vNextSvc").value ? new Date($("#vNextSvc").value + "T10:00:00").toISOString() : undefined }, "Техника обновлена");
+      openVehicle(id);
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+  const mb = $("#vMaintBtn"); if (mb) mb.addEventListener("click", () => openMaintSheet(v.id));
+  const bb = $("#vBookBtn"); if (bb) bb.addEventListener("click", () => openCreateBooking(v.id));
+  $$("#sheetBox [data-rental-open]").forEach(el => el.addEventListener("click", () => openRental(el.dataset.rentalOpen)));
+}
+function openAddVehicle() {
+  const pointOpts = (S.dict.points || []).map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join("");
+  const catOpts = Object.keys(S.dict.categories || {}).map(k => '<option value="' + k + '">' + esc(S.dict.categories[k]) + "</option>").join("");
+  const photoOpts = ["assets/phuket/scooter1.jpg", "assets/phuket/scooter2.jpg", "assets/phuket/scooter3.jpg", "assets/phuket/bike1.jpg", "assets/phuket/bike2.jpg", "assets/phuket/bike3.jpg", "assets/phuket/jetski.jpg"]
+    .map(ph => '<option value="' + ph + '">' + ph.split("/").pop() + "</option>").join("");
+  openSheet("<h3>Добавить технику</h3>" +
+    '<div class="fgrid"><div><label class="fld">Марка и модель</label><input class="inp" id="nvName" placeholder="Honda Click 125"></div>' +
+    '<div><label class="fld">Категория</label><select class="inp" id="nvCat">' + catOpts + "</select></div></div>" +
+    '<div class="fgrid"><div><label class="fld">Год выпуска</label><input class="inp" type="number" id="nvYear" value="2024"></div>' +
+    '<div><label class="fld">Государственный номер</label><input class="inp" id="nvPlate" placeholder="1กข 0000"></div></div>' +
+    '<div class="fgrid"><div><label class="fld">Цена / день, ฿</label><input class="inp" type="number" id="nvDay" value="300"></div>' +
+    '<div><label class="fld">Цена / неделя, ฿</label><input class="inp" type="number" id="nvWeek" value="1800"></div></div>' +
+    '<div class="fgrid"><div><label class="fld">Цена / месяц, ฿</label><input class="inp" type="number" id="nvMonth" value="5200"></div>' +
+    '<div><label class="fld">Залог, ฿</label><input class="inp" type="number" id="nvDeposit" value="3000"></div></div>' +
+    '<div class="fgrid"><div><label class="fld">Точка</label><select class="inp" id="nvPoint">' + pointOpts + "</select></div>" +
+    '<div><label class="fld">Пробег, км</label><input class="inp" type="number" id="nvMileage" value="0"></div></div>' +
+    '<div class="fgrid"><div><label class="fld">Состояние</label><input class="inp" id="nvCondition" value="Хорошее"></div>' +
+    '<div><label class="fld">Фото</label><select class="inp" id="nvPhoto">' + photoOpts + "</select></div></div>" +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="nvGo">Добавить в парк</button><button class="btn ghost" id="nvCancel">Отмена</button></div>');
+  $("#nvCancel").addEventListener("click", closeSheet);
+  $("#nvGo").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      await actAndRefresh({ action: "create_vehicle", name: $("#nvName").value.trim(), category: $("#nvCat").value, year: Number($("#nvYear").value), plate: $("#nvPlate").value.trim(), priceDay: Number($("#nvDay").value), priceWeek: Number($("#nvWeek").value), priceMonth: Number($("#nvMonth").value), deposit: Number($("#nvDeposit").value), pointId: $("#nvPoint").value, mileage: Number($("#nvMileage").value), condition: $("#nvCondition").value, photo: $("#nvPhoto").value }, "Техника добавлена в парк");
+      closeSheet();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+/* ---------- client sheet ---------- */
+function openClient(id) {
+  const c = clientById(id); if (!c) return;
+  const mine = (S.rentals || []).filter(r => r.clientId === id).slice(0, 10);
+  const rows = mine.map(r => '<div class="rowline" data-rental-open="' + r.id + '" style="cursor:pointer"><div class="grow"><b>' + esc(r.number) + "</b> " + rentalStatusPill(r) + '<div class="sub">' + esc(r.vehicleName) + " · " + dtf(r.startAt) + " → " + dtf(r.endAt) + " · " + money(r.priceTotal) + "</div></div></div>").join("") || '<div class="empty">Аренд пока нет</div>';
+  const stars = "★★★★★".slice(0, Math.round(c.rating || 0)) + "☆☆☆☆☆".slice(0, 5 - Math.round(c.rating || 0));
+  const canEdit = !!caps().clients;
+  openSheet("<h3>" + esc(c.natFlag || "🌍") + " " + esc(c.name) + "</h3>" +
+    '<div class="sub">' + esc(c.nationality || "") + " · клиент с " + dtf(c.createdAt) + "</div>" +
+    '<div class="kv">' +
+    "<div><div class=\"k\">Телефон</div><div class=\"val\">" + esc(c.phone || "—") + "</div></div>" +
+    "<div><div class=\"k\">Категория прав</div><div class=\"val\">" + esc(c.license || "—") + "</div></div>" +
+    "<div><div class=\"k\">Паспорт</div><div class=\"val\">" + esc(c.passport || "—") + "</div></div>" +
+    "<div><div class=\"k\">Действителен до</div><div class=\"val\">" + dtf(c.passportExpiry) + "</div></div>" +
+    "<div><div class=\"k\">Рейтинг</div><div class=\"val\" style=\"color:#C9973F\">" + stars + " " + (c.rating || 0).toFixed(1) + "</div></div>" +
+    "<div><div class=\"k\">Всего оплачено</div><div class=\"val\">" + money(c.paidTotal || 0) + ' <span class="sub">· аренд ' + (c.rentalsCount || 0) + "</span></div></div>" +
+    "</div>" +
+    (canEdit ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn small ' + (c.problem ? "soft" : "danger") + '" id="cProblemBtn">' + (c.problem ? "Снять отметку проблемного" : "Пометить проблемным") + "</button></div>" : "") +
+    (canEdit ? '<label class="fld">Заметки по клиенту</label><textarea class="inp" id="cNotes" rows="2">' + esc(c.notes || "") + '</textarea><button class="btn small soft" id="cNotesBtn" style="margin-top:8px">Сохранить заметку</button>' : (c.notes ? '<label class="fld">Заметки</label><div class="sub" style="color:var(--ink)">' + esc(c.notes) + "</div>" : "")) +
+    '<label class="fld" style="margin-top:16px">История аренд</label>' + rows);
+  const pb = $("#cProblemBtn"); if (pb) pb.addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try { await actAndRefresh({ action: "update_client", id: c.id, problem: !c.problem }, c.problem ? "Отметка снята" : "Клиент помечен проблемным"); openClient(id); }
+    catch (err) { btn.disabled = false; toast(err.message); }
+  });
+  const nb = $("#cNotesBtn"); if (nb) nb.addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try { await actAndRefresh({ action: "update_client", id: c.id, notes: $("#cNotes").value }, "Заметка сохранена"); openClient(id); }
+    catch (err) { btn.disabled = false; toast(err.message); }
+  });
+  $$("#sheetBox [data-rental-open]").forEach(el => el.addEventListener("click", () => openRental(el.dataset.rentalOpen)));
+}
+function openAddClient() {
+  openSheet("<h3>Новый клиент</h3>" +
+    '<div class="fgrid"><div><label class="fld">Имя и фамилия</label><input class="inp" id="acName" placeholder="Имя клиента"></div>' +
+    '<div><label class="fld">Телефон</label><input class="inp" id="acPhone" placeholder="+7 …"></div></div>' +
+    '<div class="fgrid"><div><label class="fld">Паспорт</label><input class="inp" id="acPassport" placeholder="Серия и номер"></div>' +
+    '<div><label class="fld">Категория прав</label><input class="inp" id="acLicense" value="A"></div></div>' +
+    '<label class="fld">Гражданство</label><input class="inp" id="acNat" placeholder="Россия">' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="acGo">Добавить клиента</button><button class="btn ghost" id="acCancel">Отмена</button></div>');
+  $("#acCancel").addEventListener("click", closeSheet);
+  $("#acGo").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      await actAndRefresh({ action: "add_client", name: $("#acName").value.trim(), phone: $("#acPhone").value.trim(), passport: $("#acPassport").value.trim(), license: $("#acLicense").value.trim(), nationality: $("#acNat").value.trim() || "—" }, "Клиент добавлен");
+      closeSheet();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+/* ---------- maintenance sheet ---------- */
+function openMaintSheet(presetVehicleId) {
+  const vehOpts = (S.vehicles || []).map(v => '<option value="' + v.id + '"' + (presetVehicleId === v.id ? " selected" : "") + ">" + esc(v.name) + " · " + esc(v.number) + "</option>").join("");
+  const typeOpts = (S.dict.maintTypes || []).map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join("");
+  const mechOpts = (S.staff || []).filter(s => s.role === "mechanic").map(s => '<option value="' + s.id + '">' + esc(s.name) + "</option>").join("");
+  openSheet("<h3>Запись обслуживания</h3>" +
+    '<div class="fgrid"><div><label class="fld">Техника</label><select class="inp" id="mtVehicle">' + vehOpts + "</select></div>" +
+    '<div><label class="fld">Тип работы</label><select class="inp" id="mtType">' + typeOpts + "</select></div></div>" +
+    '<div class="fgrid"><div><label class="fld">Стоимость, ฿</label><input class="inp" type="number" min="0" id="mtCost" value="1500"></div>' +
+    '<div><label class="fld">Механик</label><select class="inp" id="mtMech">' + mechOpts + "</select></div></div>" +
+    '<div class="fgrid"><div><label class="fld">Статус</label><select class="inp" id="mtStatus"><option value="in_progress">Взять в работу (техника на обслуживании)</option><option value="done">Выполнено сразу</option></select></div>' +
+    '<div><label class="fld">Следующее ТО через, дней</label><input class="inp" type="number" min="1" id="mtNext" value="30"></div></div>' +
+    '<label class="fld">Комментарий</label><input class="inp" id="mtNote" placeholder="Что сделано">' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" id="mtGo">Сохранить запись</button><button class="btn ghost" id="mtCancel">Отмена</button></div>');
+  $("#mtCancel").addEventListener("click", closeSheet);
+  $("#mtGo").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      await actAndRefresh({ action: "add_maintenance", vehicleId: Number($("#mtVehicle").value), type: $("#mtType").value, cost: Number($("#mtCost").value), mechanicId: Number($("#mtMech").value), status: $("#mtStatus").value, note: $("#mtNote").value, nextInDays: Number($("#mtNext").value) }, "Запись ТО сохранена");
+      closeSheet();
+    } catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+/* ---------- notifications ---------- */
+function openNotifications() {
+  const list = (S.notifications || []).map(n => {
+    const icon = n.type === "overdue" ? "🔴" : n.type === "service" ? "🔧" : n.type === "repair" ? "🛠" : n.type === "issue" ? "🔑" : "📅";
+    return '<div class="rowline"><div class="avatar">' + icon + '</div><div class="grow"><b>' + esc(n.title) + "</b>" + (n.read ? "" : ' <span class="pill p-teal">новое</span>') + '<div class="sub">' + esc(n.body) + " · " + dtfTime(n.at) + "</div></div></div>";
+  }).join("") || '<div class="empty">Уведомлений нет</div>';
+  openSheet("<h3>Уведомления</h3><div style=\"margin-top:10px\">" + list + "</div>" +
+    '<button class="btn soft small" id="notifRead" style="margin-top:14px">Отметить все прочитанными</button>');
+  $("#notifRead").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try { await actAndRefresh({ action: "mark_notifications_read" }, "Уведомления прочитаны"); openNotifications(); }
+    catch (err) { btn.disabled = false; toast(err.message); }
+  });
+}
+
+/* ---------- render glue ---------- */
+function renderAll() {
+  if (!S) return;
+  const c = $("#content");
+  if (view === "dashboard") c.innerHTML = viewDashboard();
+  else if (view === "catalog") c.innerHTML = viewCatalog();
+  else if (view === "bookings") c.innerHTML = viewBookings();
+  else if (view === "rentals") c.innerHTML = viewRentals();
+  else if (view === "clients") c.innerHTML = viewClients();
+  else if (view === "delivery") c.innerHTML = viewDelivery();
+  else if (view === "finances") c.innerHTML = viewFinances();
+  else if (view === "maintenance") c.innerHTML = viewMaintenance();
+  else if (view === "settings") c.innerHTML = viewSettings();
+  bindView();
+}
+function bindView() {
+  $$("[data-nav]").forEach(el => el.addEventListener("click", () => goView(el.dataset.nav)));
+  $$("[data-rental-open]").forEach(el => el.addEventListener("click", () => openRental(el.dataset.rentalOpen)));
+  $$("[data-vehicle-open]").forEach(el => el.addEventListener("click", () => openVehicle(Number(el.dataset.vehicleOpen))));
+  $$("[data-client-open]").forEach(el => el.addEventListener("click", () => openClient(Number(el.dataset.clientOpen))));
+  $$("[data-cat]").forEach(b => b.addEventListener("click", () => { catFilter = b.dataset.cat; renderAll(); }));
+  $$("[data-bookf]").forEach(b => b.addEventListener("click", () => { bookFilter = b.dataset.bookf; renderAll(); }));
+  $$("[data-rentf]").forEach(b => b.addEventListener("click", () => { rentFilter = b.dataset.rentf; renderAll(); }));
+  $$("[data-payf]").forEach(b => b.addEventListener("click", () => { payFilter = b.dataset.payf; renderAll(); }));
+  $$("[data-role-quick]").forEach(b => b.addEventListener("click", () => switchRole(b.dataset.roleQuick)));
+  const vs = $("#vehSearch"); if (vs) { let t = null; vs.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { vehSearch = vs.value; const listEl = $(".veh-grid"); renderAll(); const nv = $("#vehSearch"); if (nv) { nv.focus(); nv.setSelectionRange(nv.value.length, nv.value.length); } }, 220); }); }
+  const vf = $("#vehStatusF"); if (vf) vf.addEventListener("change", () => { vehStatusFilter = vf.value; renderAll(); });
+  const vp = $("#vehPointF"); if (vp) vp.addEventListener("change", () => { vehPointFilter = vp.value; renderAll(); });
+  const af = $("#availFrom"); if (af) af.addEventListener("change", () => { availFrom = af.value; renderAll(); });
+  const at = $("#availTo"); if (at) at.addEventListener("change", () => { availTo = at.value; renderAll(); });
+  const ca = $("#clearAvail"); if (ca) ca.addEventListener("click", () => { availFrom = ""; availTo = ""; renderAll(); });
+  const cs = $("#clientSearch"); if (cs) { let t = null; cs.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { clientSearch = cs.value; renderAll(); const nv = $("#clientSearch"); if (nv) { nv.focus(); nv.setSelectionRange(nv.value.length, nv.value.length); } }, 220); }); }
+  const cb2 = $("#createBookingBtn"); if (cb2) cb2.addEventListener("click", () => openCreateBooking());
+  const avb = $("#addVehicleBtn"); if (avb) avb.addEventListener("click", openAddVehicle);
+  const acb = $("#addClientBtn"); if (acb) acb.addEventListener("click", openAddClient);
+  const amb = $("#addMaintBtn"); if (amb) amb.addEventListener("click", () => openMaintSheet());
+  $$("[data-point-jump]").forEach(b => b.addEventListener("click", () => { vehPointFilter = b.dataset.pointJump; goView("catalog"); }));
+  $$("[data-maint-done]").forEach(b => b.addEventListener("click", async () => {
+    try { await actAndRefresh({ action: "complete_maintenance", id: Number(b.dataset.maintDone) }, "Обслуживание завершено, техника доступна"); }
+    catch (e) { toast(e.message); }
+  }));
+  $$("[data-deliv-staff]").forEach(sel => sel.addEventListener("change", async () => {
+    try { await actAndRefresh({ action: "assign_delivery", id: Number(sel.dataset.delivStaff), staffId: sel.value ? Number(sel.value) : null }, "Сотрудник доставки назначен"); }
+    catch (e) { toast(e.message); }
+  }));
+  $$("[data-deliv-status]").forEach(b => b.addEventListener("click", async () => {
+    try { await actAndRefresh({ action: "assign_delivery", id: Number(b.dataset.delivStatus), status: b.dataset.st }, "Статус доставки обновлён"); }
+    catch (e) { toast(e.message); }
+  }));
+  const rs = $("#resetBtnSettings"); if (rs) rs.addEventListener("click", doReset);
+}
+async function doReset() {
+  if (!confirm("Сбросить демо-данные PHUKET RENT FLOW к начальному состоянию?")) return;
+  try { await actAndRefresh({ action: "reset_phuket" }, "Данные сброшены"); } catch (e) { toast(e.message); }
+}
+
+/* ---------- init ---------- */
+function renderBootRoles() {
+  $("#bootRoles").innerHTML = ROLE_ORDER.map(r => '<button class="role-chip' + (r === ROLE ? " on" : "") + '" data-bootrole="' + r + '">' + ROLE_SHORT[r] + "</button>").join("");
+  $$("#bootRoles [data-bootrole]").forEach(b => b.addEventListener("click", () => {
+    ROLE = b.dataset.bootrole;
+    $$("#bootRoles .role-chip").forEach(x => x.classList.toggle("on", x.dataset.bootrole === ROLE));
+  }));
+}
+async function enterApp(role) {
+  if (role && ROLE_ORDER.includes(role)) {
+    try { await act({ action: "set_role", role }); } catch (e) { /* state fetch also carries role */ }
+  }
+  view = defaultViewForRole(ROLE);
+  await loadState(2);
+  $("#bootView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  renderAll();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  renderBootRoles();
+  $("#guestBtn").addEventListener("click", async () => {
+    const btn = $("#guestBtn"); btn.disabled = true; btn.textContent = "Открываем…";
+    try {
+      await apiFetch("/api/auth-guest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) }).catch(() => null);
+      await enterApp(ROLE);
+    } catch (e) { btn.disabled = false; btn.textContent = "Открыть систему →"; toast(e.message || "Не удалось открыть"); }
+  });
+  $("#logoutBtnSide").addEventListener("click", () => { location.href = "/"; });
+  $("#roleSwitchSide").addEventListener("change", e => switchRole(e.target.value));
+  $("#resetBtnSide").addEventListener("click", doReset);
+  const bell = () => { if (S) openNotifications(); };
+  $("#bellSide").addEventListener("click", bell);
+  $("#bellTop").addEventListener("click", bell);
+  window._phuketKeep = setInterval(() => { fetch("/api/fst?mode=warm").catch(() => {}); }, 60000);
+  try {
+    const params = new URLSearchParams(location.search);
+    const wantRole = params.get("role");
+    if (params.get("guest") === "1" || wantRole) {
+      if (wantRole && ROLE_ORDER.includes(wantRole)) {
+        ROLE = wantRole;
+        $$("#bootRoles .role-chip").forEach(x => x.classList.toggle("on", x.dataset.bootrole === ROLE));
+      }
+      $("#guestBtn").disabled = true; $("#guestBtn").textContent = "Открываем…";
+      apiFetch("/api/auth-guest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) })
+        .then(() => enterApp(ROLE))
+        .catch(() => { const gb = $("#guestBtn"); gb.disabled = false; gb.textContent = "Открыть систему →"; });
+    }
+  } catch (e) { /* manual boot */ }
+});
+</script>
+
+<script>
+/* ===== global: app switcher + Escape closes overlays ===== */
+(function(){
+ try{
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 PHUKET RENT FLOW"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
+  var here=location.pathname;
+  var box=document.createElement('div');box.id='appSwitchBox';
+  box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
+  var links=APPS.map(function(a){var path=a[0].split('?')[0];var cur=(path==='/'&&here==='/')||(path!=='/'&&here.indexOf(path)===0);return '<a href="'+a[0]+'" style="display:block;padding:9px 11px;border-radius:10px;color:'+(cur?'#7FB3FF':'#EAF2FE')+';text-decoration:none;font-weight:600;font-size:13.5px'+(cur?';background:rgba(255,255,255,.08)':'')+'">'+a[1]+(cur?' · вы здесь':'')+'</a>';}).join('');
+  box.innerHTML='<div id="appSwitchMenu" style="display:none;background:#101828;color:#EAF2FE;border-radius:16px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:244px;margin-bottom:10px;margin-left:auto">'+links+'</div>'
+   +'<button id="appSwitchBtn" type="button" style="float:right;background:#101828;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.3)">☰ Системы</button>';
+  document.body.appendChild(box);
+  var btn=document.getElementById('appSwitchBtn'),menu=document.getElementById('appSwitchMenu');
+  if(btn&&menu)btn.addEventListener('click',function(){menu.style.display=menu.style.display==='block'?'none':'block';});
+ }catch(_){}
+ document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    try{if(typeof closeSheet==='function')closeSheet();}catch(_){}
+    var m=document.getElementById('appSwitchMenu');if(m)m.style.display='none';
+ });
+})();
+
+/* ===== global: browser back/forward for view-based navigation ===== */
+(function(){
+ try{
+  if(!window.history||!window.history.pushState)return;
+  function cur(){try{return view;}catch(_){return null;}}
+  function go(v){if(v==null)return;try{view=v;}catch(_){return;}try{if(typeof renderChrome==='function')renderChrome();}catch(_){}try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}}
+  try{if(!location.hash)history.replaceState({v:cur()},'','#'+cur());}catch(_){}
+  var last=cur();
+  setInterval(function(){var c=cur();if(c&&c!==last){last=c;try{history.pushState({v:c,a:1},'','#'+c);}catch(_){}}},250);
+  window.addEventListener('popstate',function(e){
+    var v=e.state&&e.state.v;
+    if(v&&v!==cur()){last=v;go(v);return;}
+    var h=(location.hash||'').slice(1);
+    if(h&&h!==cur()){last=h;go(h);}
+  });
+ }catch(_){}
+})();
+
+/* ===== global: restore section from URL after page reload ===== */
+(function(){
+ try{
+  var targetH=(location.hash||'').slice(1);
+  var tries=0;
+  var iv=setInterval(function(){
+   tries++;
+   try{
+    var h=targetH;if(!h){clearInterval(iv);return;}
+    var bvs=document.querySelectorAll('[id*="boot"],.boot');var bootVis=false;
+    for(var i=0;i<bvs.length;i++){var el=bvs[i];if(el.offsetParent!==null&&!el.classList.contains('hidden')){bootVis=true;break;}}
+    if(bootVis){if(tries>40)clearInterval(iv);return;}
+    var ok=false;
+    try{ok=typeof NAV!=='undefined'&&Array.isArray(NAV)&&NAV.some(function(n){return n[0]===h||n.id===h;});}catch(_){}
+    if(ok){view=h;
+      try{if(typeof renderChrome==='function')renderChrome();}catch(_){}
+      try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}
+    }
+    clearInterval(iv);
+   }catch(_){if(tries>40)clearInterval(iv);}
+  },350);
+ }catch(_){}
+})();
+
+/* ===== global: breadcrumbs (single component for all products) ===== */
+(function(){
+ try{
+  var APP="PHUKET RENT FLOW";
+  var style=document.createElement('style');
+  style.textContent='#breadcrumbs{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid rgba(16,24,40,.12);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:650;color:#667085;box-shadow:0 6px 20px rgba(16,24,40,.12);max-width:calc(100vw - 24px);white-space:nowrap;font-family:inherit}'
+   +'#breadcrumbs .bc-sep{opacity:.45}'
+   +'#breadcrumbs .bc-txt{display:inline-block;overflow:hidden;text-overflow:ellipsis;max-width:190px;vertical-align:bottom}'
+   +'#breadcrumbs a{text-decoration:none;color:inherit}'
+   +'#breadcrumbs .bc-cur{color:#101828;font-weight:800}'
+   +'#breadcrumbs .bc-back{font-weight:800;color:#175cd3;white-space:nowrap}'
+   +'@media(max-width:640px){#breadcrumbs{font-size:11.5px;padding:6px 11px;max-width:calc(100vw - 16px);top:8px}#breadcrumbs .bc-txt{max-width:110px}}';
+  document.head.appendChild(style);
+  var bar=document.createElement('nav');bar.id='breadcrumbs';bar.setAttribute('aria-label','Хлебные крошки');
+  document.body.appendChild(bar);
+  function curSectionId(){
+    try{if(typeof ui!=='undefined'&&ui&&ui.section)return ui.section;}catch(_){}
+    try{return view;}catch(_){}
+    return null;
+  }
+  function cleanLbl(btn,lbl){
+    try{
+      if(lbl)return lbl.textContent.trim();
+      var c=btn.cloneNode(true);
+      var bad=c.querySelectorAll('.ic,.bdg,.nbadge,.icon');for(var j=0;j<bad.length;j++)bad[j].remove();
+      return c.textContent.replace(/\s+/g,' ').trim().replace(/\d+$/,'').trim();
+    }catch(_){return btn.textContent.trim();}
+  }
+  function sectionLabel(){
+    var id=curSectionId();
+    try{
+      if(id&&typeof NAV!=='undefined'&&Array.isArray(NAV)){var n=NAV.find(function(x){return x[0]===id||x.id===id;});if(n)return (n[1]||n.label).replace(/^[^A-Za-zА-Яа-яЁё0-9]+/,'');}
+    }catch(_){}
+    if(id){
+      var btns=document.querySelectorAll('.nav-item,.nav-btn');
+      for(var i=0;i<btns.length;i++){
+        var oc=btns[i].getAttribute('onclick')||'';
+        if(oc.indexOf("'"+id+"'")>=0||oc.indexOf('"'+id+'"')>=0||btns[i].dataset&&btns[i].dataset.view===id||btns[i].dataset&&btns[i].dataset.v===id){
+          var lbl=btns[i].querySelector('.nlbl');return cleanLbl(btns[i],lbl);
+        }
+      }
+    }
+    var act=document.querySelector('.nav-item.active .nlbl,.nav-btn.on');
+    return act?cleanLbl(act,null):'';
+  }
+  function detailLabel(){
+    try{if(curSectionId()==='car'&&typeof carById==='function'&&typeof carDetailId!=='undefined'){var c=carById(carDetailId);if(c)return c.name;}}catch(_){}
+    var cands=document.querySelectorAll('.sheet-wrap.open h3,.sheet-wrap.open h2,.modal.open h3,.modal.open h2,[class*="sheet"].open h3,[class*="modal"].open h3');
+    for(var i=0;i<cands.length;i++){var t=cands[i].textContent.trim();if(t)return t.slice(0,44);}
+    return '';
+  }
+  function bootVisible(){
+    var bvs=document.querySelectorAll('[id*="boot"]');
+    for(var i=0;i<bvs.length;i++){var el=bvs[i];if(el.offsetParent!==null&&!el.classList.contains('hidden'))return true;}
+    return false;
+  }
+  function escT(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function render(){
+    if(bootVisible()){bar.style.display='none';return;}
+    bar.style.display='flex';
+    try{var hd=document.querySelectorAll('header,.topbar,.appbar,.top-bar,#topbar,.app-header');var tp=70;for(var hi=0;hi<hd.length;hi++){var hr=hd[hi].getBoundingClientRect();if(hr.height>4&&hr.bottom>0&&hr.bottom<170){tp=Math.max(tp,hr.bottom+8);}}bar.style.top=tp+'px';}catch(_){}
+    var sec=sectionLabel(),det=detailLabel();
+    var parts=[];
+    parts.push('<a href="#" data-bc-back="1" class="bc-back">‹ Назад</a>');parts.push('<span class="bc-sep">›</span>');parts.push('<a href="/">⌂ LidMarket</a>');
+    parts.push('<span class="bc-sep">›</span>');
+    if(sec||det)parts.push('<a href="#" data-bc-app="1">'+escT(APP)+'</a>');
+    else parts.push('<span class="bc-cur">'+escT(APP)+'</span>');
+    if(sec){parts.push('<span class="bc-sep">›</span>');parts.push(det?'<span class="bc-txt">'+escT(sec)+'</span>':'<span class="bc-txt bc-cur">'+escT(sec)+'</span>');}
+    if(det){parts.push('<span class="bc-sep">›</span>');parts.push('<a href="#" data-bc-det="1" class="bc-txt bc-cur">'+escT(det)+'</a>');}
+    var html=parts.join('');
+    if(bar.innerHTML!==html)bar.innerHTML=html;
+  }
+  bar.addEventListener('click',function(e){
+    var back=e.target.closest('[data-bc-back]');var app=e.target.closest('[data-bc-app]');
+    if(back){e.preventDefault();try{if(window.history.state&&window.history.state.a)history.back();else{var fb=document.querySelector('.nav-btn.on,.nav-item.active,.nav-btn,.nav-item');if(fb)fb.click();}}catch(_){}e.stopPropagation();return;}
+    var det=e.target.closest('[data-bc-det]');
+    if(app){e.preventDefault();var b=document.querySelector('.nav-btn,.nav-item');if(b)b.click();}
+    else if(det){e.preventDefault();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
+    e.stopPropagation();
+  });
+  setInterval(render,350);render();
+ }catch(_){}
+})();
+
+</script>
+
+<script>
+/* ===== global: clickable KPI cards and charts ===== */
+(function(){try{
+var MAP={"просроч":"rentals","аренд":"rentals","выдач":"rentals","возврат":"rentals","брон":"bookings","заброн":"bookings","техник":"catalog","парк":"catalog","скутер":"catalog","мотоцикл":"catalog","гидроцикл":"catalog","клиент":"clients","доставк":"delivery","выруч":"finances","финанс":"finances","прибыл":"finances","депозит":"finances","залог":"finances","обслуж":"maintenance","ремонт":"maintenance"," то":"maintenance"};var VALID=["dashboard","catalog","bookings","rentals","clients","delivery","finances","maintenance","settings"];var CHART="finances";
+var st=document.createElement('style');st.textContent='[data-lmclick]{cursor:pointer!important}';document.head.appendChild(st);
+function navTo(id){try{if(typeof goSection==='function'){goSection(id);return;}}catch(_){}
+ try{view=id;}catch(_){return;}
+ try{if(typeof renderChrome==='function')renderChrome();}catch(_){}
+ try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}
+ try{window.scrollTo(0,0);}catch(_){}}
+function pick(el){
+ var c=el.closest('.card,.panel,.widget,section,[class*="card"]');
+ var h=c?c.querySelector('h1,h2,h3,h4,.card-title,.sec-title,.card-h,.sec-t,.card-t'):null;
+ var txt=((h?h.textContent+' ':'')+(el.textContent||'')).toLowerCase();
+ for(var k in MAP){if(txt.indexOf(k)>=0)return MAP[k];}
+ return null;}
+function bindOne(el){
+ if(el.dataset.lmclick||el.offsetParent===null)return;
+ var t=pick(el);
+ if(!t){var cn=(typeof el.className==='string'?el.className:'');if(/bar/.test(cn)||el.closest('.bars,.bars7,.chart,.chart7,.barchart'))t=CHART;}
+ if(!t||VALID.indexOf(t)<0)return;
+ el.dataset.lmclick='1';el.title='Открыть раздел';
+ el.addEventListener('click',function(e){e.stopPropagation();navTo(t);});}
+function bind(){
+ document.querySelectorAll('.kpi,.kpi-card,.stat-card,.metric-card,.metric,.bars .bar-col,.bars>div,.bar-col,.chart-bar,.bars7 .col,.bars7>div,.chart7 .col').forEach(bindOne);
+ document.querySelectorAll('.card .bar-track').forEach(function(el){
+   if(el.closest('[data-trip-open],[data-car-open]'))return;
+   bindOne(el);
+ });
+}
+setInterval(bind,700);bind();
+}catch(_){}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Автосервис — живое</title>
+<meta name="description" content="Автосервис — интерактивная цифровая система автосервиса: записи, заказ-наряды, механики, склад запчастей, финансы и клиентское приложение.">
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{
+ --bg:#0D1219; --bg2:#111826; --card:#161E2C; --card2:#1B2436; --ink:#E8EDF5; --muted:#93A1B5; --faint:#5E6B7E;
+ --accent:#3B82F6; --accent2:#2563EB; --lime:#84CC16; --green:#22C55E; --amber:#F59E0B; --orange:#FB923C; --red:#F87171;
+ --line:#232F45; --line2:#2E3C55; --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,#0B1018,#0D1219 320px);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.container{max-width:1300px;margin:0 auto;padding:0 18px}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;transition:.18s;background:#1E2A3F;color:var(--ink)}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,#60A5FA,var(--accent2));color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+.btn-lime{background:linear-gradient(135deg,#A3E635,var(--lime));color:#13240A}
+.btn-ghost{background:transparent;border:1.5px solid var(--line2);color:var(--ink)}
+.btn-danger{background:transparent;border:1.5px solid #7F1D1D;color:#FCA5A5}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:wait;transform:none}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line2);border-radius:10px;background:#101826;font-size:14.5px;color:var(--ink);outline:none;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;letter-spacing:.02em;white-space:nowrap}
+.st-new{background:#312E81;color:#C7D2FE}.st-accepted{background:#0C4A6E;color:#BAE6FD}
+.st-diagnosis{background:#4C1D95;color:#DDD6FE}.st-approval_wait{background:#78350F;color:#FDE68A}
+.st-parts_wait{background:#7C2D12;color:#FED7AA}.st-repair{background:#1E3A5F;color:#BFDBFE}
+.st-qc{background:#134E4A;color:#99F6E4}.st-ready{background:#365314;color:#D9F99D}
+.st-issued{background:#1F2937;color:#E5E7EB;border:1px solid #374151}.st-cancelled{background:#7F1D1D;color:#FECACA}
+.st-pending{background:#78350F;color:#FDE68A}.st-confirmed{background:#14532D;color:#BBF7D0}
+.st-done{background:#1F2937;color:#E5E7EB;border:1px solid #374151}
+.p-low{background:#7F1D1D;color:#FECACA}.p-ok{background:#14532D;color:#BBF7D0}.p-gray{background:#1E2A3F;color:#93A1B5}
+.p-draft{background:#78350F;color:#FDE68A}.p-sent{background:#0C4A6E;color:#BAE6FD}.p-confirmed2{background:#1E3A5F;color:#BFDBFE}
+.p-transit{background:#4C1D95;color:#DDD6FE}.p-received{background:#14532D;color:#BBF7D0}
+/* topbar */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(13,18,25,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:13px;padding:11px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#60A5FA,#2563EB);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(37,99,235,.4)}
+.brand b{font-size:17px;letter-spacing:.02em;display:block;line-height:1.05}
+.brand small{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+#bizName{font-size:12.5px;color:var(--muted);font-weight:700;border-left:1px solid var(--line2);padding-left:13px}
+.spacer{flex:1}
+.role-select{padding:9px 11px;border-radius:10px;border:1.5px solid var(--line2);background:#101826;font-size:13px;font-weight:700;color:var(--ink)}
+.icon-btn{position:relative;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line2);background:#101826;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.icon-btn .badge{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;min-width:19px;height:19px;border-radius:100px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #0D1219}
+.user-badge{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:700}
+.top-link{color:var(--muted);font-size:13px;font-weight:700;text-decoration:none}
+.top-link:hover{color:#93C5FD}
+.avatar{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex:none}
+.gsearch-wrap{position:relative;flex:0 1 280px;min-width:170px}
+.gsearch-wrap input{width:100%;padding:10px 13px;border-radius:10px;border:1.5px solid var(--line2);background:#101826;color:var(--ink);font-size:13.5px;outline:none}
+.gsearch-wrap input:focus{border-color:var(--accent)}
+.gsearch-res{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#182234;border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);max-height:320px;overflow-y:auto;z-index:90}
+.gsearch-res button{display:flex;width:100%;gap:9px;align-items:center;padding:10px 13px;background:none;border:none;color:var(--ink);font-size:13px;text-align:left;border-top:1px solid var(--line)}
+.gsearch-res button:first-child{border-top:none}
+.gsearch-res button:hover{background:#1E2A3F}
+/* layout */
+.layout{display:grid;grid-template-columns:218px 1fr;gap:20px;padding:20px 0 60px;align-items:start}
+.side{position:sticky;top:78px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.side nav{display:flex;flex-direction:column;gap:3px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;font-size:14px;font-weight:700;color:#A7B3C4;text-align:left;transition:.16s;width:100%}
+.nav-item svg{flex:none}
+.nav-item:hover{background:#1B2436;color:var(--ink)}
+.nav-item.active{background:#1E3A5F;color:#93C5FD;box-shadow:inset 0 0 0 1px #2563EB}
+.nav-item .nbadge{margin-left:auto;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;min-width:20px;height:20px;border-radius:100px;display:flex;align-items:center;justify-content:center}
+.side-foot{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.side-foot p{font-size:11.5px;color:var(--faint);line-height:1.5;margin-bottom:10px}
+main{min-width:0}
+.sec-title{font-size:24px;margin-bottom:3px}
+.sec-sub{color:var(--muted);font-size:13.5px;margin-bottom:16px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.kpi .k-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kpi .k-val{font-size:21px;font-weight:850;line-height:1.2}
+.kpi .k-sub{font-size:11.5px;color:var(--faint)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:118px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-fill{width:100%;max-width:36px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#60A5FA,#2563EB);min-height:3px;transition:height .5s}
+.bar-col span{font-size:10.5px;color:var(--faint);font-weight:700}
+.rowline{display:flex;align-items:center;gap:11px;padding:10px 2px;border-top:1px solid #1D2739;font-size:13.5px}
+.rowline:first-child{border-top:none}
+.rowline .grow{flex:1;min-width:0}
+.rowline .sub{font-size:12px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:32px 16px;font-size:14px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:7px 13px;border-radius:100px;border:1.5px solid var(--line2);background:#101826;font-size:12.5px;font-weight:700;color:#A7B3C4}
+.chip.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);padding:8px 9px;border-bottom:2px solid var(--line)}
+.tbl td{padding:10px 9px;border-bottom:1px solid #1D2739;vertical-align:middle}
+.tbl tr:hover td{background:#182234}
+.order-card{display:flex;gap:13px;align-items:center;flex-wrap:wrap;background:#fff;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:.16s}
+.order-card:hover{border-color:#2563EB}
+.progress{height:9px;border-radius:100px;background:#1E2A3F;overflow:hidden;flex:1;min-width:110px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#3B82F6,#60A5FA);border-radius:100px;transition:width .4s}
+/* stepper */
+.stepper{display:flex;gap:0;margin:6px 0 4px;overflow-x:auto;padding-bottom:2px}
+.step{flex:1;min-width:86px;text-align:center;position:relative;padding-top:18px;font-size:10.5px;font-weight:700;color:var(--faint)}
+.step::before{content:"";position:absolute;top:5px;left:0;right:0;height:3px;background:#26334B;border-radius:3px}
+.step::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#26334B;border:2px solid #0D1219}
+.step.done{color:#93C5FD}.step.done::before{background:var(--accent2)}.step.done::after{background:var(--accent)}
+.step.now{color:#fff}.step.now::before{background:linear-gradient(90deg,var(--accent2),#60A5FA)}.step.now::after{background:#60A5FA;box-shadow:0 0 0 4px rgba(59,130,246,.3)}
+/* calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal-cell{background:#101826;border:1px solid var(--line);border-radius:10px;min-height:86px;padding:8px;font-size:11.5px;cursor:pointer;text-align:left;color:var(--ink)}
+.cal-cell:hover{border-color:var(--accent)}
+.cal-cell.other{opacity:.4}
+.cal-cell.today{border-color:var(--accent2)}
+.cal-cell b{font-size:13px}
+.cal-ev{background:#1E3A5F;color:#BFDBFE;border-radius:6px;padding:2px 6px;margin-top:4px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+.week-col{background:#101826;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:150px}
+.week-col h5{font-size:12px;margin-bottom:8px}
+.appt-mini{background:#1B2436;border:1px solid var(--line2);border-radius:9px;padding:7px 9px;margin-bottom:7px;font-size:11.5px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(4,8,14,.72);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#141C29;border:1px solid var(--line2);border-radius:18px;max-width:580px;width:100%;max-height:92vh;overflow-y:auto;padding:22px;box-shadow:0 28px 70px rgba(0,0,0,.6);color:var(--ink)}
+.modal.wide{max-width:900px}
+.modal-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.modal-head h3{font-size:20px}
+.modal-head p{font-size:12.5px;color:var(--muted)}
+.x-btn{margin-left:auto;width:35px;height:35px;border-radius:10px;border:1.5px solid var(--line2);background:#101826;font-size:15px;font-weight:800;color:var(--ink);flex:none}
+.spec-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+.spec-table td{padding:7px 9px;border-bottom:1px solid #1D2739}
+.spec-table td:first-child{color:var(--muted);font-weight:700;width:42%}
+.timeline{margin-top:6px}
+.timeline .ev{display:flex;gap:10px;padding:7px 0;border-top:1px solid #1D2739;font-size:13px}
+.timeline .ev:first-child{border-top:none}
+.timeline .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:5px;flex:none}
+.cart-line{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1D2739;font-size:14px;flex-wrap:wrap}
+.qty-btn{width:29px;height:29px;border-radius:9px;border:1.5px solid var(--line2);background:#101826;font-size:15px;font-weight:900;color:var(--ink)}
+.qty-btn.plus{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.skel{border-radius:12px;background:linear-gradient(100deg,#161E2C 40%,#1E2A3F 50%,#161E2C 60%);background-size:200% 100%;animation:sk 1.3s infinite;min-height:64px}
+@keyframes sk{to{background-position:-200% 0}}
+.notif{border:1px solid var(--line);border-left:5px solid #33415C;border-radius:12px;padding:12px 15px;background:var(--card);margin-bottom:9px}
+.notif.unread{border-left-color:var(--accent);background:#16213A}
+.notif b{font-size:14px}
+.notif p{font-size:13px;color:var(--muted);margin-top:2px}
+.notif .nt{font-size:11px;color:var(--faint);font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#182234;border:1px solid var(--line2);color:#fff;padding:13px 19px;border-radius:14px;font-size:14px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#7F1D1D;color:#fff;border-color:#991B1B}
+.ord-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 4px}
+.form-row4{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;align-items:end}
+.form-row3{display:grid;grid-template-columns:2fr 1fr auto;gap:9px;align-items:end}
+.form-row2{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end}
+.form-row-propose{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.modal{overflow-x:hidden}
+.modal-head p{overflow-wrap:anywhere}
+@media(max-width:640px){
+ .ord-kpis{grid-template-columns:repeat(2,1fr)}
+ .form-row4,.form-row3,.form-row2,.form-row-propose{grid-template-columns:1fr 1fr}
+ .rowline{flex-wrap:wrap}
+ .overlay{padding:10px;align-items:flex-start}
+ .modal{padding:16px}
+}
+@media(max-width:880px){
+ .topbar-in{gap:8px}
+ .topbar-in .spacer{display:none}
+ .brand{order:1}
+ .user-badge{order:2}
+ #roleSelect{order:3;flex:1;min-width:120px}
+ #bellBtn{order:4}
+ #logoutBtn{order:5}
+ .gsearch-wrap{order:6}
+}
+
+.auth-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:38px;max-width:1060px;margin:42px auto 0;align-items:start}
+.auth-intro h1{font-size:clamp(29px,4.4vw,44px);line-height:1.12;margin-bottom:15px}
+.auth-intro h1 .grad{background:linear-gradient(92deg,#60A5FA,#2563EB 55%,#A3E635);-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-intro>p{color:#A7B3C4;font-size:16px;line-height:1.6;margin-bottom:20px}
+.auth-feat{list-style:none;display:flex;flex-direction:column;gap:10px}
+.auth-feat li{font-size:14.5px;color:#C3CDDD;padding-left:26px;position:relative}
+.auth-feat li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:7px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(-45deg)}
+.auth-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#101826;border-radius:12px;padding:5px;margin-bottom:18px}
+.auth-tab{padding:10px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;font-weight:700}
+.auth-tab.active{background:linear-gradient(135deg,#60A5FA,var(--accent2));color:#fff}
+.auth-note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:11px}
+.guest-note{text-align:center;margin:8px 0 0}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:15px 0 17px;color:var(--faint);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line2)}
+.form-link{background:none;border:none;color:#93C5FD;font-weight:700;font-size:13px;padding:0}
+.notice{border-radius:11px;padding:11px 13px;font-size:13.5px;margin-bottom:15px;line-height:1.5}
+.notice.err{background:#450A0A;border:1px solid #7F1D1D;color:#FCA5A5}
+.notice.ok{background:#052E16;border:1px solid #14532D;color:#86EFAC}
+.notice.info{background:#451A03;border:1px solid #78350F;color:#FDE68A}
+@media(max-width:1080px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .week-grid{grid-template-columns:repeat(2,1fr)}
+ .cal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:880px){
+ .layout{grid-template-columns:1fr;padding-bottom:96px}
+ .side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;border-radius:16px 16px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+ .side nav{flex-direction:row;overflow-x:auto;gap:5px}
+ .nav-item{width:auto;white-space:nowrap;padding:9px 11px;font-size:12.5px}
+ .nav-item .nlbl{display:none}
+ .nav-item .nbadge{margin-left:2px}
+ .side-foot{display:none}
+ .auth-wrap{grid-template-columns:1fr}
+ #bizName{display:none}
+ .tbl thead{display:none}
+ .tbl td{display:block;border-bottom:none;padding:3px 9px}
+ .tbl tr{display:block;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;padding:7px 0;background:#131B29}
+ .gsearch-wrap{order:5;flex-basis:100%}
+}
+@media(max-width:560px){
+ .kpis{grid-template-columns:1fr 1fr}
+ .user-badge span{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="bootView" style="min-height:62vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:44px 20px">
+ <div><style>@keyframes dbs-spin{to{transform:rotate(360deg)}}
+/* --- mobile centering hardening --- */
+html,body{overflow-x:hidden}
+.kpi,.kpis>*{min-width:0}
+.kpi .k-val{overflow-wrap:anywhere}
+@media(max-width:1020px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.grid3{grid-template-columns:1fr!important}.grid2{grid-template-columns:1fr!important}}
+@media(max-width:560px){.kpi .k-val{font-size:17px}.kpi{padding:12px 13px}.container{padding:0 14px}}
+
+.kpi.click{cursor:pointer}
+.kpi.click:hover{border-color:var(--accent)}
+</style><div style="width:46px;height:46px;margin:0 auto 16px;border:4px solid #1E2A3F;border-top-color:#3B82F6;border-radius:50%;animation:dbs-spin .9s linear infinite"></div><div style="font-size:17px;font-weight:700;color:#E8EDF5">Открываем автосервис…</div><div style="font-size:13px;color:#93A1B5;margin-top:6px">Создаём вашу персональную автостанцию: клиенты, автомобили, заказы. Это займёт пару секунд.</div><div id="bootHint" hidden style="margin-top:14px;font-size:13px;color:#FDE68A;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:10px 14px;max-width:420px">Сервер просыпается после простоя — обычно это занимает 10–15 секунд. Не закрывайте страницу, сейчас откроется.</div></div>
+</div>
+
+<!-- ================= AUTH ================= -->
+<div id="authView" hidden>
+ <header class="topbar"><div class="container topbar-in">
+ <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span><b>Автосервис</b><small></small></span></a>
+ <span class="spacer"></span>
+ <a class="top-link" href="/">На главный экран</a>
+ </div></header>
+ <main class="container">
+ <section class="auth-wrap">
+ <div class="auth-intro">
+ <h1>Вся работа автосервиса — <span class="grad">в одной системе</span></h1>
+ <p>Живая сервисного центра: клиент записывается в приложении, администратор принимает автомобиль, мастер создаёт заказ-наряд, механик выполняет работы, склад списывает запчасти, а владелец видит выручку.</p>
+ <ul class="auth-feat">
+ 
+ <li>7 ролей: владелец, управляющий, администратор, мастер, механик, кладовщик, клиент</li>
+ <li>25 клиентов, 35 автомобилей, 20 заказ-нарядов, 44 запчасти на складе</li>
+ <li>Согласование допработ клиентом прямо в приложении</li>
+ <li>Каждому посетителю — отдельная автостанция</li>
+ </ul>
+ </div>
+ <div class="auth-card">
+ <button class="btn btn-primary" id="guestBtn" type="button" style="width:100%;padding:15px;font-size:16px">Открыть →</button>
+ <p class="auth-note guest-note" hidden>Один клик — и вы внутри. Email и пароль не нужны.</p>
+ <div class="auth-divider" hidden><span>или войти по почте</span></div>
+ <div class="notice info" id="authNotice" hidden></div>
+ <div class="auth-tabs" id="authTabs" hidden>
+ <button class="auth-tab active" type="button" data-atab="login">Вход</button>
+ <button class="auth-tab" type="button" data-atab="register">Регистрация</button>
+ </div>
+ <form id="loginForm" novalidate hidden>
+ <div class="field"><label for="liEmail">Электронная почта</label><input id="liEmail" type="email" required autocomplete="email" placeholder="you@service.ru"></div>
+ <div class="field"><label for="liPass">Пароль</label><input id="liPass" type="password" required autocomplete="current-password" placeholder="Ваш пароль"></div>
+ <button class="btn btn-primary" type="submit" style="width:100%">Войти в Автосервис</button>
+ <div style="margin-top:11px"><button class="form-link" type="button" id="showForgot">Забыли пароль?</button></div>
+ </form>
+ <form id="registerForm" novalidate hidden>
+ <div class="field"><label for="rgEmail">Электронная почта</label><input id="rgEmail" type="email" required autocomplete="email" placeholder="you@service.ru"></div>
+ <div class="field"><label for="rgPass">Пароль (от 8 символов)</label><input id="rgPass" type="password" required autocomplete="new-password" placeholder="Придумайте пароль"></div>
+ <div class="field"><label for="rgPass2">Повторите пароль</label><input id="rgPass2" type="password" required autocomplete="new-password" placeholder="Ещё раз"></div>
+ <button class="btn btn-primary" type="submit" style="width:100%">Создать аккаунт и войти</button>
+ <p class="auth-note">Создаётся отдельное личное пространство станции — ваши данные не смешиваются с другими посетителями.</p>
+ </form>
+ <form id="forgotForm" novalidate hidden>
+ <div class="field"><label for="fgEmail">Электронная почта</label><input id="fgEmail" type="email" required autocomplete="email" placeholder="you@service.ru"></div>
+ <button class="btn btn-primary" type="submit" style="width:100%">Отправить ссылку сброса</button>
+ <div style="margin-top:11px"><button class="form-link" type="button" id="backToLogin1">← Назад ко входу</button></div>
+ </form>
+ <form id="resetForm" novalidate hidden>
+ <div class="field"><label for="rsPass">Новый пароль</label><input id="rsPass" type="password" required autocomplete="new-password" placeholder="От 8 символов"></div>
+ <div class="field"><label for="rsPass2">Повторите пароль</label><input id="rsPass2" type="password" required autocomplete="new-password" placeholder="Ещё раз"></div>
+ <button class="btn btn-primary" type="submit" style="width:100%">Задать новый пароль</button>
+ <div style="margin-top:11px"><button class="form-link" type="button" id="backToLogin2">← Назад ко входу</button></div>
+ </form>
+ </div>
+ </section>
+ </main>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView" hidden>
+ <header class="topbar"><div class="container topbar-in">
+ <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span><b>Автосервис</b><small></small></span></a>
+ <span id="bizName">АвтоФорсаж</span>
+ <div class="gsearch-wrap">
+ <input id="gSearch" type="text" placeholder="Поиск: клиент, авто, госномер, VIN, заказ, запчасть…" autocomplete="off">
+ <div class="gsearch-res" id="gSearchRes" hidden></div>
+ </div>
+ <span class="spacer"></span>
+ <select class="role-select" id="roleSelect" aria-label="Роль внстрации"></select>
+ <button class="icon-btn" id="bellBtn" type="button" aria-label="Уведомления">
+ <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+ <span class="badge" id="bellBadge" hidden>0</span>
+ </button>
+ <span class="user-badge" id="userBadge"></span>
+ 
+ <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">На главный экран</button>
+ </div></header>
+
+ <div class="container">
+ <div class="layout">
+ <aside class="side">
+ <nav id="sideNav" aria-label="Разделы"></nav>
+ <div class="side-foot">
+ <p>Автосервис: заказы-наряды, механики, запчасти, касса и финансы.</p>
+ <button class="btn btn-ghost btn-sm" id="resetBtn" type="button" style="width:100%">Сброситьнстрацию</button>
+ </div>
+ </aside>
+ <main id="view"></main>
+ </div>
+ </div>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var S=null, resetToken=null;
+var ui={section:"dashboard",orderFilter:"all",calMode:"day",calDate:new Date(),calSel:null,clientQ:"",partQ:"",poCart:{}};
+var ROLE_LABELS={owner:"Владелец",manager:"Управляющий",admin:"Администратор",master:"Мастер-приёмщик",mechanic:"Механик",warehouse:"Кладовщик",client:"Клиент"};
+var ROLE_DEFAULTS={owner:"dashboard",manager:"dashboard",admin:"orders",master:"orders",mechanic:"mytasks",warehouse:"warehouse",client:"cabinet"};
+var NAV=[
+ {id:"dashboard",label:"Панель руководителя",roles:["owner","manager"]},
+ {id:"orders",label:"Заказ-наряды",roles:["owner","manager","admin","master","client"]},
+ {id:"mytasks",label:"Мои задания",roles:["mechanic"]},
+ {id:"calendar",label:"Запись и календарь",roles:["owner","manager","admin","master"]},
+ {id:"clients",label:"Клиенты и авто",roles:["owner","manager","admin","master"]},
+ {id:"warehouse",label:"Склад запчастей",roles:["owner","manager","master","warehouse"]},
+ {id:"purchases",label:"Закупки",roles:["owner","manager","warehouse"]},
+ {id:"staff",label:"Команда",roles:["owner","manager"]},
+ {id:"finance",label:"Финансы",roles:["owner","manager","admin"]},
+ {id:"cabinet",label:"Мой сервис",roles:["client"]},
+ {id:"notif",label:"Уведомления",roles:["owner","manager","admin","master","mechanic","warehouse","client"]}
+];
+var ORDER_FLOW=["new","accepted","diagnosis","approval_wait","parts_wait","repair","qc","ready","issued"];
+var ORDER_LABELS={new:"Новая запись",accepted:"Принят",diagnosis:"Диагностика",approval_wait:"Согласование",parts_wait:"Запчасти",repair:"В ремонте",qc:"Контроль качества",ready:"Готов к выдаче",issued:"Выдан",cancelled:"Отменён"};
+var ACT_LABEL={receive:"Приёмка",reserve:"Резерв под заказ",unreserve:"Снятие резерва",consume:"Списание в ремонт",writeoff:"Списание",adjust:"Инвентаризация",return:"Возврат на склад"};
+var PO_LABEL={draft:"Черновик",sent:"Отправлен",confirmed:"Подтверждён",transit:"В пути",received:"Получен",cancelled:"Отменён"};
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function fmt(n){return "₽ "+Number(n||0).toLocaleString("ru-RU")}
+function minsText(m){if(m==null)return"";if(m<1)return"только что";if(m<60)return m+" мин назад";if(m<1440)return Math.floor(m/60)+" ч назад";return Math.floor(m/1440)+" дн. назад"}
+function num(v){return Number(v||0)}
+var toastTimer=null;
+function toast(text,isErr){var t=$("#toast");t.textContent=text;t.className="toast show"+(isErr?" err":"");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},4000)}
+async function api(path,body){
+ var opts={headers:{},credentials:"same-origin"};
+ if(body!==undefined){opts.method="POST";opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}
+ try{var resp=await fetch(path,opts);var data={};try{data=await resp.json()}catch(e){}return {status:resp.status,ok:resp.ok,data:data}}
+ catch(e){return {status:0,ok:false,data:{error:"Нет связи с сервером."}}}
+}
+async function act(action,payload,okMsg){
+ var r=await api("/api/fst?mode=auto-action",Object.assign({action:action},payload||{}));
+ if(!r.ok){toast((r.data&&r.data.error)||"Действие не выполнено",true);return false}
+ if(okMsg)toast(okMsg);
+ await loadState();
+ return r.data;
+}
+function role(){return S&&S.user?S.user.demoRole:"owner"}
+function isBoss(){return role()==="owner"||role()==="manager"}
+function can(roles){return roles.indexOf(role())>=0||isBoss()}
+function statusPill(st){return '<span class="pill st-'+st+'">'+(ORDER_LABELS[st]||st)+'</span>'}
+function apptPill(st){var l={pending:"Ожидает",confirmed:"Подтверждено",done:"Выполнено",cancelled:"Отменено"};return '<span class="pill st-'+st+'">'+(l[st]||st)+'</span>'}
+function partById(id){return S.parts.find(function(p){return String(p.id)===String(id)})}
+function orderById(id){return S.orders.find(function(o){return String(o.id)===String(id)})}
+
+/* ---------- auth ---------- */
+function showNotice(text,type){var n=$("#authNotice");if(!n)return;n.hidden=false;n.className="notice "+(type||"info");n.textContent=text}
+function showAuthForm(name){
+ ["login","register","forgot","reset"].forEach(function(f){var el=$("#"+f+"Form");if(el)el.hidden=(f!==name)});
+ $$("#authTabs .auth-tab").forEach(function(t){t.classList.toggle("active",t.dataset.atab===name)});
+}
+function showBootAuth(){var b=$("#bootView");if(b){b.hidden=true;b.style.display="none"}$("#authView").hidden=false;$("#appView").hidden=true}
+function hideBoot(){var b=$("#bootView");if(b){b.hidden=true;b.style.display="none"}}
+$$("#authTabs .auth-tab").forEach(function(t){t.addEventListener("click",function(){showAuthForm(t.dataset.atab)})});
+$("#showForgot").addEventListener("click",function(){showAuthForm("forgot")});
+$("#backToLogin1").addEventListener("click",function(){showAuthForm("login")});
+$("#backToLogin2").addEventListener("click",function(){showAuthForm("login")});
+async function enterGuest(auto){
+ var btn=$("#guestBtn");
+ if(btn&&!auto){btn.disabled=true;btn.textContent="Открываем автосервис…"}
+ var r=await api("/api/auth-guest",{});
+ if(!r.ok){showBootAuth();if(btn){btn.disabled=false;btn.textContent="Открыть →"}showNotice((r.data&&r.data.error)||"Не удалось открыть. Попробуйте ещё раз.","err");return false}
+ await enterApp();return true;
+}
+var guestBtnEl=$("#guestBtn");if(guestBtnEl)guestBtnEl.addEventListener("click",function(){enterGuest(false)});
+$("#loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var r=await api("/api/auth-login",{email:$("#liEmail").value.trim(),password:$("#liPass").value});
+ if(!r.ok){showNotice((r.data&&r.data.error)||"Неверный email или пароль.","err");return}
+ await enterApp();
+});
+$("#registerForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var p1=$("#rgPass").value,p2=$("#rgPass2").value;
+ if(p1!==p2){showNotice("Пароли не совпадают.","err");return}
+ if(p1.length<8){showNotice("Пароль должен быть от 8 символов.","err");return}
+ var r=await api("/api/auth-register",{email:$("#rgEmail").value.trim(),password:p1,website_url:""});
+ if(!r.ok){showNotice((r.data&&r.data.error)||"Не удалось создать аккаунт.","err");return}
+ if(r.data.mailConfigured&&!r.data.emailVerified){
+ await api("/api/auth-logout",{});
+ showNotice(r.data.message||"Проверьте почту и подтвердите email, затем войдите.","ok");
+ showAuthForm("login");return;
+ }
+ await enterApp();
+});
+$("#forgotForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var r=await api("/api/auth-forgot",{email:$("#fgEmail").value.trim()});
+ showNotice((r.data&&r.data.message)||"Если аккаунт существует, ссылка отправлена.","ok");
+});
+$("#resetForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ if($("#rsPass").value!==$("#rsPass2").value){showNotice("Пароли не совпадают.","err");return}
+ if($("#rsPass").value.length<8){showNotice("Пароль должен быть от 8 символов.","err");return}
+ var r=await api("/api/auth-reset",{token:resetToken,password:$("#rsPass").value});
+ if(!r.ok){showNotice((r.data&&r.data.error)||"Не удалось сбросить пароль.","err");return}
+ showNotice("Пароль изменён. Войдите с новым паролем.","ok");showAuthForm("login");
+});
+$("#logoutBtn").addEventListener("click",async function(){await api("/api/auth-logout",{});location.href="/"});
+async function enterApp(){
+ var me=await api("/api/auth-me");
+ if(!me.ok){showBootAuth();return false}
+ hideBoot();
+ $("#authView").hidden=true;$("#appView").hidden=false;
+ var v=$("#view");if(v&&!S)v.innerHTML='<div class="skel" style="height:92px;margin-bottom:12px"></div><div class="skel" style="height:190px;margin-bottom:12px"></div><div class="skel" style="height:150px"></div>' ;
+ loadState();
+ return true;
+}
+async function loadState(){
+ for(var attempt=0;attempt<3;attempt++){
+ try{
+ var r=await fetch("/api/fst?mode=auto-state",{credentials:"same-origin"});
+ var data={};try{data=await r.json()}catch(e){}
+ if(r.status===401){if(!S)showBootAuth();else{$("#authView").hidden=false;$("#appView").hidden=true}return null}
+ if(r.ok){S=data;renderChrome();renderView();return S}
+ if(attempt===2){toast("Не удалось загрузитьнстрацию: "+(data.error||r.status),true);if(!S)showViewError()}
+ }catch(e){if(attempt===2){toast("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.",true);if(!S)showViewError()}}
+ if(!S){var h=document.getElementById("bootHint");if(h)h.hidden=false}
+ await new Promise(function(res){setTimeout(res,attempt?3000:1500)});
+ }
+ return null;
+}
+function showViewError(){
+ var v=$("#view");if(!v)return;
+ v.innerHTML='<div class="card" style="text-align:center;padding:34px 20px"><b>Сервер долго отвечает</b><p style="color:var(--muted);margin:9px 0 16px;line-height:1.55">Сервер просыпается после простоя — это может занять до минуты. Нажмите кнопку: повторная загрузка обычно проходит быстро, ваши данные не потеряны.</p><button class="btn btn-primary" onclick="location.reload()">Повторить загрузку</button></div>';
+}
+function renderChrome(){
+ if(!S)return;
+ $("#bizName").textContent=S.business.name;
+ var sel=$("#roleSelect");
+ sel.innerHTML=Object.keys(ROLE_LABELS).map(function(r){return '<option value="'+r+'"'+(r===role()?" selected":"")+'>'+ROLE_LABELS[r]+'</option>'}).join("");
+ var badge=$("#bellBadge");badge.hidden=!S.unread;badge.textContent=S.unread;
+ $("#userBadge").innerHTML='<span class="avatar" style="background:'+(S.profile?esc(S.profile.color):"#2563EB")+';width:32px;height:32px;font-size:12px">'+esc(S.profile?S.profile.name.charAt(0):"A")+'</span><span>'+esc(S.profile?S.profile.name:(S.user.isGuest?"Гость":S.user.email))+'</span>';
+ $("#sideNav").innerHTML=NAV.filter(function(n){return n.roles.indexOf(role())>=0}).map(function(n){
+ var b=(n.id==="notif"&&S.unread)?'<span class="nbadge">'+S.unread+'</span>':"";
+ return '<button type="button" class="nav-item'+(ui.section===n.id?" active":"")+'" onclick="goSection(\''+n.id+'\')">'+navIcon(n.id)+'<span class="nlbl">'+n.label+'</span>'+b+'</button>';
+ }).join("");
+}
+function navIcon(id){
+ var paths={
+ dashboard:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/>',
+ mytasks:'<path d="m4 12 5 5L21 6"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ clients:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.2 3.2-5 6-5s5.2 1.8 6 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.5 15.3c1.9.8 3.1 2.4 3.5 4.7"/>',
+ warehouse:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ purchases:'<path d="M2 6h12v10H2z"/><path d="M14 9h4.5L22 12.5V16h-8"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+ staff:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0 2 2v16"/>',
+ finance:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+ cabinet:'<path d="M5 12a7 7 0 0 1 14 0v1h1.5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2v-1a1 1 0 0 1 1-1H5z"/><circle cx="7.5" cy="16.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.6" fill="currentColor"/>',
+ notif:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>'
+ };
+ return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[id]||"")+'</svg>';
+}
+function goSection(id){ui.section=id;renderChrome();renderView();window.scrollTo({top:0,behavior:"smooth"})}
+$("#roleSelect").addEventListener("change",async function(){
+ var r=this.value;
+ var _v=$("#view"); if(_v)_v.innerHTML='<div class="skel" style="height:120px;margin-bottom:12px"></div><div class="skel" style="height:210px;margin-bottom:12px"></div><div class="skel" style="height:150px"></div>';
+ var resp=await api("/api/fst?mode=auto-action",{action:"set_role",role:r});
+ if(!resp.ok){toast((resp.data&&resp.data.error)||"Не удалось сменить роль",true);renderChrome();return}
+ ui.section=ROLE_DEFAULTS[r]||"dashboard";
+ toast("Вы смотрите систему от имени: "+ROLE_LABELS[r]);
+ await loadState();
+});
+$("#bellBtn").addEventListener("click",function(){goSection("notif")});
+setInterval(function(){fetch("/api/fst?mode=warm").catch(function(){})},60000);
+$("#resetBtn").addEventListener("click",function(){
+ openModal('<div class="modal-head"><div><h3>Сброситьнстрацию?</h3><p>Автосервис вернётся к исходному состоянию: клиенты, автомобили, заказы и склад.</p></div></div><div style="display:flex;gap:10px"><button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Отмена</button><button class="btn btn-primary" style="flex:1" onclick="doReset()">Сбросить</button></div>');
+});
+async function doReset(){closeModal();var r=await act("reset_auto",{},"");if(r){ui.section=ROLE_DEFAULTS[role()]||"dashboard";toast("автосервиса сброшена");renderChrome();renderView()}}
+
+/* global search */
+$("#gSearch").addEventListener("input",function(){
+ var q=this.value.trim().toLowerCase();var box=$("#gSearchRes");
+ if(q.length<2){box.hidden=true;return}
+ var res=[];
+ S.clients.forEach(function(c){if((c.name+" "+c.phone).toLowerCase().indexOf(q)>=0)res.push({t:"Клиент",label:c.name,act:"searchClient("+c.id+")"})});
+ S.cars.forEach(function(c){if((c.brand+" "+c.model+" "+c.plate+" "+c.vin).toLowerCase().indexOf(q)>=0)res.push({t:"Автомобиль",label:c.brand+" "+c.model+" · "+c.plate,act:"searchCar("+c.id+")"})});
+ S.orders.forEach(function(o){if((o.number+" "+o.clientName+" "+o.carLabel+" "+o.plate).toLowerCase().indexOf(q)>=0)res.push({t:"Заказ-наряд",label:o.number+" · "+o.carLabel+" · "+o.clientName,act:"openOrder("+o.id+")"})});
+ S.parts.forEach(function(p){if((p.name+" "+p.sku+" "+p.barcode).toLowerCase().indexOf(q)>=0)res.push({t:"Запчасть",label:p.name+" ("+p.sku+")",act:"openPart("+p.id+")"})});
+ S.staff.forEach(function(s){if(s.name.toLowerCase().indexOf(q)>=0)res.push({t:"Сотрудник",label:s.name+" · "+s.roleLabel,act:"goSection('staff')"})});
+ box.innerHTML=res.length?res.slice(0,10).map(function(r){return '<button type="button" onclick="'+r.act+';document.getElementById(\'gSearchRes\').hidden=true"><span class="pill p-gray">'+r.t+'</span><span style="flex:1">'+esc(r.label)+'</span></button>'}).join(""):'<div style="padding:12px 14px;font-size:13px;color:var(--muted)">Ничего не найдено</div>';
+ box.hidden=false;
+});
+document.addEventListener("click",function(e){var box=$("#gSearchRes");var inp=$("#gSearch");if(box&&!box.hidden&&e.target!==inp&&!box.contains(e.target))box.hidden=true});
+function searchClient(id){goSection("clients");ui.clientQ="";var c=S.clients.find(function(x){return String(x.id)===String(id)});if(c){ui.clientQ=c.name;renderView()}}
+function searchCar(id){var c=S.cars.find(function(x){return String(x.id)===String(id)});if(c){goSection("clients");ui.clientQ=c.clientName;renderView()}}
+
+function renderView(){
+ if(!S)return;
+ var fn={dashboard:viewDashboard,orders:viewOrders,mytasks:viewTasks,calendar:viewCalendar,clients:viewClients,warehouse:viewWarehouse,purchases:viewPurchases,staff:viewStaff,finance:viewFinance,cabinet:viewCabinet,notif:viewNotif}[ui.section]||viewOrders;
+ $("#view").innerHTML=fn();
+}
+function kpi(label,val,sub,color,act){return '<div class="kpi'+(act?' click':'')+'"'+(act?' onclick="'+act+'"':"")+'>'+'<div class="k-label">'+label+'</div><div class="k-val"'+(color?' style="color:'+color+'"':"")+'>'+val+'</div><div class="k-sub">'+sub+'</div></div>'}
+function stepper(status){
+ if(status==="cancelled")return '<div class="notice err">Заказ-наряд отменён. Резерв запчастей освобождён.</div>';
+ var idx=ORDER_FLOW.indexOf(status);
+ return '<div class="stepper">'+ORDER_FLOW.map(function(s,i){
+ var cls=i<idx?"done":(i===idx?"now":"");
+ return '<div class="step '+cls+'">'+ORDER_LABELS[s]+'</div>';
+ }).join("")+'</div>';
+}
+
+/* ---------- dashboard ---------- */
+function viewDashboard(){
+ var st=S.stats;if(!st)return '<div class="card empty">Панель доступна владельцу и управляющему.</div>';
+ var max=1;st.salesByDay.forEach(function(d){max=Math.max(max,d.sum)});
+ var bars=st.salesByDay.map(function(d){return '<div class="bar-col"><div class="bar-fill" style="height:'+Math.max(3,Math.round(d.sum/max*100))+'%"></div><span>'+esc(d.label)+'</span></div>'}).join("");
+ var postLoad=st.postsLoad.map(function(p){return '<div class="rowline" style="cursor:pointer" onclick="ui.orderFilter=\'work\';goSection(\'orders\')"><div class="grow"><b>'+esc(p.post)+'</b></div><span class="pill '+(p.count?'st-repair':'p-ok')+'">'+(p.count?p.count+' авто в работе':'свободен')+'</span></div>'}).join("");
+ var popular=st.popularServices.map(function(s,i){return '<div class="rowline" style="cursor:pointer" onclick="goSection(\'calendar\')"><b style="color:var(--accent);width:22px">'+(i+1)+'</b><div class="grow"><b>'+esc(s.name)+'</b></div><b>'+s.count+' раз</b></div>'}).join("")||'<div class="empty">Выполненных работ пока нет</div>';
+ var mechs=st.mechanics.map(function(m){return '<div class="rowline" style="cursor:pointer" onclick="goSection(\'staff\')"><span class="avatar" style="background:'+esc(m.color)+'">'+esc(m.name.charAt(0))+'</span><div class="grow"><b>'+esc(m.name)+'</b><div class="sub">выполнено работ: '+m.done+'</div></div>'+(m.busy?'<span class="pill st-repair">в работе</span>':'<span class="pill p-ok">свободен</span>')+'<b>'+fmt(m.sum)+'</b></div>'}).join("");
+ var active=S.orders.filter(function(o){return ["accepted","diagnosis","approval_wait","parts_wait","repair","qc","ready","new"].indexOf(o.status)>=0}).slice(0,6).map(function(o){
+ return '<div class="rowline" style="cursor:pointer" onclick="openOrder('+o.id+')"><div class="grow"><b>'+esc(o.number)+' · '+esc(o.carLabel)+'</b> <span style="color:var(--faint)">'+esc(o.plate)+'</span><div class="sub">'+esc(o.clientName)+' · '+esc(o.mechanicName||"механик не назначен")+'</div></div>'+statusPill(o.status)+'<b>'+fmt(o.total)+'</b></div>';
+ }).join("")||'<div class="empty">Активных заказов нет</div>';
+ var low=S.parts.filter(function(p){return p.low}).slice(0,5).map(function(p){return '<div class="rowline" style="cursor:pointer" onclick="openPart('+p.id+')"><div class="grow"><b>'+esc(p.name)+'</b><div class="sub">'+esc(p.sku)+' · остаток '+p.qty+' при минимуме '+p.minQty+'</div></div><span class="pill p-low">Заканчивается</span></div>'}).join("")||'<div class="empty">Все остатки выше минимума</div>';
+ return '<h2 class="sec-title">Панель руководителя</h2><p class="sec-sub">'+esc(S.business.name)+' · сегодня автомобили в работе, записи и выручка под контролем.</p>'
+ +'<div class="kpis">'
+ +kpi("Выручка сегодня",fmt(st.revenueToday),"оплаты за день","var(--lime)","goSection('finance')")
+ +kpi("Выручка за 30 дней",fmt(st.revenueMonth),"средний чек "+fmt(st.avgCheck),"","goSection('finance')")
+ +kpi("Автомобили в работе",st.carsInWork,st.activeOrders+" активных заказ-нарядов","","ui.orderFilter='work';goSection('orders')")
+ +kpi("Задолженность клиентов",fmt(st.debtTotal),"выданные авто с остатком",st.debtTotal?"var(--amber)":"var(--lime)","ui.orderFilter='issued';goSection('orders')")
+ +kpi("Записи на сегодня",st.apptToday,"подтверждённые и новые","","goSection('calendar')")
+ +kpi("Завершено ремонтов",st.completed,"выдано клиентам","","ui.orderFilter='issued';goSection('orders')")
+ +kpi("Свободные механики",st.freeMechanics+" из "+st.mechanicsTotal,"без активных заданий","","goSection('staff')")
+ +kpi("Склад: стоимость запасов",fmt(st.stockValue),st.lowParts+" позиций ниже минимума",st.lowParts?"var(--red)":"",st.lowParts?"goSection('warehouse')":"goSection('warehouse')")
+ +'</div>'
+ +'<div class="grid2" style="margin-bottom:16px">'
+ +'<div class="card" style="cursor:pointer" title="Открыть финансы" onclick="goSection(\'finance\')"><h3 style="margin-bottom:6px">Выручка по дням (оплаты) →</h3><div class="bars">'+bars+'</div></div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Загрузка постов</h3>'+postLoad+'</div>'
+ +'</div>'
+ +'<div class="grid3">'
+ +'<div class="card"><h3 style="margin-bottom:8px">Сейчас в работе</h3>'+active+'</div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Популярные услуги</h3>'+popular+'</div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Эффективность механиков</h3>'+mechs+'<h3 style="margin:14px 0 8px">Низкие остатки склада</h3>'+low+'</div>'
+ +'</div>';
+}
+
+/* ---------- orders ---------- */
+function orderGroups(o){
+ if(o.status==="new")return["new"];
+ if(["accepted","diagnosis","repair","qc"].indexOf(o.status)>=0)return["work"];
+ if(o.status==="approval_wait")return["approval"];
+ if(o.status==="parts_wait")return["parts"];
+ if(o.status==="ready")return["ready"];
+ if(o.status==="issued")return["issued"];
+ return[];
+}
+function viewOrders(){
+ var chips=[["all","Все"],["new","Новые"],["work","В работе"],["approval","Согласование"],["parts","Запчасти"],["ready","Готовы к выдаче"],["issued","Выданы клиенту"]].map(function(c){
+ return '<button type="button" class="chip'+(ui.orderFilter===c[0]?" active":"")+'" onclick="ui.orderFilter=\''+c[0]+'\';renderView()">'+c[1]+'</button>';
+ }).join("");
+ var list=S.orders.filter(function(o){return ui.orderFilter==="all"||orderGroups(o).indexOf(ui.orderFilter)>=0}).map(function(o){
+ var worksDone=o.works.filter(function(w){return w.status==="done"}).length;
+ return '<div class="order-card" onclick="openOrder('+o.id+')"><div style="min-width:200px"><b>'+esc(o.number)+'</b> <span style="color:var(--faint);font-size:12px;font-weight:700">'+minsText(o.mins)+'</span><div style="font-size:12.5px;color:var(--muted)">'+esc(o.carLabel)+' · '+esc(o.plate)+' · '+esc(o.clientName)+'</div></div>'
+ +statusPill(o.status)
+ +'<div style="font-size:12.5px;color:var(--muted)">'+esc(o.post||"пост не назначен")+' · работ '+worksDone+'/'+o.works.length+'</div>'
+ +(o.balance>0&&o.status!=="cancelled"?'<span class="pill" style="background:#78350F;color:#FDE68A">остаток '+fmt(o.balance)+'</span>':"")
+ +'<b style="margin-left:auto;color:#93C5FD;font-size:16px">'+fmt(o.total)+'</b></div>';
+ }).join("")||'<div class="card empty">Заказ-нарядов с таким статусом пока нет</div>';
+ var newBtn=can(["admin","master"])?'<button class="btn btn-primary btn-sm" onclick="openCreateOrder()">+ Новый заказ-наряд</button>':"";
+ return '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h2 class="sec-title">Заказ-наряды</h2><p class="sec-sub">Полный цикл ремонта: запись → приёмка → диагностика → согласование → ремонт → контроль → выдача.</p></div>'+newBtn+'</div>'
+ +'<div class="chips" style="margin-bottom:14px">'+chips+'</div>'
+ +'<div style="display:flex;flex-direction:column;gap:10px">'+list+'</div>';
+}
+function openCreateOrder(){
+ openModal('<div class="modal-head"><div><h3>Новый заказ-наряд</h3><p>Для автомобиля, который уже у вас на приёмке.</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div class="field"><label>Клиент</label><select id="coClient" onchange="coCars()">'+S.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")+'</select></div>'
+ +'<div class="field"><label>Автомобиль</label><select id="coCar"></select></div>'
+ +'<div class="field"><label>Жалобы клиента / причина обращения</label><textarea id="coComplaints" rows="3" placeholder="Например: стук в передней подвеске…"></textarea></div>'
+ +'<div class="field"><label>Пост</label><select id="coPost"><option value="">Не назначен</option>'+S.posts.map(function(p){return '<option>'+p+'</option>'}).join("")+'</select></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="sendCreateOrder()">Создать заказ-наряд</button>');
+ coCars();
+}
+function coCars(){
+ var cid=($("#coClient")||{}).value;
+ var cars=S.cars.filter(function(c){return String(c.clientId)===String(cid)});
+ $("#coCar").innerHTML=cars.length?cars.map(function(c){return '<option value="'+c.id+'">'+esc(c.brand+" "+c.model+" · "+c.plate)+'</option>'}).join(""):'<option value="">Нет автомобилей у клиента</option>';
+}
+async function sendCreateOrder(){
+ var r=await act("create_order",{clientId:Number($("#coClient").value),carId:Number($("#coCar").value),complaints:$("#coComplaints").value,post:$("#coPost").value},"");
+ if(r){closeModal();toast("Заказ-наряд "+r.number+" создан");openOrder(r.orderId)}
+}
+
+/* ---------- order modal ---------- */
+function openOrder(id){
+ var o=orderById(id);if(!o)return;
+ var isClient=role()==="client";
+ var works=o.works.map(function(w){
+ var act="";
+ if(!isClient&&["issued","cancelled"].indexOf(o.status)<0){
+ if(w.status==="pending")act='<button class="btn btn-primary btn-sm" onclick="workAct('+w.id+',\'active\')">Начать</button>';
+ if(w.status==="active")act='<span style="display:inline-flex;gap:5px"><button class="btn btn-lime btn-sm" onclick="workAct('+w.id+',\'done\')">Готово</button><button class="btn btn-ghost btn-sm" onclick="workAct('+w.id+',\'paused\')">Пауза</button></span>';
+ if(w.status==="paused")act='<button class="btn btn-primary btn-sm" onclick="workAct('+w.id+',\'active\')">Продолжить</button>';
+ if(w.status==="done")act='<span class="pill p-ok">выполнено</span>';
+ } else if(w.status==="done") act='<span class="pill p-ok">выполнено</span>';
+ return '<div class="rowline"><div class="grow"><b>'+esc(w.name)+'</b><div class="sub">'+esc(w.mechanicName||"механик не назначен")+(w.comment?' · '+esc(w.comment):"")+'</div></div>'+act+'<b>'+fmt(w.price)+'</b></div>';
+ }).join("")||'<div class="empty">Работ пока нет</div>';
+ var partsHtml=o.parts.map(function(pt){
+ var btns="";
+ if(!isClient&&!pt.consumed&&can(["master","admin"]))btns='<button class="btn btn-danger btn-sm" onclick="removePart('+pt.id+')">Убрать</button>';
+ if(pt.consumed&&can(["master","warehouse"])&&pt.returnedQty<pt.qty)btns='<button class="btn btn-ghost btn-sm" onclick="returnPart('+pt.id+')">Возврат на склад</button>';
+ return '<div class="rowline"><div class="grow"><b>'+esc(pt.name)+'</b><div class="sub">'+esc(pt.sku)+' · '+pt.qty+' шт · '+fmt(pt.price)+(pt.consumed?' · <span style="color:var(--lime);font-weight:800">списано</span>':" · зарезервировано")+(pt.returnedQty?' · возвращено '+pt.returnedQty:"")+'</div></div>'+btns+'<b>'+fmt(pt.price*pt.qty)+'</b></div>';
+ }).join("")||'<div class="empty">Запчастей пока нет</div>';
+ var approvals=o.approvals.map(function(ap){
+ var verdict=ap.status==="pending"
+ ? (isClient?'<span style="display:inline-flex;gap:6px"><button class="btn btn-lime btn-sm" onclick="respondApproval('+ap.id+',\'approve\')">Согласовать</button><button class="btn btn-danger btn-sm" onclick="respondApproval('+ap.id+',\'reject\')">Отклонить</button></span>':'<span class="pill st-approval_wait">ждёт клиента</span>')
+ : (ap.status==="approved"?'<span class="pill p-ok">согласовано</span>':'<span class="pill p-low">отклонено</span>');
+ return '<div class="rowline"><div class="grow"><b>'+esc(ap.title)+'</b><div class="sub">'+esc(ap.reason)+'</div></div>'+verdict+'<b>'+fmt(ap.price)+'</b></div>';
+ }).join("");
+ var pays=(o.payments||[]).map(function(p){return '<div class="rowline"><div class="grow"><b>'+fmt(p.amount)+'</b><div class="sub">'+(p.type==="prepayment"?"Предоплата":p.method==="cash"?"Наличные":"Карта")+' · '+minsText(p.mins)+'</div></div></div>'}).join("");
+ var events=o.events.map(function(ev){return '<div class="ev"><span class="dot"></span><div><b>'+esc(ev.text)+'</b><div style="font-size:11.5px;color:var(--muted)">'+esc(ev.actor)+' · '+esc(ev.role)+' · '+minsText(ev.mins)+'</div></div></div>'}).join("");
+
+ var acts=[];
+ var transBtn=function(to,label,cls){return '<button class="btn '+(cls||"btn-primary")+' btn-sm" onclick="orderAct(\'set_order_status\',{orderId:'+o.id+',status:\''+to+'\'},'+o.id+')">'+label+'</button>'};
+ if(o.status==="new"&&can(["admin","master"]))acts.push(transBtn("accepted","Принять автомобиль"));
+ if(o.status==="accepted"&&can(["admin","master"]))acts.push(transBtn("diagnosis","Начать диагностику"));
+ if(o.status==="diagnosis"&&can(["master","admin"]))acts.push(transBtn("repair","Перейти к ремонту"),transBtn("parts_wait","Ожидание запчастей","btn-ghost"));
+ if(o.status==="parts_wait"&&can(["master","admin"]))acts.push(transBtn("repair","Запчасть получена — в ремонт"));
+ if(o.status==="approval_wait"&&can(["master","admin"]))acts.push(transBtn("repair","Клиент согласовал — в ремонт"));
+ if(o.status==="repair"&&(can(["master","admin"])||role()==="mechanic"))acts.push(transBtn("qc","Завершить работы → контроль качества","btn-lime"));
+ if(o.status==="qc"&&can(["master","admin"]))acts.push(transBtn("ready","Контроль пройден — готов к выдаче","btn-lime"),transBtn("repair","Вернуть в ремонт","btn-ghost"));
+ if(o.status==="ready"&&can(["admin","master"]))acts.push('<button class="btn btn-lime btn-sm" onclick="issueOrderBtn('+o.id+')">Выдать автомобиль</button>');
+ if(!["issued","cancelled"].includes(o.status)&&can(["admin","master"]))acts.push('<button class="btn btn-danger btn-sm" onclick="orderAct(\'set_order_status\',{orderId:'+o.id+',status:\'cancelled\'},'+o.id+')">Отменить заказ</button>');
+
+ var assignHtml=can(["master","admin"])&&o.status!=="issued"?'<div class="field"><label>Механик-исполнитель</label><select id="asgMech">'+S.staff.filter(function(s){return s.role==="mechanic"}).map(function(m){return '<option value="'+m.id+'"'+(String(o.mechanicId)===String(m.id)?" selected":"")+'>'+esc(m.name)+'</option>'}).join("")+'</select></div><button class="btn btn-ghost btn-sm" onclick="assignMech('+o.id+')">Назначить</button>':"";
+ var diagHtml="";
+ if(can(["master","mechanic"])&&o.status!=="issued"&&o.status!=="cancelled"){
+ diagHtml='<div class="field" style="margin-top:14px"><label>Результаты диагностики</label><textarea id="ordDiag" rows="2">'+esc(o.diagnosis||"")+'</textarea></div><button class="btn btn-ghost btn-sm" onclick="saveDiag('+o.id+')">Сохранить диагностику</button>';
+ } else if(o.diagnosis) diagHtml='<div class="notice info" style="margin-top:14px"><b>Диагностика:</b> '+esc(o.diagnosis)+'</div>';
+ var addWorkHtml=can(["master","admin"])&&o.status!=="issued"&&o.status!=="cancelled"
+ ? '<div style="border-top:2px solid var(--line);margin-top:14px;padding-top:14px"><h4 style="margin-bottom:10px">Добавить работу</h4><div class="form-row4"><div class="field" style="margin:0"><label>Название</label><input id="awName" placeholder="Замена тормозных колодок"></div><div class="field" style="margin:0"><label>Цена, ₽</label><input id="awPrice" type="number" min="0"></div><div class="field" style="margin:0"><label>Механик</label><select id="awMech"><option value="">—</option>'+S.staff.filter(function(s){return s.role==="mechanic"}).map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join("")+'</select></div><button class="btn btn-primary btn-sm" onclick="addWork('+o.id+')">Добавить</button></div></div>':"";
+ var addPartHtml=can(["master","mechanic"])&&o.status!=="issued"&&o.status!=="cancelled"
+ ? '<div style="border-top:2px solid var(--line);margin-top:14px;padding-top:14px"><h4 style="margin-bottom:10px">Добавить запчасть (резерв со склада)</h4><div class="form-row3"><div class="field" style="margin:0"><label>Запчасть</label><select id="apPart">'+S.parts.filter(function(p){return p.available>0}).map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' (доступно '+p.available+')</option>'}).join("")+'</select></div><div class="field" style="margin:0"><label>Кол-во</label><input id="apQty" type="number" min="1" value="1"></div><button class="btn btn-primary btn-sm" onclick="addPart('+o.id+')">Зарезервировать</button></div></div>':"";
+ var proposeHtml=can(["master"])&&o.status!=="issued"&&o.status!=="cancelled"
+ ? '<div style="border-top:2px solid var(--line);margin-top:14px;padding-top:14px"><h4 style="margin-bottom:10px">Предложить клиенту доп. работу (согласование)</h4><div class="field"><label>Что предлагаем</label><input id="paTitle" placeholder="Замена передних тормозных колодок"></div><div class="field"><label>Причина</label><input id="paReason" placeholder="Износ 80% — виден на подъёмнике"></div><div class="form-row-propose"><div class="field"><label>Стоимость работ, ₽</label><input id="paPrice" type="number" min="0"></div><div class="field"><label>Запчасть (если нужна)</label><select id="paPart"><option value="">—</option>'+S.parts.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join("")+'</select></div><div class="field"><label>Кол-во запчасти</label><input id="paQty" type="number" min="0" value="1"></div></div><button class="btn btn-primary btn-sm" onclick="proposeApproval('+o.id+')">Отправить клиенту на согласование</button></div>':"";
+ var payHtml="";
+ if(can(["admin"])&&o.status!=="issued"&&o.status!=="cancelled"){
+ payHtml='<div style="border-top:2px solid var(--line);margin-top:14px;padding-top:14px"><h4 style="margin-bottom:10px">Принять оплату</h4><div class="form-row2"><div class="field" style="margin:0"><label>Сумма, ₽ (остаток '+fmt(o.balance)+')</label><input id="payAmt" type="number" min="0" value="'+Math.max(0,o.balance)+'"></div><div class="field" style="margin:0"><label>Способ</label><select id="payMethod"><option value="card">Карта</option><option value="cash">Наличные</option><option value="split">Смешанная</option></select></div><button class="btn btn-lime btn-sm" onclick="addPayment('+o.id+')">Принять</button></div></div>';
+ }
+
+ openModal('<div class="modal-head"><div><h3>'+esc(o.number)+'</h3><p>'+esc(o.carLabel)+' '+o.year+' · '+esc(o.plate)+' · '+esc(o.clientName)+'</p><p>Мастер: '+esc(o.masterName||"—")+' · Механик: '+esc(o.mechanicName||"не назначен")+(o.post?' · '+esc(o.post):"")+'</p></div>'+statusPill(o.status)+'<button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +stepper(o.status)
+ +(o.complaints?'<div class="notice info" style="margin-top:10px"><b>Жалобы клиента:</b> '+esc(o.complaints)+'</div>':"")
+ +diagHtml
+ +'<div class="ord-kpis">'
+ +'<div class="kpi" style="padding:11px 13px"><div class="k-label">Работы</div><div class="k-val" style="font-size:16px">'+fmt(o.totalWorks)+'</div></div>'
+ +'<div class="kpi" style="padding:11px 13px"><div class="k-label">Запчасти</div><div class="k-val" style="font-size:16px">'+fmt(o.totalParts)+'</div></div>'
+ +'<div class="kpi" style="padding:11px 13px"><div class="k-label">Оплачено</div><div class="k-val" style="font-size:16px;color:var(--lime)">'+fmt(o.paid)+'</div></div>'
+ +'<div class="kpi" style="padding:11px 13px"><div class="k-label">К оплате</div><div class="k-val" style="font-size:16px;color:'+(o.balance>0?"var(--amber)":"var(--lime)")+'">'+fmt(o.balance)+'</div></div>'
+ +'</div>'
+ +(o.discount?'<p style="font-size:12px;color:var(--muted)">Скидка клиента '+o.discount+'% уже учтена в сумме к оплате.</p>':"")
+ +assignHtml
+ +(acts.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+acts.join("")+'</div>':"")
+ +'<h4 style="margin:14px 0 6px">Работы</h4>'+works
+ +addWorkHtml
+ +'<h4 style="margin:18px 0 6px">Запчасти</h4>'+partsHtml
+ +addPartHtml
+ +(approvals?'<h4 style="margin:18px 0 6px">Согласование с клиентом</h4>'+approvals:"")
+ +proposeHtml
+ +(pays?'<h4 style="margin:18px 0 6px">Платежи</h4>'+pays:"")
+ +payHtml
+ +'<h4 style="margin:18px 0 2px">История заказ-наряда</h4><div class="timeline">'+(events||'<div class="empty">Событий пока нет</div>')+'</div>',true);
+}
+async function orderAct(action,payload,orderId){
+ var msgs={};
+ var r=await act(action,payload,msgs[action]||"");
+ if(r){var o=orderById(orderId);if(o)openOrder(orderId);else closeModal()}
+}
+async function workAct(workId,status){
+ var r=await act("set_work_status",{workId:workId,status:status},"");
+ if(r){toast(status==="done"?"Работа отмечена выполненной":status==="active"?"Работа в процессе":"Работа на паузе");
+ var o=S.orders.find(function(x){return x.works.some(function(w){return String(w.id)===String(workId)})});if(o)openOrder(o.id)}
+}
+async function assignMech(orderId){
+ var r=await act("assign_mechanic",{orderId:orderId,mechanicId:Number($("#asgMech").value)},"Механик назначен");
+ if(r)openOrder(orderId);
+}
+async function saveDiag(orderId){
+ var r=await act("set_order_diagnosis",{orderId:orderId,diagnosis:$("#ordDiag").value},"Диагностика сохранена");
+ if(r)openOrder(orderId);
+}
+async function addWork(orderId){
+ var name=($("#awName")||{}).value||"";
+ if(!name.trim()){toast("Укажите название работы",true);return}
+ var r=await act("add_work",{orderId:orderId,name:name.trim(),price:parseFloat($("#awPrice").value)||0,mechanicId:$("#awMech").value||null},"Работа добавлена");
+ if(r)openOrder(orderId);
+}
+async function addPart(orderId){
+ var r=await act("add_part_to_order",{orderId:orderId,partId:Number($("#apPart").value),qty:parseFloat($("#apQty").value)||1},"Запчасть зарезервирована");
+ if(r)openOrder(orderId);
+}
+async function removePart(itemId){
+ var r=await act("remove_order_part",{itemId:itemId},"Запчасть убрана, резерв освобождён");
+ if(r){var o=S.orders.find(function(x){return x.parts.some(function(p){return String(p.id)===String(itemId)})});if(o)openOrder(o.id);else renderView()}
+}
+async function returnPart(itemId){
+ var o=S.orders.find(function(x){return x.parts.some(function(p){return String(p.id)===String(itemId)})});
+ var it=o?o.parts.find(function(p){return String(p.id)===String(itemId)}):null;
+ if(!it)return;
+ openModal('<div class="modal-head"><div><h3>Возврат запчасти на склад</h3><p>'+esc(it.name)+' · списано '+it.qty+' шт, можно вернуть до '+(it.qty-it.returnedQty)+'</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div class="field"><label>Количество</label><input id="retQty" type="number" min="1" max="'+(it.qty-it.returnedQty)+'" value="1"></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="doReturnPart('+it.id+','+o.id+')">Вернуть на склад</button>');
+}
+async function doReturnPart(itemId,orderId){
+ var r=await act("return_order_part",{itemId:itemId,qty:parseFloat($("#retQty").value)||0},"Запчасть возвращена на склад");
+ if(r){closeModal();openOrder(orderId)}
+}
+async function proposeApproval(orderId){
+ var title=($("#paTitle")||{}).value||"";
+ if(!title.trim()){toast("Укажите, что предлагаете клиенту",true);return}
+ var r=await act("propose_approval",{orderId:orderId,title:title.trim(),reason:$("#paReason").value,price:parseFloat($("#paPrice").value)||0,partId:$("#paPart").value?Number($("#paPart").value):null,partQty:parseFloat($("#paQty").value)||0},"Предложение отправлено клиенту");
+ if(r)openOrder(orderId);
+}
+async function respondApproval(approvalId,verdict){
+ var r=await act("client_respond_approval",{approvalId:approvalId,verdict:verdict},"");
+ if(r){toast(verdict==="approve"?"Работа согласована — мастер получил её в заказ":"Вы отклонили работу — мастер увидит это в заказ-наряде");
+ var o=S.orders.find(function(x){return x.approvals.some(function(a){return String(a.id)===String(approvalId)})});if(o)openOrder(o.id);else renderView()}
+}
+async function addPayment(orderId){
+ var amt=parseFloat($("#payAmt").value)||0;
+ if(!(amt>0)){toast("Укажите сумму больше нуля",true);return}
+ var r=await act("add_payment",{orderId:orderId,amount:amt,method:$("#payMethod").value},"Оплата принята");
+ if(r)openOrder(orderId);
+}
+async function issueOrderBtn(orderId){
+ var o=orderById(orderId);
+ if(o&&o.balance>0){
+ openModal('<div class="modal-head"><div><h3>Выдать автомобиль в долг?</h3><p>К оплате осталось '+fmt(o.balance)+'. Автомобиль будет выдан, задолженность останется за клиентом в системе.</p></div></div><div style="display:flex;gap:10px"><button class="btn btn-ghost" style="flex:1" onclick="openOrder('+o.id+')">Сначала принять оплату</button><button class="btn btn-primary" style="flex:1" onclick="doIssue('+o.id+',true)">Выдать в долг</button></div>');
+ return;
+ }
+ doIssue(orderId,false);
+}
+async function doIssue(orderId,forceDebt){
+ var r=await act("issue_order",{orderId:orderId,forceDebt:forceDebt},"Автомобиль выдан клиенту");
+ if(r){closeModal();renderView()}
+}
+
+/* ---------- mechanic tasks ---------- */
+function viewTasks(){
+ var cards=S.orders.filter(function(o){return ["repair","diagnosis","qc","parts_wait","approval_wait"].indexOf(o.status)>=0}).map(function(o){
+ var works=o.works.map(function(w){
+ var btn="";
+ if(w.status==="pending")btn='<button class="btn btn-primary btn-sm" onclick="workAct('+w.id+',\'active\')">Начать</button>';
+ if(w.status==="active")btn='<span style="display:inline-flex;gap:5px"><button class="btn btn-lime btn-sm" onclick="workAct('+w.id+',\'done\')">Готово</button><button class="btn btn-ghost btn-sm" onclick="workAct('+w.id+',\'paused\')">Пауза</button></span>';
+ if(w.status==="paused")btn='<button class="btn btn-primary btn-sm" onclick="workAct('+w.id+',\'active\')">Продолжить</button>';
+ if(w.status==="done")btn='<span class="pill p-ok">готово</span>';
+ return '<div class="rowline"><div class="grow"><b>'+esc(w.name)+'</b><div class="sub">статус: '+w.status+'</div></div>'+btn+'</div>';
+ }).join("");
+ var partsNeeded=o.parts.filter(function(p){return !p.consumed}).map(function(p){return '<span class="pill p-gray">'+esc(p.name)+' ×'+p.qty+'</span>'}).join(" ");
+ return '<div class="card"><div style="display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><div style="flex:1;min-width:180px"><b style="cursor:pointer" onclick="openOrder('+o.id+')">'+esc(o.number)+' · '+esc(o.carLabel)+'</b><div style="font-size:12px;color:var(--faint)">'+esc(o.plate)+' · '+esc(o.post||"пост не назначен")+' · жалобы: '+esc(o.complaints||"—")+'</div></div>'+statusPill(o.status)+'</div>'
+ +(partsNeeded?'<div style="margin-bottom:8px;font-size:12px;color:var(--muted)">Запчасти: '+partsNeeded+'</div>':"")
+ +works+'</div>';
+ }).join("");
+ return '<h2 class="sec-title">Мои задания</h2><p class="sec-sub">Только ваши заказ-наряды и работы. Завершение всех работ мастер увидит сразу.</p><div style="display:flex;flex-direction:column;gap:14px">'+(cards||'<div class="card empty">Активных заданий нет</div>')+'</div>';
+}
+
+/* ---------- calendar ---------- */
+function calKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function apptDay(a){return calKey(new Date(a.startsAt))}
+function viewCalendar(){
+ var mode=ui.calMode;
+ var today=new Date();
+ var base=ui.calDate;
+ var title="";
+ var body="";
+ var dayList=function(key){
+ var list=S.appointments.filter(function(a){return apptDay(a)===key&&a.status!=="cancelled"}).sort(function(a,b){return new Date(a.startsAt)-new Date(b.startsAt)});
+ if(!list.length)return '<div class="empty" style="padding:14px 6px;font-size:12.5px">Свободно</div>';
+ return list.map(function(a){
+ return '<div class="appt-mini" style="cursor:pointer" onclick="openAppointment('+a.id+')"><b>'+new Date(a.startsAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+' · '+esc(a.post)+'</b><div>'+esc(a.carLabel)+' '+esc(a.plate)+'</div><div style="color:var(--muted)">'+esc(a.service)+' · '+esc(a.clientName)+'</div>'+apptPill(a.status)+'</div>';
+ }).join("");
+ };
+ if(mode==="day"){
+ title=base.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ body='<div class="card">'+dayList(calKey(base))+'</div>';
+ } else if(mode==="week"){
+ title="Неделя с "+base.toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
+ var cols="";
+ for(var i=0;i<7;i++){
+ var d=new Date(base);d.setDate(base.getDate()+i);
+ cols+='<div class="week-col"><h5>'+d.toLocaleDateString("ru-RU",{weekday:"short",day:"numeric"})+'</h5>'+dayList(calKey(d))+'</div>';
+ }
+ body='<div class="week-grid">'+cols+'</div>';
+ } else {
+ title=base.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+ var first=new Date(base.getFullYear(),base.getMonth(),1);
+ var startDow=(first.getDay()+6)%7;
+ var cells="";
+ for(var k=0;k<startDow;k++)cells+='<div class="cal-cell other"></div>';
+ var dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+ for(var dnum=1;dnum<=dim;dnum++){
+ var dd=new Date(base.getFullYear(),base.getMonth(),dnum);
+ var key=calKey(dd);
+ var evs=S.appointments.filter(function(a){return apptDay(a)===key&&a.status!=="cancelled"});
+ cells+='<button type="button" class="cal-cell'+(calKey(dd)===calKey(today)?" today":"")+'" onclick="ui.calMode=\'day\';ui.calDate=new Date('+dd.getFullYear()+','+dd.getMonth()+','+dd.getDate()+');renderView()"><b>'+dnum+'</b>'+evs.slice(0,2).map(function(a){return '<div class="cal-ev">'+esc(a.post)+' '+new Date(a.startsAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+'</div>'}).join("")+(evs.length>2?'<div class="cal-ev">ещё '+(evs.length-2)+'</div>':"")+'</button>';
+ }
+ body='<div class="cal-grid">'+cells+'</div>';
+ }
+ var modes=[["day","День"],["week","Неделя"],["month","Месяц"]].map(function(m){return '<button type="button" class="chip'+(mode===m[0]?" active":"")+'" onclick="ui.calMode=\''+m[0]+'\';renderView()">'+m[1]+'</button>'}).join("");
+ var nav=function(days){return '<button class="btn btn-ghost btn-sm" onclick="calShift('+days+')">←</button><button class="btn btn-ghost btn-sm" onclick="ui.calDate=new Date();renderView()">Сегодня</button><button class="btn btn-ghost btn-sm" onclick="calShift('+(-days)+')">→</button>'};
+ return '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h2 class="sec-title">Запись и календарь</h2><p class="sec-sub">'+title+'</p></div><button class="btn btn-primary btn-sm" onclick="openCreateAppointment()">+ Новая запись</button></div>'
+ +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px"><div class="chips">'+modes+'</div><span style="display:inline-flex;gap:6px">'+nav(mode==="day"?1:mode==="week"?7:30)+'</span></div>'
+ +body;
+}
+function calShift(days){ui.calDate=new Date(ui.calDate.getFullYear(),ui.calDate.getMonth(),ui.calDate.getDate()+days);renderView()}
+function openAppointment(id){
+ var a=S.appointments.find(function(x){return String(x.id)===String(id)});if(!a)return;
+ var acts="";
+ if(a.status==="pending"&&can(["admin","master"])){acts+='<button class="btn btn-lime btn-sm" onclick="apptAct(\'confirm_appointment\',{appointmentId:'+a.id+'})">Подтвердить</button> ';}
+ if(["pending","confirmed"].includes(a.status)&&can(["admin","master"])){acts+='<button class="btn btn-primary btn-sm" onclick="acceptAppt('+a.id+')">Принять автомобиль</button> ';}
+ if(["pending","confirmed"].includes(a.status)){acts+='<button class="btn btn-danger btn-sm" onclick="apptAct(\'cancel_appointment\',{appointmentId:'+a.id+'})">Отменить запись</button>';}
+ openModal('<div class="modal-head"><div><h3>'+esc(a.service)+'</h3><p>'+new Date(a.startsAt).toLocaleString("ru-RU")+' · '+a.duration+' мин · '+esc(a.post)+'</p></div>'+apptPill(a.status)+'<button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<table class="spec-table"><tr><td>Клиент</td><td><b>'+esc(a.clientName)+'</b></td></tr><tr><td>Автомобиль</td><td><b>'+esc(a.carLabel)+' · '+esc(a.plate)+'</b></td></tr><tr><td>Мастер-приёмщик</td><td>'+esc(a.masterName||"—")+'</td></tr>'+(a.comment?'<tr><td>Комментарий</td><td>'+esc(a.comment)+'</td></tr>':"")+'</table>'
+ +(acts?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+acts+'</div>':""));
+}
+async function apptAct(action,payload){
+ var r=await act(action,payload,"");
+ if(r){closeModal();toast("Готово")}
+}
+async function acceptAppt(id){
+ var r=await act("accept_appointment",{appointmentId:id},"");
+ if(r&&r.orderId){closeModal();toast("Автомобиль принят, заказ-наряд "+r.number+" создан");openOrder(r.orderId)}
+}
+function openCreateAppointment(prefill){
+ var isClient=role()==="client";
+ var clientOpts=isClient?(S.clients[0]?'<div class="field"><label>Клиент</label><input value="'+esc(S.clients[0].name)+'" disabled></div>':""):'<div class="field"><label>Клиент</label><select id="caClient" onchange="caCars()">'+S.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")+'</select></div>';
+ var defDate=new Date(Date.now()+86400000);defDate.setHours(10,0,0,0);
+ var local=defDate.toISOString().slice(0,16);
+ openModal('<div class="modal-head"><div><h3>Новая запись</h3><p>Система проверит занятость постов и мастера — двойная запись невозможна.</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +clientOpts
+ +'<div class="field"><label>Автомобиль</label><select id="caCar"></select></div>'
+ +'<div class="field"><label>Услуга</label><select id="caService" onchange="caDur()">'+S.services.map(function(s){return '<option value="'+esc(s.name)+'" data-dur="'+s.duration+'">'+esc(s.name)+' — '+fmt(s.price)+'</option>'}).join("")+'</select></div>'
+ +'<div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px"><div class="field"><label>Дата и время</label><input id="caWhen" type="datetime-local" value="'+local+'"></div><div class="field"><label>Длительность, мин</label><input id="caDur" type="number" min="15" step="15" value="60"></div><div class="field"><label>Пост</label><select id="caPost"><option value="">Авто (свободный)</option>'+S.posts.map(function(p){return '<option>'+p+'</option>'}).join("")+'</select></div></div>'
+ +'<div class="field"><label>Комментарий</label><input id="caComment" placeholder="Что беспокоит в автомобиле…"></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="sendAppointment()">Записать</button>');
+ if(!isClient)caCars();else caCarsClient();
+ caDur();
+}
+function caCars(){
+ var cid=($("#caClient")||{}).value;
+ var cars=S.cars.filter(function(c){return String(c.clientId)===String(cid)});
+ $("#caCar").innerHTML=cars.length?cars.map(function(c){return '<option value="'+c.id+'">'+esc(c.brand+" "+c.model+" · "+c.plate)+'</option>'}).join(""):'<option value="">Нет автомобилей</option>';
+}
+function caCarsClient(){
+ $("#caCar").innerHTML=S.cars.map(function(c){return '<option value="'+c.id+'">'+esc(c.brand+" "+c.model+" · "+c.plate)+'</option>'}).join("");
+}
+function caDur(){var sel=$("#caService");if(sel&&sel.selectedOptions[0])$("#caDur").value=sel.selectedOptions[0].dataset.dur||60}
+async function sendAppointment(){
+ var payload={carId:Number($("#caCar").value),service:$("#caService").value,startsAt:new Date($("#caWhen").value).toISOString(),duration:parseFloat($("#caDur").value)||60,post:$("#caPost").value,comment:$("#caComment").value};
+ if(role()!=="client")payload.clientId=Number($("#caClient").value);
+ var r=await act("create_appointment",payload,"");
+ if(r){closeModal();toast("Запись создана");if(role()==="client"){ui.section="cabinet"}renderView()}
+}
+
+/* ---------- clients & cars ---------- */
+function clientStats(id){
+ var os=S.orders.filter(function(o){return String(o.clientId)===String(id)});
+ var issued=os.filter(function(o){return o.status==="issued"});
+ return {visits:os.length, spent:issued.reduce(function(a,o){return a+o.total},0), cars:S.cars.filter(function(c){return String(c.clientId)===String(id)})};
+}
+function viewClients(){
+ var q=(ui.clientQ||"").toLowerCase();
+ var cards=S.clients.filter(function(c){return !q||(c.name+" "+c.phone).toLowerCase().indexOf(q)>=0}).map(function(c){
+ var st=clientStats(c.id);
+ var carList=st.cars.map(function(car){return '<span class="pill p-gray" style="cursor:pointer" onclick="openCar('+car.id+')">'+esc(car.brand+" "+car.model+" · "+car.plate)+'</span>'}).join(" ");
+ return '<div class="card" style="padding:16px 18px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:200px"><b style="cursor:pointer;color:#93C5FD" onclick="openClient('+c.id+')">'+esc(c.name)+'</b><div style="font-size:12.5px;color:var(--muted)">'+esc(c.phone)+(c.discount?' · скидка '+c.discount+'%':"")+'</div></div><span class="pill '+(st.visits?'p-ok':'p-gray')+'">'+(st.visits?'постоянный клиент':'новый')+'</span></div>'
+ +'<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:9px;font-size:13px"><span>Визитов: <b>'+st.visits+'</b></span><span>Потрачено: <b>'+fmt(st.spent)+'</b></span></div>'
+ +'<div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">'+(carList||'<span style="color:var(--faint);font-size:12px">Автомобилей нет</span>')+'</div>'
+ +'<div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="openCreateCar('+c.id+')">+ Автомобиль</button><button class="btn btn-ghost btn-sm" onclick="openCreateAppointmentFor('+c.id+')">+ Запись</button></div></div>';
+ }).join("")||'<div class="card empty">Клиенты не найдены</div>';
+ return '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h2 class="sec-title">Клиенты и автомобили</h2><p class="sec-sub">История каждого клиента и его машин: ремонты, запчасти и рекомендации.</p></div><button class="btn btn-primary btn-sm" onclick="openCreateClient()">+ Клиент</button></div>'
+ +'<input placeholder="Поиск по имени или телефону…" value="'+esc(ui.clientQ)+'" oninput="ui.clientQ=this.value;renderView();var e=document.getElementById(\'clSearch\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}" id="clSearch" style="width:100%;padding:12px 14px;border:1.5px solid var(--line2);border-radius:11px;background:#101826;color:var(--ink);font-size:14px;outline:none;margin-bottom:14px">'
+ +'<div style="display:flex;flex-direction:column;gap:11px">'+cards+'</div>';
+}
+function openCreateClient(){
+ openModal('<div class="modal-head"><div><h3>Новый клиент</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div class="field"><label>Имя</label><input id="ncName"></div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div class="field"><label>Телефон</label><input id="ncPhone"></div><div class="field"><label>Скидка, %</label><input id="ncDisc" type="number" min="0" max="30" value="0"></div></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="doCreateClient()">Создать клиента</button>');
+}
+async function doCreateClient(){
+ if(!($("#ncName")||{}).value.trim()){toast("Укажите имя клиента",true);return}
+ if(await act("create_client",{name:$("#ncName").value.trim(),phone:$("#ncPhone").value,discountPct:parseFloat($("#ncDisc").value)||0},"Клиент создан"))closeModal();
+}
+function openCreateCar(clientId){
+ openModal('<div class="modal-head"><div><h3>Новый автомобиль</h3><p>Карточка автомобиля с VIN, пробегом и историей обслуживания.</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div class="field"><label>Марка</label><input id="cvBrand" placeholder="Volkswagen"></div><div class="field"><label>Модель</label><input id="cvModel" placeholder="Polo"></div>'
+ +'<div class="field"><label>Год</label><input id="cvYear" type="number" value="2020"></div><div class="field"><label>Госномер</label><input id="cvPlate" placeholder="А123ВС 777"></div>'
+ +'<div class="field"><label>VIN</label><input id="cvVin"></div><div class="field"><label>Пробег, км</label><input id="cvMileage" type="number" min="0"></div>'
+ +'<div class="field"><label>Двигатель</label><input id="cvEngine" placeholder="1.6 MPI"></div><div class="field"><label>КПП</label><select id="cvGearbox"><option>МКПП</option><option>АКПП</option><option>DSG</option><option>Вариатор</option></select></div></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="doCreateCar('+clientId+')">Добавить автомобиль</button>');
+}
+async function doCreateCar(clientId){
+ if(await act("create_car",{clientId:clientId,brand:$("#cvBrand").value,model:$("#cvModel").value,year:parseFloat($("#cvYear").value)||2018,plate:$("#cvPlate").value,vin:$("#cvVin").value,mileage:parseFloat($("#cvMileage").value)||0,engine:$("#cvEngine").value,gearbox:$("#cvGearbox").value},"Автомобиль добавлен"))closeModal();
+}
+function openCreateAppointmentFor(clientId){
+ openCreateAppointment();
+ var sel=$("#caClient");if(sel){sel.value=clientId;caCars()}
+}
+
+
+/* ---------- client & car details ---------- */
+function openClient(id){
+ var c=S.clients.find(function(x){return String(x.id)===String(id)});if(!c)return;
+ var st=clientStats(c.id);
+ var carsHtml=st.cars.map(function(car){return '<div class="rowline" style="cursor:pointer" onclick="openCar('+car.id+')"><div class="grow"><b>'+esc(car.brand+" "+car.model)+' · '+car.year+'</b><div class="sub">'+esc(car.plate)+' · '+esc(car.vin)+'</div></div><span class="pill p-gray">авто →</span></div>'}).join("")||'<div class="empty">Автомобилей пока нет</div>';
+ var orders=S.orders.filter(function(o){return String(o.clientId)===String(c.id)});
+ var ordersHtml=orders.map(function(o){return '<div class="rowline" style="cursor:pointer" onclick="openOrder('+o.id+')"><div class="grow"><b>'+esc(o.number)+' · '+esc(o.carLabel)+'</b><div class="sub">'+esc(o.plate)+' · '+minsText(o.mins)+'</div></div>'+statusPill(o.status)+'<b>'+fmt(o.total)+'</b></div>'}).join("")||'<div class="empty">Заказ-нарядов пока нет</div>';
+ openModal('<div class="modal-head"><div><h3>'+esc(c.name)+'</h3><p>'+esc(c.phone||"телефон не указан")+'</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<table class="spec-table"><tr><td>Скидка</td><td><b>'+(c.discount||0)+'%</b></td></tr><tr><td>Визитов</td><td><b>'+st.visits+'</b></td></tr><tr><td>Потрачено всего</td><td><b>'+fmt(st.spent)+'</b></td></tr></table>'
+ +'<h4 style="margin:14px 0 6px">Автомобили клиента</h4>'+carsHtml
+ +'<h4 style="margin:16px 0 6px">История заказ-нарядов</h4>'+ordersHtml
+ +'<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" onclick="openCreateCar('+c.id+')">+ Автомобиль</button><button class="btn btn-ghost btn-sm" onclick="openCreateAppointmentFor('+c.id+')">+ Запись на обслуживание</button></div>',true);
+}
+function openCar(id){
+ var car=S.cars.find(function(x){return String(x.id)===String(id)});if(!car)return;
+ var client=S.clients.find(function(x){return String(x.id)===String(car.clientId)});
+ var orders=S.orders.filter(function(o){return String(o.carId)===String(car.id)});
+ var ordersHtml=orders.map(function(o){return '<div class="rowline" style="cursor:pointer" onclick="openOrder('+o.id+')"><div class="grow"><b>'+esc(o.number)+' · '+esc(o.post||"")+'</b><div class="sub">'+esc(o.complaints||"")+' · '+minsText(o.mins)+'</div></div>'+statusPill(o.status)+'<b>'+fmt(o.total)+'</b></div>'}).join("")||'<div class="empty">Обращений по этому автомобилю пока нет</div>';
+ openModal('<div class="modal-head"><div><h3>'+esc(car.brand+" "+car.model)+'</h3><p>'+esc(car.plate)+' · '+car.year+(client?' · владелец: '+esc(client.name):"")+'</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<table class="spec-table">'
+ +'<tr><td>VIN</td><td><b>'+esc(car.vin)+'</b></td></tr>'
+ +'<tr><td>Пробег</td><td><b>'+Number(car.mileage||0).toLocaleString("ru-RU")+' км</b></td></tr>'
+ +'<tr><td>Двигатель</td><td><b>'+esc(car.engine)+'</b></td></tr>'
+ +'<tr><td>КПП</td><td><b>'+esc(car.gearbox)+'</b></td></tr>'
+ +'<tr><td>Следующее ТО</td><td><b>'+esc(car.nextService||"—")+'</b></td></tr>'
+ +'</table>'
+ +'<h4 style="margin:14px 0 6px">История обслуживания</h4>'+ordersHtml
+ +'<div style="margin-top:16px"><button class="btn btn-primary btn-sm" onclick="closeModal();openCreateAppointment();var s2=document.getElementById(\'caCar\');if(s2)s2.value='+car.id+'">+ Записать этот автомобиль</button></div>',true);
+}
+
+/* ---------- warehouse ---------- */
+function whRowsF(){
+ var q=(ui.partQ||"").toLowerCase();
+ return S.parts.filter(function(p){return !q||(p.name+" "+p.sku+" "+p.barcode).toLowerCase().indexOf(q)>=0}).map(function(p){
+ var acts=can(["warehouse"])?'<button class="btn btn-lime btn-sm" onclick="openReceivePart('+p.id+')">Приёмка</button> <button class="btn btn-ghost btn-sm" onclick="openWriteoffPart('+p.id+')">Списание</button> <button class="btn btn-ghost btn-sm" onclick="openAdjustPart('+p.id+')">Инвентар.</button>':"";
+ return '<tr style="cursor:pointer" onclick="openPart('+p.id+')"><td><b>'+esc(p.name)+'</b><div style="font-size:11.5px;color:var(--muted)">'+esc(p.sku)+' · '+esc(p.brand)+' · '+esc(p.compatibility)+'</div></td><td>'+esc(p.location)+'</td><td><b style="color:'+(p.low?"var(--red)":"inherit")+'">'+p.qty+' шт</b>'+(p.low?' <span class="pill p-low">Ниже минимума</span>':"")+'</td><td>'+p.reserved+'</td><td><b>'+p.available+'</b></td><td>'+p.minQty+'</td><td>'+fmt(p.salePrice)+'</td><td>'+esc(p.supplierName||"—")+'</td><td style="white-space:nowrap" onclick="event.stopPropagation()">'+acts+'</td></tr>';
+ }).join("")||'<tr><td colspan="9"><div class="empty">Ничего не найдено</div></td></tr>';
+}
+function openPart(id){
+ var p=partById(id);if(!p)return;
+ var moves=S.movements.filter(function(m){return String(m.partId)===String(p.id)}).slice(0,8).map(function(m){
+ return '<div class="rowline"><div class="grow">'+(ACT_LABEL[m.type]||m.type)+' · '+esc(m.note||"")+'<div class="sub">'+esc(m.actor)+' · '+minsText(m.mins)+'</div></div><b style="color:'+(m.qty>=0?"var(--lime)":"var(--red)")+'">'+(m.qty>0?"+":"")+m.qty+'</b></div>';
+ }).join("")||'<div class="empty">Движений пока нет</div>';
+ openModal('<div class="modal-head"><div><h3>'+esc(p.name)+'</h3><p>'+esc(p.sku)+' · штрихкод '+esc(p.barcode)+' · '+esc(p.category)+'</p></div>'+(p.low?'<span class="pill p-low">Низкий остаток</span>':"")+'<button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<table class="spec-table">'
+ +'<tr><td>Производитель</td><td><b>'+esc(p.brand)+'</b></td></tr>'
+ +'<tr><td>Совместимость</td><td><b>'+esc(p.compatibility)+'</b></td></tr>'
+ +'<tr><td>Закупочная цена</td><td><b>'+fmt(p.purchasePrice)+'</b></td></tr>'
+ +'<tr><td>Цена продажи</td><td><b>'+fmt(p.salePrice)+'</b></td></tr>'
+ +'<tr><td>Остаток на складе</td><td><b>'+p.qty+' шт</b></td></tr>'
+ +'<tr><td>Зарезервировано под заказы</td><td><b>'+p.reserved+' шт</b></td></tr>'
+ +'<tr><td>Доступно</td><td><b style="color:'+(p.available>0?"var(--lime)":"var(--red)")+'">'+p.available+' шт</b></td></tr>'
+ +'<tr><td>Минимальный остаток</td><td>'+p.minQty+' шт</td></tr>'
+ +'<tr><td>Место хранения</td><td><b>'+esc(p.location)+'</b></td></tr>'
+ +'<tr><td>Поставщик</td><td>'+esc(p.supplierName||"—")+'</td></tr>'
+ +'</table>'
+ +'<h4 style="margin:14px 0 6px">История движения</h4>'+moves,true);
+}
+function viewWarehouse(){
+ var tot=S.parts.reduce(function(a,p){return a+p.qty},0);
+ var res=S.parts.reduce(function(a,p){return a+p.reserved},0);
+ var value=S.parts.reduce(function(a,p){return a+p.qty*p.purchasePrice},0);
+ var moves=S.movements.slice(0,22).map(function(m){
+ return '<div class="rowline"><div class="grow"><b>'+esc(m.name)+'</b><div class="sub">'+(ACT_LABEL[m.type]||m.type)+' · '+esc(m.note||"")+' · '+esc(m.actor)+' · '+minsText(m.mins)+'</div></div><b style="color:'+(m.qty>=0?"var(--lime)":"var(--red)")+'">'+(m.qty>0?"+":"")+m.qty+(m.reservedDelta?' <span style="color:var(--muted);font-size:11.5px">(резерв '+(m.reservedDelta>0?"+":"")+m.reservedDelta+')</span>':"")+'</b></div>';
+ }).join("")||'<div class="empty">Движений пока нет</div>';
+ return '<h2 class="sec-title">Склад запчастей</h2><p class="sec-sub">Резерв под заказ-наряды, списание после ремонта, приход от поставщиков. Штрихкод сканера в поле поиска работает как обычный ввод.</p>'
+ +'<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
+ +kpi("Товарных позиций",S.parts.length,"8 категорий запчастей")
+ +kpi("Единиц на складе",tot.toLocaleString("ru-RU"),"стоимость "+fmt(value))
+ +kpi("Зарезервировано",res,"под активные заказы",res?"var(--amber)":"")
+ +kpi("Ниже минимума",S.parts.filter(function(p){return p.low}).length,"нужна закупка",S.parts.some(function(p){return p.low})?"var(--red)":"var(--lime)")
+ +'</div>'
+ +'<div class="card"><input id="whScan" placeholder="Поиск по названию, артикулу или штрихкоду…" value="'+esc(ui.partQ)+'" oninput="ui.partQ=this.value;var b=document.getElementById(\'whBody\');if(b)b.innerHTML=whRowsF()" style="width:100%;padding:12px 14px;border:1.5px solid var(--line2);border-radius:11px;background:#101826;color:var(--ink);font-size:14.5px;outline:none;margin-bottom:8px">'
+ +'<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Запчасть</th><th>Место хранения</th><th>Остаток</th><th>Резерв</th><th>Доступно</th><th>Минимум</th><th>Цена</th><th>Поставщик</th><th></th></tr></thead><tbody id="whBody">'+whRowsF()+'</tbody></table></div></div>'
+ +'<div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">История складских движений</h3>'+moves+'</div>';
+}
+function openReceivePart(id){var p=partById(id);openModal('<div class="modal-head"><div><h3>Приёмка запчасти</h3><p>'+esc(p.name)+' · сейчас '+p.qty+' шт</p></div><button class="x-btn" onclick="closeModal()">✕</button></div><div class="field"><label>Количество, шт</label><input id="rcQty" type="number" min="0" step="any"></div><div class="field"><label>Примечание</label><input id="rcNote" placeholder="Накладная №…"></div><button class="btn btn-primary" style="width:100%" onclick="doPart(\'receive_part\',{partId:'+p.id+',qty:parseFloat(document.getElementById(\'rcQty\').value)||0,note:document.getElementById(\'rcNote\').value},\'Товар принят\')">Принять</button>')}
+function openWriteoffPart(id){var p=partById(id);openModal('<div class="modal-head"><div><h3>Списание запчасти</h3><p>'+esc(p.name)+' · остаток '+p.qty+' шт</p></div><button class="x-btn" onclick="closeModal()">✕</button></div><div class="field"><label>Количество</label><input id="woQty" type="number" min="0" step="any"></div><div class="field"><label>Причина</label><select id="woReason"><option>Брак / повреждение</option><option>Расхождение инвентаризации</option><option>Другое</option></select></div><button class="btn btn-primary" style="width:100%" onclick="doPart(\'writeoff_part\',{partId:'+p.id+',qty:parseFloat(document.getElementById(\'woQty\').value)||0,reason:document.getElementById(\'woReason\').value},\'Запчасть списана\')">Списать</button>')}
+function openAdjustPart(id){var p=partById(id);openModal('<div class="modal-head"><div><h3>Инвентаризация</h3><p>'+esc(p.name)+' · по учёту '+p.qty+' шт</p></div><button class="x-btn" onclick="closeModal()">✕</button></div><div class="field"><label>Фактическое количество</label><input id="adQty" type="number" min="0" step="any" value="'+p.qty+'"></div><button class="btn btn-primary" style="width:100%" onclick="doPart(\'adjust_part\',{partId:'+p.id+',actualQty:parseFloat(document.getElementById(\'adQty\').value),note:\'Инвентаризация\'},\'Остаток скорректирован\')">Зафиксировать</button>')}
+async function doPart(action,payload,msg){if(await act(action,payload,msg))closeModal()}
+
+/* ---------- purchases ---------- */
+function viewPurchases(){
+ var po=S.purchases.map(function(po){
+ var acts="";
+ var nx={draft:["sent","Отправить поставщику"],sent:["confirmed","Подтверждено поставщиком"],confirmed:["transit","Отметить «в пути»"],transit:["received","Принять поставку"]}[po.status];
+ if(nx&&can(["warehouse"]))acts='<button class="btn btn-primary btn-sm" onclick="poAct(\'set_purchase_status\',{purchaseId:'+po.id+',status:\''+nx[0]+'\'})">'+nx[1]+'</button>';
+ var items=po.items.map(function(it){return '<div style="font-size:12.5px;color:var(--muted)">'+esc(it.name)+' ×'+it.qty+' · '+fmt(it.price)+'</div>'}).join("");
+ return '<div class="card" style="padding:15px 18px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>'+esc(po.number)+'</b><span class="pill p-'+po.status+'">'+(PO_LABEL[po.status]||po.status)+'</span><span style="font-size:13px;color:var(--muted)">'+esc(po.supplierName)+' · '+minsText(po.mins)+(po.expectedAt?' · ожидается '+new Date(po.expectedAt).toLocaleDateString("ru-RU"):"")+'</span><b style="margin-left:auto;color:#93C5FD">'+fmt(po.total)+'</b>'+acts+'</div><div style="margin-top:7px">'+items+'</div></div>';
+ }).join("")||'<div class="empty">Закупок пока нет</div>';
+ return '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h2 class="sec-title">Закупки у поставщиков</h2><p class="sec-sub">10 поставщиков запчастей: заказ → подтверждение → в пути → приёмка на склад.</p></div><button class="btn btn-primary btn-sm" onclick="openCreatePurchase()">+ Закупка</button></div>'
+ +'<div class="grid2" style="margin-bottom:16px;align-items:start"><div class="card"><h3 style="margin-bottom:10px">Поставщики</h3>'+S.suppliers.map(function(s){return '<div class="rowline"><div class="grow"><b>'+esc(s.name)+'</b><div class="sub">'+esc(s.contact)+' · '+esc(s.phone)+' · поставка '+s.deliveryDays+' дн.</div></div></div>'}).join("")+'</div>'
+ +'<div class="card"><h3 style="margin-bottom:10px">Низкие остатки — что заказать</h3>'+(S.parts.filter(function(p){return p.low}).map(function(p){return '<div class="rowline"><div class="grow"><b>'+esc(p.name)+'</b><div class="sub">остаток '+p.qty+' при минимуме '+p.minQty+' · '+esc(p.supplierName)+'</div></div><button class="btn btn-primary btn-sm" onclick="openCreatePurchase('+p.id+')">В закупку</button></div>'}).join("")||'<div class="empty">Заказывать пока нечего</div>')+'</div></div>'
+ +'<h3 style="margin-bottom:10px">Заказы поставщикам</h3><div style="display:flex;flex-direction:column;gap:11px">'+po+'</div>';
+}
+async function poAct(action,payload){
+ var r=await act(action,payload,"");
+ if(r)toast(payload.status==="received"?"Поставка принята, остатки обновлены":"Статус закупки обновлён");
+}
+function openCreatePurchase(prefillPartId){
+ ui.poCart={};
+ if(prefillPartId){var p=partById(prefillPartId);if(p)ui.poCart[p.id]={qty:Math.max(1,p.minQty*3-p.qty),price:p.purchasePrice}}
+ renderPurchaseModal();
+}
+function renderPurchaseModal(){
+ var lines=Object.keys(ui.poCart).map(function(id){
+ var p=partById(id),l=ui.poCart[id];if(!p)return"";
+ return '<div class="cart-line"><div style="flex:1"><b>'+esc(p.name)+'</b><div style="font-size:12px;color:var(--muted)">'+esc(p.sku)+' · остаток '+p.qty+'</div></div><input type="number" min="1" value="'+l.qty+'" style="width:80px;padding:8px;border:1.5px solid var(--line2);border-radius:9px;background:#101826;color:var(--ink)" onchange="ui.poCart['+p.id+'].qty=parseFloat(this.value)||1;renderPurchaseModal()"><input type="number" min="0" value="'+l.price+'" style="width:90px;padding:8px;border:1.5px solid var(--line2);border-radius:9px;background:#101826;color:var(--ink)" onchange="ui.poCart['+p.id+'].price=parseFloat(this.value)||0;renderPurchaseModal()"><button class="qty-btn" onclick="delete ui.poCart['+p.id+'];renderPurchaseModal()">✕</button></div>';
+ }).join("");
+ var total=Object.values(ui.poCart).reduce(function(a,l){return a+l.qty*l.price},0);
+ openModal('<div class="modal-head"><div><h3>Закупка запчастей</h3><p>Черновик можно отправить поставщику из списка закупок.</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div class="field"><label>Поставщик</label><select id="poSupplier">'+S.suppliers.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")+'</select></div>'
+ +'<div class="field"><label>Добавить запчасть</label><select id="poPart">'+S.parts.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' ('+esc(p.sku)+')</option>'}).join("")+'</select></div>'
+ +'<button class="btn btn-ghost btn-sm" onclick="poAddLine()">+ Добавить позицию</button>'
+ +'<div style="margin-top:10px">'+(lines||'<p style="color:var(--muted);font-size:13.5px">Позиции закупки пустые</p>')+'</div>'
+ +'<div class="rowline" style="border-top:2px solid var(--line)"><div class="grow"><b>Итого закупка</b></div><b style="font-size:18px;color:#93C5FD">'+fmt(Math.round(total))+'</b></div>'
+ +'<button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="sendPurchase()">Создать закупку</button>');
+}
+function poAddLine(){
+ var id=Number(($("#poPart")||{}).value||0);if(!id)return;
+ var p=partById(id);if(!p)return;
+ ui.poCart[id]={qty:10,price:p.purchasePrice};
+ renderPurchaseModal();
+}
+async function sendPurchase(){
+ var items=Object.keys(ui.poCart).map(function(id){return {partId:Number(id),qty:ui.poCart[id].qty,price:ui.poCart[id].price}});
+ if(!items.length){toast("Добавьте хотя бы одну позицию",true);return}
+ var r=await act("create_purchase",{supplierId:Number($("#poSupplier").value),items:items},"");
+ if(r){closeModal();toast("Закупка "+r.number+" создана")}
+}
+
+/* ---------- staff & finance ---------- */
+function viewStaff(){
+ var eff={};if(S.stats)S.stats.mechanics.forEach(function(m){eff[String(m.id)]=m});
+ var cards=S.staff.map(function(s){
+ var mine=S.orders.filter(function(o){return String(o.mechanicId)===String(s.id)});
+ var doneWorks=eff[String(s.id)]?eff[String(s.id)].done:0;
+ var sum=eff[String(s.id)]?eff[String(s.id)].sum:0;
+ return '<div class="card" style="padding:16px 18px"><div style="display:flex;gap:12px;align-items:center"><span class="avatar" style="background:'+esc(s.color)+';width:42px;height:42px;font-size:16px">'+esc(s.name.charAt(0))+'</span><div style="flex:1"><b>'+esc(s.name)+'</b><div style="font-size:12.5px;color:var(--muted)">'+esc(s.roleLabel)+'</div></div>'+(s.role==="mechanic"?'<span class="pill '+(eff[String(s.id)]&&eff[String(s.id)].busy?'st-repair':'p-ok')+'">'+(eff[String(s.id)]&&eff[String(s.id)].busy?'в работе':'свободен')+'</span>':"")+'</div>'
+ +'<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px"><span>Заказ-наряды: <b>'+mine.length+'</b></span>'+(s.role==="mechanic"?'<span>Выполнено работ: <b>'+doneWorks+'</b></span><span>Сумма работ: <b>'+fmt(sum)+'</b></span>':"")+'</div></div>';
+ }).join("");
+ return '<h2 class="sec-title">Команда АвтоФорсаж</h2><p class="sec-sub">8 сотрудников в 6 ролях: у каждого свой доступ и своя рабочая зона. Механик не видит финансов, кладовщик — только склад и закупки.</p><div class="grid3">'+cards+'</div>';
+}
+function viewFinance(){
+ var st=S.stats;if(!st)return '<div class="card empty">Финансы доступны владельцу, управляющему и администратору.</div>';
+ var worksSum=S.orders.filter(function(o){return o.status==="issued"}).reduce(function(a,o){return a+o.totalWorks},0);
+ var partsSum=S.orders.filter(function(o){return o.status==="issued"}).reduce(function(a,o){return a+o.totalParts},0);
+ var pays=S.payments.slice(0,18).map(function(p){return '<div class="rowline"><div class="grow"><b>'+fmt(p.amount)+'</b><div class="sub">'+(p.type==="prepayment"?"Предоплата":p.method==="cash"?"Наличные":p.method==="split"?"Смешанная":"Карта")+' · '+esc(p.clientName||"")+' · '+minsText(p.mins)+'</div></div>'+(p.type==="refund"?'<span class="pill p-low">возврат</span>':"")+'</div>'}).join("")||'<div class="empty">Платежей пока нет</div>';
+ var debtors=S.orders.filter(function(o){return o.status==="issued"&&o.balance>0}).map(function(o){return '<div class="rowline" style="cursor:pointer" onclick="openOrder('+o.id+')"><div class="grow"><b>'+esc(o.number)+' · '+esc(o.clientName)+'</b><div class="sub">'+esc(o.carLabel)+' выдан, остаток не оплачен</div></div><b style="color:var(--amber)">'+fmt(o.balance)+'</b></div>'}).join("")||'<div class="empty">Долгов нет</div>';
+ return '<h2 class="sec-title">Финансы</h2><p class="sec-sub">Все суммы считаются из реальных заказ-нарядов и платежейнстрации.</p>'
+ +'<div class="kpis">'
+ +kpi("Выручка сегодня",fmt(st.revenueToday),"поступления за день","var(--lime)")
+ +kpi("Выручка за 30 дней",fmt(st.revenueMonth),"оплаты клиентов")
+ +kpi("Средний чек",fmt(st.avgCheck),st.completed+" выданных авто")
+ +kpi("Задолженность",fmt(st.debtTotal),"выданные авто с остатком",st.debtTotal?"var(--amber)":"var(--lime)")
+ +'</div>'
+ +'<div class="grid3">'
+ +'<div class="card"><h3 style="margin-bottom:8px">Структура выданных ремонтов</h3><div class="rowline"><div class="grow">Работы</div><b>'+fmt(worksSum)+'</b></div><div class="rowline"><div class="grow">Запчасти</div><b>'+fmt(partsSum)+'</b></div><div class="rowline"><div class="grow">Запасы на складе (закуп.)</div><b>'+fmt(st.stockValue)+'</b></div></div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Долги по выданным авто</h3>'+debtors+'</div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Последние платежи</h3>'+pays+'</div>'
+ +'</div>';
+}
+
+/* ---------- client cabinet ---------- */
+function viewCabinet(){
+ var c=S.clients[0]||{};
+ var active=S.orders.find(function(o){return o.status!=="issued"&&o.status!=="cancelled"});
+ var pending=[];
+ S.orders.forEach(function(o){o.approvals.forEach(function(a){if(a.status==="pending")pending.push({o:o,a:a})})});
+ var history=S.orders.filter(function(o){return o.status==="issued"}).map(function(o){return '<div class="rowline" style="cursor:pointer" onclick="openOrder('+o.id+')"><div class="grow"><b>'+esc(o.number)+' · '+esc(o.carLabel)+'</b><div class="sub">'+minsText(o.mins)+' · работ: '+o.works.length+', запчастей: '+o.parts.length+'</div></div><b>'+fmt(o.total)+'</b></div>'}).join("")||'<div class="empty">История пуста — запишитесь на первую диагностику</div>';
+ var carsHtml=S.cars.map(function(car){return '<div class="rowline" style="cursor:pointer" onclick="openCar('+car.id+')"><div class="grow"><b>'+esc(car.brand+" "+car.model)+' · '+car.year+'</b><div class="sub">'+esc(car.plate)+' · пробег '+car.mileage.toLocaleString("ru-RU")+' км · '+esc(car.engine)+' · '+esc(car.gearbox)+'</div><div class="sub">Следующее ТО: '+esc(car.nextService||"—")+'</div></div></div>'}).join("")||'<div class="empty">Автомобилей пока нет</div>';
+ var approvalHtml=pending.map(function(x){
+ return '<div class="notif unread"><b>'+esc(x.o.number)+': '+esc(x.a.title)+'</b><p>'+esc(x.a.reason)+' Стоимость работ: '+fmt(x.a.price)+'.</p><div style="display:flex;gap:8px;margin-top:9px"><button class="btn btn-lime btn-sm" onclick="respondApproval('+x.a.id+',\'approve\')">Согласовать</button><button class="btn btn-danger btn-sm" onclick="respondApproval('+x.a.id+',\'reject\')">Отклонить</button></div></div>';
+ }).join("");
+ var progressHtml=active?'<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:4px">Текущий ремонт · '+esc(active.number)+'</h3>'+stepper(active.status)+'<div class="rowline" style="cursor:pointer" onclick="openOrder('+active.id+')"><div class="grow"><b>'+esc(active.carLabel)+' · '+esc(active.plate)+'</b><div class="sub">'+esc(active.complaints||"")+'</div></div><b>'+fmt(active.total)+'</b></div></div>':"";
+ var debt=S.orders.filter(function(o){return o.status==="issued"&&o.balance>0}).reduce(function(a,o){return a+o.balance},0);
+ return '<h2 class="sec-title">Мой сервис</h2><p class="sec-sub">Здравствуйте, '+esc(c.name||"клиент")+'! Здесь ваши автомобили, текущий ремонт, согласования и история.</p>'
+ +(debt>0?'<div class="notice info">К оплате по выданным автомобилям: <b>'+fmt(debt)+'</b>. Администратор примет оплату на стойке или по телефону.</div>':"")
+ +approvalHtml
+ +progressHtml
+ +'<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
+ +kpi("Мои автомобили",S.cars.length,S.cars.map(function(x){return esc(x.brand)}).join(", "))
+ +kpi("Заказ-наряды",S.orders.length,"активен: "+(active?active.number:"нет"))
+ +kpi("Скидка постоянного клиента",(c.discount||0)+"%","применяется к работам и запчастям","var(--lime)")
+ +'</div>'
+ +'<div class="grid2" style="align-items:start">'
+ +'<div><div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><h3 style="flex:1">Мои автомобили</h3><button class="btn btn-primary btn-sm" onclick="openCreateCar('+(c.id||0)+')">+ Автомобиль</button></div>'+carsHtml+'</div>'
+ +'<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">История обслуживания</h3>'+history+'</div></div>'
+ +'<div class="card"><h3 style="margin-bottom:6px">Записаться на обслуживание</h3><p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Выберите автомобиль, услугу и время — администратор подтвердит запись, а статус придёт сюда.</p>'
+ +'<div class="field"><label>Автомобиль</label><select id="cabCar">'+S.cars.map(function(car){return '<option value="'+car.id+'">'+esc(car.brand+" "+car.model+" · "+car.plate)+'</option>'}).join("")+'</select></div>'
+ +'<div class="field"><label>Услуга</label><select id="cabService">'+S.services.map(function(s){return '<option value="'+esc(s.name)+'">'+esc(s.name)+' — '+fmt(s.price)+'</option>'}).join("")+'</select></div>'
+ +'<div class="field"><label>Дата и время</label><input id="cabWhen" type="datetime-local"></div>'
+ +'<div class="field"><label>Что беспокоит</label><textarea id="cabComment" rows="2" placeholder="Опишите проблему своими словами…"></textarea></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="cabBook()">Отправить заявку на запись</button>'
+ +'<h4 style="margin:18px 0 8px">Мои записи</h4>'
+ +(S.appointments.map(function(a){return '<div class="rowline"><div class="grow"><b>'+esc(a.service)+'</b><div class="sub">'+new Date(a.startsAt).toLocaleString("ru-RU")+' · '+esc(a.post)+'</div></div>'+apptPill(a.status)+'</div>'}).join("")||'<div class="empty">Записей пока нет</div>')
+ +'</div></div>';
+}
+async function cabBook(){
+ var when=($("#cabWhen")||{}).value;
+ if(!when){toast("Выберите дату и время",true);return}
+ var svc=S.services.find(function(s){return s.name===($("#cabService")||{}).value});
+ var r=await act("create_appointment",{carId:Number($("#cabCar").value),service:$("#cabService").value,startsAt:new Date(when).toISOString(),duration:svc?svc.duration:60,comment:$("#cabComment").value},"Заявка отправлена — администратор подтвердит запись");
+ if(r)renderView();
+}
+
+/* ---------- notifications ---------- */
+function viewNotif(){
+ var list=S.notifications.map(function(n){return '<div class="notif'+(n.isRead?"":" unread")+'"><b>'+esc(n.title)+'</b> <span class="nt">'+minsText(n.mins)+'</span><p>'+esc(n.body)+'</p></div>'}).join("")||'<div class="empty">Уведомлений пока нет. События по записям и ремонтам появятся здесь автоматически.</div>';
+ return '<h2 class="sec-title">Уведомления</h2><p class="sec-sub">События вашей роли. Непрочитанных: '+S.unread+'.</p><div style="display:flex;justify-content:flex-end;margin-bottom:11px"><button class="btn btn-ghost btn-sm" onclick="markRead()">Отметить все прочитанными</button></div>'+list;
+}
+async function markRead(){await act("mark_notifications_read",{},"Все уведомления отмечены прочитанными")}
+
+/* ---------- modal & polling & init ---------- */
+function openModal(html,wide){$("#modalRoot").innerHTML='<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal'+(wide?" wide":"")+'">'+html+'</div></div>'}
+function closeModal(){$("#modalRoot").innerHTML=""}
+setInterval(function(){
+ if(document.hidden||!S)return;
+ var ae=document.activeElement;
+ var typing=ae&&["INPUT","TEXTAREA","SELECT"].indexOf(ae.tagName)>=0;
+ if(typing||$("#modalRoot").innerHTML)return;
+ loadState();
+},8000);
+async function applyRoleParam(params){
+ var r=params.get("role");if(!r||!ROLE_LABELS[r]||!S)return;
+ if(role()===r)return;
+ var resp=await api("/api/fst?mode=auto-action",{action:"set_role",role:r});
+ if(resp.ok){ui.section=ROLE_DEFAULTS[r]||ui.section;await loadState()}
+}
+(async function init(){
+ setTimeout(function(){var h=document.getElementById("bootHint");var b=document.getElementById("bootView");if(h&&b&&!b.hidden)h.hidden=false},9000);
+ try{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){})}catch(e){}
+ var params=new URLSearchParams(location.search);
+ var mode=params.get("mode"), token=params.get("token");
+ if(mode==="verify"&&token){
+ var v=await api("/api/auth-verify",{token:token});
+ showNotice(v.ok?"Email подтверждён! Войдите с вашим паролем.":((v.data&&v.data.error)||"Ссылка подтверждения недействительна."),v.ok?"ok":"err");
+ showBootAuth();showAuthForm("login");history.replaceState({},document.title,"/auto.html");
+ }else if(mode==="reset"&&token){
+ resetToken=token;showBootAuth();showAuthForm("reset");history.replaceState({},document.title,"/auto.html");
+ }
+ var wantAuth=false;try{wantAuth=sessionStorage.getItem("dbs_show_auth")==="1";if(wantAuth)sessionStorage.removeItem("dbs_show_auth")}catch(e){}
+ var me=await api("/api/auth-me");
+ if(me.ok&&!wantAuth){await enterApp();await applyRoleParam(params)}
+ else if(wantAuth){if(me.ok)await api("/api/auth-logout",{});showBootAuth();showNotice("Открываем…","info")}
+ else if(mode==="verify"||mode==="reset"){/* auth forms already shown */}
+ else{await enterGuest(true);await applyRoleParam(params)}
+})();
+
+/* ===== global: app switcher + Escape closes overlays ===== */
+(function(){
+ try{
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    try{if(typeof closeSheet==='function')closeSheet();}catch(_){}
+    try{if(typeof closeModal==='function')closeModal();}catch(_){}
+    var lb=document.getElementById('lightbox');if(lb)lb.classList.remove('open');
+    var m=document.getElementById('appSwitchMenu');if(m)m.style.display='none';
+  });
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 PHUKET RENT FLOW"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
+  var here=location.pathname;
+  var box=document.createElement('div');box.id='appSwitchBox';
+  box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
+  var links=APPS.map(function(a){var path=a[0].split('?')[0];var cur=(path==='/'&&here==='/')||(path!=='/'&&here.indexOf(path)===0);return '<a href="'+a[0]+'" style="display:block;padding:9px 11px;border-radius:10px;color:'+(cur?'#7FB3FF':'#EAF2FE')+';text-decoration:none;font-weight:600;font-size:13.5px'+(cur?';background:rgba(255,255,255,.08)':'')+'">'+a[1]+(cur?' · вы здесь':'')+'</a>';}).join('');
+  box.innerHTML='<div id="appSwitchMenu" style="display:none;background:#101828;color:#EAF2FE;border-radius:16px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:244px;margin-bottom:10px;margin-left:auto">'+links+'</div>'
+   +'<button id="appSwitchBtn" type="button" style="float:right;background:#101828;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.3)">☰ Системы</button>';
+  document.body.appendChild(box);
+  var btn=document.getElementById('appSwitchBtn'),menu=document.getElementById('appSwitchMenu');
+  if(btn&&menu)btn.addEventListener('click',function(){menu.style.display=menu.style.display==='block'?'none':'block';});
+ }catch(_){}
+})();
+
+
+/* ===== global: browser history for section navigation ===== */
+(function(){
+ try{
+  if(!window.history||!window.history.pushState)return;
+  function cur(){try{return ui.section;}catch(_){return null;}}
+  function go(id){try{if(typeof goSection==='function')goSection(id);}catch(_){}}
+  var startHash=(location.hash||'').slice(1);
+  try{history.replaceState({v:cur()},'','#'+cur());}catch(_){}
+  var last=cur(),restored=false;
+  setInterval(function(){
+    var c=cur();
+    if(!restored){
+      var hasS=false;try{hasS=typeof S!=='undefined'&&!!S;}catch(_){}
+      if(hasS){
+        restored=true;
+        if(startHash&&startHash!==c){last=startHash;try{history.replaceState({v:startHash},'','#'+startHash);}catch(_){}go(startHash);return;}
+      }
+    }
+    if(c&&c!==last){last=c;try{history.pushState({v:c,a:1},'','#'+c);}catch(_){}}
+  },250);
+  window.addEventListener('popstate',function(e){
+    var v=e.state&&e.state.v;
+    if(v&&v!==cur()){last=v;go(v);return;}
+    var h=(location.hash||'').slice(1);
+    if(h&&h!==cur()){last=h;go(h);}
+  });
+ }catch(_){}
+})();
+
+/* ===== global: breadcrumbs (single component for all products) ===== */
+(function(){
+ try{
+  var APP="Автосервис";
+  var style=document.createElement('style');
+  style.textContent='#breadcrumbs{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid rgba(16,24,40,.12);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:650;color:#667085;box-shadow:0 6px 20px rgba(16,24,40,.12);max-width:calc(100vw - 24px);white-space:nowrap;font-family:inherit}'
+   +'#breadcrumbs .bc-sep{opacity:.45}'
+   +'#breadcrumbs .bc-txt{display:inline-block;overflow:hidden;text-overflow:ellipsis;max-width:190px;vertical-align:bottom}'
+   +'#breadcrumbs a{text-decoration:none;color:inherit}'
+   +'#breadcrumbs .bc-cur{color:#101828;font-weight:800}'
+   +'#breadcrumbs .bc-back{font-weight:800;color:#175cd3;white-space:nowrap}'
+   +'@media(max-width:640px){#breadcrumbs{font-size:11.5px;padding:6px 11px;max-width:calc(100vw - 16px);top:8px}#breadcrumbs .bc-txt{max-width:110px}}';
+  document.head.appendChild(style);
+  var bar=document.createElement('nav');bar.id='breadcrumbs';bar.setAttribute('aria-label','Хлебные крошки');
+  document.body.appendChild(bar);
+  function curSectionId(){
+    try{if(typeof ui!=='undefined'&&ui&&ui.section)return ui.section;}catch(_){}
+    try{return view;}catch(_){}
+    return null;
+  }
+  function cleanLbl(btn,lbl){
+    try{
+      if(lbl)return lbl.textContent.trim();
+      var c=btn.cloneNode(true);
+      var bad=c.querySelectorAll('.ic,.bdg,.nbadge,.icon');for(var j=0;j<bad.length;j++)bad[j].remove();
+      return c.textContent.replace(/\s+/g,' ').trim().replace(/\d+$/,'').trim();
+    }catch(_){return btn.textContent.trim();}
+  }
+  function sectionLabel(){
+    var id=curSectionId();
+    try{
+      if(id&&typeof NAV!=='undefined'&&Array.isArray(NAV)){var n=NAV.find(function(x){return x[0]===id||x.id===id;});if(n)return (n[1]||n.label).replace(/^[^A-Za-zА-Яа-яЁё0-9]+/,'');}
+    }catch(_){}
+    if(id){
+      var btns=document.querySelectorAll('.nav-item,.nav-btn');
+      for(var i=0;i<btns.length;i++){
+        var oc=btns[i].getAttribute('onclick')||'';
+        if(oc.indexOf("'"+id+"'")>=0||oc.indexOf('"'+id+'"')>=0||btns[i].dataset&&btns[i].dataset.view===id||btns[i].dataset&&btns[i].dataset.v===id){
+          var lbl=btns[i].querySelector('.nlbl');return cleanLbl(btns[i],lbl);
+        }
+      }
+    }
+    var act=document.querySelector('.nav-item.active .nlbl,.nav-btn.on');
+    return act?cleanLbl(act,null):'';
+  }
+  function detailLabel(){
+    try{if(curSectionId()==='car'&&typeof carById==='function'&&typeof carDetailId!=='undefined'){var c=carById(carDetailId);if(c)return c.name;}}catch(_){}
+    var cands=document.querySelectorAll('.sheet-wrap.open h3,.sheet-wrap.open h2,.modal.open h3,.modal.open h2,[class*="sheet"].open h3,[class*="modal"].open h3');
+    for(var i=0;i<cands.length;i++){var t=cands[i].textContent.trim();if(t)return t.slice(0,44);}
+    return '';
+  }
+  function bootVisible(){
+    var bvs=document.querySelectorAll('[id*="boot"]');
+    for(var i=0;i<bvs.length;i++){var el=bvs[i];if(el.offsetParent!==null&&!el.classList.contains('hidden'))return true;}
+    return false;
+  }
+  function escT(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function render(){
+    if(bootVisible()){bar.style.display='none';return;}
+    bar.style.display='flex';
+    try{var hd=document.querySelectorAll('header,.topbar,.appbar,.top-bar,#topbar,.app-header');var tp=70;for(var hi=0;hi<hd.length;hi++){var hr=hd[hi].getBoundingClientRect();if(hr.height>4&&hr.bottom>0&&hr.bottom<170){tp=Math.max(tp,hr.bottom+8);}}bar.style.top=tp+'px';}catch(_){}
+    var sec=sectionLabel(),det=detailLabel();
+    var parts=[];
+    parts.push('<a href="#" data-bc-back="1" class="bc-back">‹ Назад</a>');parts.push('<span class="bc-sep">›</span>');parts.push('<a href="/">⌂ LidMarket</a>');
+    parts.push('<span class="bc-sep">›</span>');
+    if(sec||det)parts.push('<a href="#" data-bc-app="1">'+escT(APP)+'</a>');
+    else parts.push('<span class="bc-cur">'+escT(APP)+'</span>');
+    if(sec){parts.push('<span class="bc-sep">›</span>');parts.push(det?'<span class="bc-txt">'+escT(sec)+'</span>':'<span class="bc-txt bc-cur">'+escT(sec)+'</span>');}
+    if(det){parts.push('<span class="bc-sep">›</span>');parts.push('<a href="#" data-bc-det="1" class="bc-txt bc-cur">'+escT(det)+'</a>');}
+    var html=parts.join('');
+    if(bar.innerHTML!==html)bar.innerHTML=html;
+  }
+  bar.addEventListener('click',function(e){
+    var back=e.target.closest('[data-bc-back]');var app=e.target.closest('[data-bc-app]');
+    if(back){e.preventDefault();try{if(window.history.state&&window.history.state.a)history.back();else{var fb=document.querySelector('.nav-btn.on,.nav-item.active,.nav-btn,.nav-item');if(fb)fb.click();}}catch(_){}e.stopPropagation();return;}
+    var det=e.target.closest('[data-bc-det]');
+    if(app){e.preventDefault();var b=document.querySelector('.nav-btn,.nav-item');if(b)b.click();}
+    else if(det){e.preventDefault();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
+    e.stopPropagation();
+  });
+  setInterval(render,350);render();
+ }catch(_){}
+})();
+
+</script>
+
+<script>
+/* ===== global: clickable KPI cards and charts ===== */
+(function(){try{
+var MAP={"выруч": "finance", "финанс": "finance", "заказ": "orders", "запис": "calendar", "календар": "calendar", "клиент": "clients", "склад": "warehouse", "запчаст": "warehouse", "закуп": "purchases", "команд": "staff", "механи": "staff", "уведом": "notif"};var VALID=["dashboard", "orders", "mytasks", "calendar", "clients", "warehouse", "purchases", "staff", "finance", "cabinet", "notif"];var CHART="finance";
+var st=document.createElement('style');st.textContent='[data-lmclick]{cursor:pointer!important}';document.head.appendChild(st);
+function navTo(id){try{if(typeof goSection==='function'){goSection(id);return;}}catch(_){}
+ try{view=id;}catch(_){return;}
+ try{if(typeof renderChrome==='function')renderChrome();}catch(_){}
+ try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}
+ try{window.scrollTo(0,0);}catch(_){}}
+function pick(el){
+ var c=el.closest('.card,.panel,.widget,section,[class*="card"]');
+ var h=c?c.querySelector('h1,h2,h3,h4,.card-title,.sec-title,.card-h,.sec-t,.card-t'):null;
+ var txt=((h?h.textContent+' ':'')+(el.textContent||'')).toLowerCase();
+ for(var k in MAP){if(txt.indexOf(k)>=0)return MAP[k];}
+ return null;}
+function bindOne(el){
+ if(el.dataset.lmclick||el.offsetParent===null)return;
+ var t=pick(el);
+ if(!t){var cn=(typeof el.className==='string'?el.className:'');if(/bar/.test(cn)||el.closest('.bars,.bars7,.chart,.chart7'))t=CHART;}
+ if(!t||VALID.indexOf(t)<0)return;
+ el.dataset.lmclick='1';el.title='Открыть раздел';
+ el.addEventListener('click',function(e){e.stopPropagation();navTo(t);});
+}
+function bind(){
+ document.querySelectorAll('.kpi,.kpi-card,.stat-card,.metric-card,.metric,.bars .bar-col,.bars>div,.bar-col,.chart-bar,.bars7 .col,.bars7>div,.chart7 .col').forEach(bindOne);
+ document.querySelectorAll('.card .bar-track').forEach(function(el){
+   if(el.closest('[data-trip-open],[data-car-open]'))return;
+   bindOne(el);
+ });
+}
+setInterval(bind,700);bind();
+}catch(_){}})();
+</script>
+</body>
+</html>

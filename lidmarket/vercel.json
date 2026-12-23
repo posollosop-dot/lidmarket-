@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/fst.js": {
+      "maxDuration": 60
+    },
+    "api/resto-state.js": {
+      "maxDuration": 60
+    },
+    "api/resto-action.js": {
+      "maxDuration": 60
+    },
+    "api/auth-guest.js": {
+      "maxDuration": 60
+    }
+  }
+}

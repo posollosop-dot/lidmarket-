@@ -1,0 +1,16 @@
+{
+  "name": "digital-business-systems",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Digital Business Systems landing: static site on Vercel, leads in Neon, notifications to Telegram",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.0",
+    "formidable": "^3.5.0",
+    "web-push": "^3.6.7",
+    "nodemailer": "^7.0.0"
+  }
+}

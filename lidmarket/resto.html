@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ресторан — живое ресторана</title>
+<meta name="description" content="Ресторан — интерактивная цифровая система ресторана: зал, кухня, склад, касса и внутренняя коммуникация в одном приложении.">
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{
+ --bg:#F6EDDD; --cream:#FFFDF7; --card:#FFFFFF; --ink:#3B2A20; --muted:#8A7663; --faint:#B49B82;
+ --tomato:#E4572E; --terra:#C75B39; --olive:#7A8B4F; --sage:#DCE8D2; --line:#EADBC8; --line2:#DCC8AC;
+ --radius:20px; --shadow:0 10px 30px rgba(99,62,32,.10),0 2px 8px rgba(99,62,32,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,#F3E2C8 0%,transparent 55%),radial-gradient(800px 420px at -10% 110%,#E9E4CC 0%,transparent 50%),var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.container{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:none;border-radius:13px;padding:11px 18px;font-size:14px;font-weight:700;transition:.2s;background:#EFE3CE;color:var(--ink)}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,#EE6A3C,var(--tomato));color:#fff;box-shadow:0 8px 20px rgba(228,87,46,.35)}
+.btn-olive{background:linear-gradient(135deg,#8FA35F,var(--olive));color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--line2);color:var(--ink)}
+.btn-sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FFFCF4;font-size:15px;color:var(--ink);outline:none;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--tomato);background:#fff}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;letter-spacing:.03em;white-space:nowrap}
+.p-free{background:#E3EDD8;color:#5B7038}.p-occupied{background:#FBE7CE;color:#A05A1E}
+.p-cooking{background:#F8D9BE;color:#B0521B}.p-ready{background:var(--tomato);color:#fff}
+.p-bill{background:#3B2A20;color:#FCE9D8}.p-new{background:#FCE9D8;color:#A8531B}
+.p-served{background:#E7EFE1;color:#5B7038}.p-low{background:#FBD9D3;color:#B3341F}
+.p-gray{background:#EFE7D8;color:#8A7663}.p-working{background:#E3EDD8;color:#5B7038}
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(255,253,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#EE6A3C,#C75B39);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(228,87,46,.35)}
+.brand b{font-size:18px;letter-spacing:.02em;display:block;line-height:1.05}
+.brand small{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#restName{font-size:13px;color:var(--muted);font-weight:700;border-left:1px solid var(--line2);padding-left:14px}
+.spacer{flex:1}
+.role-select{padding:9px 12px;border-radius:11px;border:1.5px solid var(--line2);background:#FFFCF4;font-size:13.5px;font-weight:700;color:var(--ink)}
+.icon-btn{position:relative;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line2);background:#FFFCF4;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.icon-btn .badge{position:absolute;top:-6px;right:-6px;background:var(--tomato);color:#fff;font-size:10px;font-weight:800;min-width:19px;height:19px;border-radius:100px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--cream)}
+.user-badge{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:700}
+.top-link{color:var(--muted);font-size:13.5px;font-weight:700;text-decoration:none}
+.top-link:hover{color:var(--tomato)}
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:218px 1fr;gap:22px;padding:22px 0 60px;align-items:start}
+.side{position:sticky;top:82px;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;border:none;background:transparent;font-size:14.5px;font-weight:700;color:#6E5744;text-align:left;transition:.18s;width:100%}
+.nav-item svg{flex:none}
+.nav-item:hover{background:#F7EBD6}
+.nav-item.active{background:linear-gradient(135deg,#FCE3D3,#FAD9BE);color:var(--terra);box-shadow:inset 0 0 0 1px #F3C9A6}
+.nav-item .nbadge{margin-left:auto;background:var(--tomato);color:#fff;font-size:10.5px;font-weight:800;min-width:20px;height:20px;border-radius:100px;display:flex;align-items:center;justify-content:center}
+.side-foot{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.side-foot p{font-size:11.5px;color:var(--faint);line-height:1.5;margin-bottom:10px}
+main{min-width:0}
+.sec-title{font-size:26px;margin-bottom:4px}
+.sec-sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);display:flex;gap:13px;align-items:center}
+.kpi .kicon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.kpi .k-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kpi .k-val{font-size:21px;font-weight:850;line-height:1.15}
+.kpi .k-sub{font-size:12px;color:var(--faint)}
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar-fill{width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#F2A65A,#E4572E);min-height:3px;transition:height .5s}
+.bar-col span{font-size:10.5px;color:var(--faint);font-weight:700}
+.bar-col{cursor:pointer}
+.bar-val{font-size:10px;font-weight:800;color:#C7502B;line-height:1;white-space:nowrap}
+/* lists */
+.rowline{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid #F3E9D6;font-size:14px}
+.rowline:first-child{border-top:none}
+.rowline .grow{flex:1;min-width:0}
+.rowline .sub{font-size:12px;color:var(--muted)}
+.avatar{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+.empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:14.5px}
+/* floor */
+.floor{background:linear-gradient(160deg,#FFFBF1,#F7EBD2);border:1.5px solid var(--line2);border-radius:24px;padding:26px;position:relative;overflow:hidden}
+.floor::before{content:"";position:absolute;inset:10px;border:1.5px dashed rgba(160,120,70,.35);border-radius:16px;pointer-events:none}
+.floor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+.ttile{border-radius:18px;padding:16px 12px 13px;text-align:center;cursor:pointer;border:2px solid transparent;transition:.2s;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;box-shadow:0 6px 16px rgba(99,62,32,.10)}
+.ttile:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(99,62,32,.16)}
+.ttile .t-num{font-size:24px;font-weight:900;line-height:1}
+.ttile .t-meta{font-size:11.5px;color:inherit;opacity:.75;font-weight:700}
+.ttile .t-total{font-size:13px;font-weight:850;margin-top:2px}
+.ttile.round{border-radius:50%;aspect-ratio:1}
+.st-free{background:#E6EFDB;border-color:#B9D3A0;color:#4E6534}
+.st-occupied{background:#FBEEDA;border-color:#EDC48F;color:#8A5A1E}
+.st-cooking{background:#F8D3AC;border-color:#E8A05C;color:#93501A}
+.st-ready{background:#E4572E;border-color:#C7431F;color:#fff;animation:pulse 1.6s infinite}
+.st-bill{background:#3B2A20;border-color:#2A1D15;color:#FCE9D8}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(228,87,46,.45)}50%{box-shadow:0 0 0 9px rgba(228,87,46,0)}}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.legend .pill{font-size:12px;padding:5px 12px}
+/* KDS */
+.kds-wrap{background:#2B211B;border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.kds-wrap .sec-title{color:#FFF3E2}
+.kds-wrap .sec-sub{color:#C9AE94}
+.kds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:16px}
+.ticket{background:#FFFEF9;border-radius:18px;padding:16px;border-left:6px solid var(--olive);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.ticket.warn{border-left-color:#E8A05C}.ticket.late{border-left-color:#E4572E}
+.ticket-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ticket-head .t-lab{background:#EDF3E4;color:#5B7038;font-weight:800;font-size:13px;padding:4px 11px;border-radius:100px}
+.ticket-head .timer{margin-left:auto;font-size:26px;font-weight:900;color:#5B8C3E}
+.ticket.warn .timer{color:#D9822B}.ticket.late .timer{color:#D63A1F}
+.ticket-head .ordno{font-size:11.5px;color:var(--faint);font-weight:700}
+.station-h{font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);margin:10px 0 4px}
+.kitem{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-top:1px dashed #F0E3CC}
+.kitem:first-of-type{border-top:none}
+.kitem .kname{font-size:15.5px;font-weight:750}
+.kitem .kqty{font-weight:900;color:var(--terra)}
+.kitem .kcomment{font-size:12.5px;color:#A05A1E;background:#FFF3E0;border-radius:8px;padding:2px 8px;display:inline-block;margin-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chip{padding:8px 15px;border-radius:100px;border:1.5px solid var(--line2);background:#FFFCF4;font-size:13px;font-weight:700;color:#6E5744}
+.chip.active{background:var(--ink);color:#FCE9D8;border-color:var(--ink)}
+.chip.light.active{background:#FFF3E2;color:var(--ink);border-color:#FFF3E2}
+/* menu */
+.dish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.dish{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;transition:.2s}
+.dish:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.dish-tile{height:56px;display:flex;align-items:center;justify-content:center;position:relative}
+.dish-tile .init{font-size:26px;font-weight:900;color:rgba(255,255,255,.92);text-shadow:0 3px 10px rgba(0,0,0,.2)}
+.tile-hot{background:linear-gradient(135deg,#E4572E,#C75B39)}
+.tile-cold{background:linear-gradient(135deg,#7A9B6D,#5B7A52)}
+.tile-bar{background:linear-gradient(135deg,#D9A441,#B97F26)}
+.tile-dessert{background:linear-gradient(135deg,#C98BB0,#A95E8C)}
+.dish-body{padding:10px 12px}
+.dish-body h4{font-size:15.5px;margin-bottom:3px}
+.dish-body .desc{font-size:12px;color:var(--muted);line-height:1.4;min-height:0}
+.dish-meta{display:flex;align-items:center;gap:8px;margin-top:9px}
+.dish-meta .price{font-weight:900;font-size:16px;color:var(--terra)}
+.dish-meta .prep{font-size:11px;color:var(--faint);font-weight:700;white-space:nowrap}
+.qty-ctl{display:flex;align-items:center;gap:9px;margin-left:auto}
+.qty-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line2);background:#FFFCF4;font-size:17px;font-weight:900;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.qty-btn.plus{background:var(--tomato);border-color:var(--tomato);color:#fff;width:38px;height:38px;font-size:20px;box-shadow:0 4px 10px rgba(228,87,46,.35)}
+.off-tag{position:absolute;top:10px;right:10px;background:rgba(43,33,27,.85);color:#FCE9D8;font-size:11px;font-weight:800;padding:4px 10px;border-radius:100px}
+/* warehouse */
+.wh-table{width:100%;border-collapse:collapse;font-size:14px}
+.wh-table th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);padding:8px 10px;border-bottom:2px solid var(--line)}
+.wh-table td{padding:11px 10px;border-bottom:1px solid #F3E9D6;vertical-align:middle}
+.wh-table tr:hover td{background:#FFFBF0}
+.qty-big{font-weight:900;font-size:15.5px}
+.qty-big.low{color:#C7431F}
+/* chat */
+.chat-box{display:flex;flex-direction:column;gap:9px;max-height:460px;overflow-y:auto;padding:6px 2px}
+.msg{max-width:72%;padding:10px 14px;border-radius:16px;background:#FBF1DE;font-size:14px;line-height:1.45}
+.msg .m-head{font-size:11px;font-weight:800;color:var(--terra);margin-bottom:2px}
+.msg .m-time{font-size:10.5px;color:var(--faint);font-weight:700;margin-left:6px}
+.msg.mine{align-self:flex-end;background:linear-gradient(135deg,#F6D9C2,#FBE7CE)}
+.chat-input-row{display:flex;gap:9px;margin-top:14px}
+.chat-input-row input{flex:1;padding:12px 15px;border:1.5px solid var(--line);border-radius:13px;background:#FFFCF4;font-size:14.5px;outline:none}
+.chat-input-row input:focus{border-color:var(--tomato)}
+/* notifications */
+.notif{border:1px solid var(--line);border-left:5px solid var(--olive);border-radius:14px;padding:13px 16px;background:#fff;margin-bottom:10px}
+.notif.unread{border-left-color:var(--tomato);background:#FFFBF2;box-shadow:var(--shadow)}
+.notif b{font-size:14.5px}
+.notif p{font-size:13px;color:var(--muted);margin-top:2px}
+.notif .nt{font-size:11px;color:var(--faint);font-weight:700}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(59,42,32,.45);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--cream);border-radius:24px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;padding:24px;box-shadow:0 30px 70px rgba(59,42,32,.35)}
+.modal.wide{max-width:860px}
+.modal-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.modal-head h3{font-size:21px}
+.modal-head p{font-size:13px;color:var(--muted)}
+.x-btn{margin-left:auto;width:36px;height:36px;border-radius:11px;border:1.5px solid var(--line2);background:#FFFCF4;font-size:16px;font-weight:800;color:var(--ink);flex:none}
+.cart-line{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F3E9D6;font-size:14.5px}
+.radio-row{display:flex;gap:9px;flex-wrap:wrap}
+.radio-card{flex:1;min-width:120px;border:1.5px solid var(--line2);border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:14px;background:#FFFCF4;cursor:pointer}
+.radio-card.sel{border-color:var(--tomato);background:#FEEFE3;color:var(--terra)}
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#3B2A20;color:#FFF3E2;padding:14px 20px;border-radius:16px;font-size:14.5px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(59,42,32,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#B3341F;color:#fff}
+/* auth */
+.auth-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;max-width:1060px;margin:44px auto 0;align-items:start}
+.auth-intro h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;margin-bottom:16px}
+.auth-intro h1 .grad{background:linear-gradient(92deg,#E4572E,#C75B39 55%,#7A8B4F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-intro>p{color:#6E5744;font-size:16.5px;line-height:1.6;margin-bottom:22px}
+.auth-feat{list-style:none;display:flex;flex-direction:column;gap:11px}
+.auth-feat li{font-size:15px;color:#57402E;padding-left:27px;position:relative}
+.auth-feat li::before{content:"";position:absolute;left:2px;top:8px;width:13px;height:7px;border-left:2.5px solid var(--olive);border-bottom:2.5px solid var(--olive);transform:rotate(-45deg)}
+.auth-card{background:var(--cream);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F3E9D6;border-radius:13px;padding:5px;margin-bottom:20px}
+.auth-tab{padding:10px;border:none;border-radius:10px;background:transparent;color:#8A7663;font-size:14.5px;font-weight:700}
+.auth-tab.active{background:linear-gradient(135deg,#EE6A3C,var(--tomato));color:#fff}
+.auth-note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0 18px;color:var(--faint);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line2)}
+.notice{border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:16px;line-height:1.5}
+.notice.err{background:#FDECE8;border:1px solid #F3B4A6;color:#9C2B14}
+.notice.ok{background:#EDF4E2;border:1px solid #BFD3A6;color:#4E6534}
+.notice.info{background:#FFF3E0;border:1px solid #F3D9AE;color:#8A5A1E}
+.guest-note{text-align:center;margin:9px 0 0}
+.form-link{background:none;border:none;color:var(--terra);font-weight:700;font-size:13.5px;padding:0}
+/* responsive */
+@media(max-width:1020px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .floor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:880px){
+ .layout{grid-template-columns:1fr;padding-bottom:96px}
+ .side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;border-radius:20px 20px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+ .side nav{flex-direction:row;overflow-x:auto;gap:6px}
+ .nav-item{width:auto;white-space:nowrap;padding:9px 12px;font-size:13px}
+ .nav-item .nlbl{display:none}
+ .nav-item .nbadge{margin-left:2px}
+ .side-foot{display:none}
+ .auth-wrap{grid-template-columns:1fr}
+ #restName{display:none}
+ .dish-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+ .wh-table thead{display:none}
+ .wh-table td{display:block;border-bottom:none;padding:3px 10px}
+ .wh-table tr{display:block;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:8px 0;background:#fff}
+}
+@media(max-width:560px){
+ .kpis{grid-template-columns:1fr 1fr}
+ .floor-grid{grid-template-columns:repeat(2,1fr)}
+ .floor{padding:16px}
+ .msg{max-width:88%}
+ .user-badge span{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<div id="bootView" style="min-height:62vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:44px 20px">
+ <div><style>@keyframes dbs-spin{to{transform:rotate(360deg)}}
+/* --- mobile centering hardening --- */
+html,body{overflow-x:hidden}
+.kpi,.kpis>*{min-width:0}
+.kpi .k-val{overflow-wrap:anywhere}
+@media(max-width:1020px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.grid3{grid-template-columns:1fr!important}.grid2{grid-template-columns:1fr!important}}
+@media(max-width:560px){.kpi .k-val{font-size:17px}.kpi{padding:12px 13px}.container{padding:0 14px}}
+
+.skel{border-radius:14px;background:linear-gradient(100deg,#F3E7D2 40%,#FBF3E2 50%,#F3E7D2 60%);background-size:200% 100%;animation:sksh 1.2s infinite;min-height:64px}
+@keyframes sksh{to{background-position:-200% 0}}
+</style><div style="width:46px;height:46px;margin:0 auto 16px;border:4px solid #EFE7DA;border-top-color:#C7502B;border-radius:50%;animation:dbs-spin .9s linear infinite"></div><div style="font-size:17px;font-weight:700;color:#5F4632">Открываем ресторан…</div><div style="font-size:13px;color:#97826C;margin-top:6px">Создаём вашу персональную сессию ресторана. Это займёт пару секунд.</div><div id="bootHint" hidden style="margin-top:14px;font-size:13px;color:#B08968;background:rgba(234,88,12,.10);border:1px solid rgba(234,88,12,.35);border-radius:12px;padding:10px 14px;max-width:420px">Сервер просыпается после простоя — обычно это занимает 10–15 секунд. Не закрывайте страницу, сейчас откроется.</div></div>
+</div>
+<div id="authView" hidden>
+ <header class="topbar"><div class="container topbar-in">
+ <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 7a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 7V5"/><circle cx="12" cy="4" r="1" fill="#fff"/></svg></span><span><b>Ресторан</b><small></small></span></a>
+ <span class="spacer"></span>
+ <a class="top-link" href="/">На главный экран</a>
+ </div></header>
+ <main class="container">
+ <section class="auth-wrap">
+ <div class="auth-intro">
+ <h1>Ресторан под управлением одной системы — <span class="grad">Ресторан</span></h1>
+ <p>Живая заказ официанта сразу появляется на кухне, готовность блюда уведомляет официанта и списывает продукты со склада по рецептуре, касса закрывает стол, а управляющий видит выручку и остатки. Всё связано — как в настоящем ресторане.</p>
+ <ul class="auth-feat">
+ 
+ <li>6 ролей: управляющий, официант, повар, кладовщик, администратор, кассир</li>
+ <li>Карта зала, кухня с таймерами, склад с рецептурами, касса</li>
+ <li>Внутренний чат и уведомления между сотрудниками</li>
+ <li>Каждому гостю — отдельное личное пространство ресторана</li>
+ </ul>
+ </div>
+ <div class="auth-card">
+ <button class="btn btn-primary" id="guestBtn" type="button" style="width:100%;padding:15px;font-size:16px">Открыть →</button>
+ <p class="auth-note guest-note" hidden>Один клик — и вы внутри. Email и пароль не нужны.</p>
+ <div class="auth-divider" hidden><span>или войти по почте</span></div>
+ <div class="notice info" id="authNotice" hidden></div>
+ <div class="auth-tabs" id="authTabs" hidden>
+ <button class="auth-tab active" type="button" data-atab="login">Вход</button>
+ <button class="auth-tab" type="button" data-atab="register">Регистрация</button>
+ </div>
+ <form id="loginForm" novalidate hidden>
+ <div class="field"><label for="liEmail">Электронная почта</label><input id="liEmail" type="email" required autocomplete="email" placeholder="you@company.ru"></div>
+ <div class="field"><label for="liPass">Пароль</label><input id="liPass" type="password" required autocomplete="current-password" placeholder="Ваш пароль"></div>
+ <button class="btn btn-olive" type="submit" style="width:100%">Войти в Ресторан</button>
+ <div style="margin-top:12px"><button class="form-link" type="button" id="showForgot">Забыли пароль?</button></div>
+ </form>
+ <form id="registerForm" novalidate hidden>
+ <div class="field"><label for="rgEmail">Электронная почта</label><input id="rgEmail" type="email" required autocomplete="email" placeholder="you@company.ru"></div>
+ <div class="field"><label for="rgPass">Пароль (от 8 символов)</label><input id="rgPass" type="password" required autocomplete="new-password" placeholder="Придумайте пароль"></div>
+ <div class="field"><label for="rgPass2">Повторите пароль</label><input id="rgPass2" type="password" required autocomplete="new-password" placeholder="Ещё раз"></div>
+ <button class="btn btn-olive" type="submit" style="width:100%">Создать аккаунт и войти</button>
+ <p class="auth-note">Создаётся отдельное личное пространство ресторана — ваши данные не смешиваются с другими посетителями. Если почтовый сервис настроен, на email придёт письмо подтверждения.</p>
+ </form>
+ <form id="forgotForm" novalidate hidden>
+ <div class="field"><label for="fgEmail">Электронная почта</label><input id="fgEmail" type="email" required autocomplete="email" placeholder="you@company.ru"></div>
+ <button class="btn btn-olive" type="submit" style="width:100%">Отправить ссылку сброса</button>
+ <div style="margin-top:12px"><button class="form-link" type="button" id="backToLogin1">← Назад ко входу</button></div>
+ </form>
+ <form id="resetForm" novalidate hidden>
+ <div class="field"><label for="rsPass">Новый пароль</label><input id="rsPass" type="password" required autocomplete="new-password" placeholder="От 8 символов"></div>
+ <div class="field"><label for="rsPass2">Повторите пароль</label><input id="rsPass2" type="password" required autocomplete="new-password" placeholder="Ещё раз"></div>
+ <button class="btn btn-olive" type="submit" style="width:100%">Задать новый пароль</button>
+ <div style="margin-top:12px"><button class="form-link" type="button" id="backToLogin2">← Назад ко входу</button></div>
+ </form>
+ </div>
+ </section>
+ </main>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView" hidden>
+ <header class="topbar"><div class="container topbar-in">
+ <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 7a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 7V5"/><circle cx="12" cy="4" r="1" fill="#fff"/></svg></span><span><b>Ресторан</b><small></small></span></a>
+ <span id="restName">Бистро Луи</span>
+ <span class="spacer"></span>
+ <select class="role-select" id="roleSelect" aria-label="Роль внстрации"></select>
+ <button class="icon-btn" id="bellBtn" type="button" aria-label="Уведомления">
+ <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+ <span class="badge" id="bellBadge" hidden>0</span>
+ </button>
+ <span class="user-badge" id="userBadge"></span>
+ 
+ <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">На главный экран</button>
+ </div></header>
+
+ <div class="container">
+ <div class="layout">
+ <aside class="side">
+ <nav id="sideNav" aria-label="Разделы"></nav>
+ <div class="side-foot">
+ <p>Команда ресторана: залы, кухня, касса и финансы в одном окне.</p>
+ <button class="btn btn-ghost btn-sm" id="resetBtn" type="button" style="width:100%">Сброситьнстрацию</button>
+ </div>
+ </aside>
+ <main id="view"></main>
+ </div>
+ </div>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var S=null, ui={section:"dashboard", kitchenFilter:"mine", menuCat:"Все", chatChannel:"general", whSearch:"", cart:{}, cartTable:null, cartOrder:null, payMethod:"card", payOrderId:null};
+var ROLE_DEFAULTS={manager:"dashboard",waiter:"tables",cook:"kitchen",storekeeper:"warehouse",host:"tables",cashier:"cashier"};
+var ROLE_LABELS={manager:"Управляющий",waiter:"Официант",cook:"Повар",storekeeper:"Кладовщик",host:"Администратор зала",cashier:"Кассир"};
+var STATION_LABELS={hot:"Горячий цех",cold:"Холодный цех",bar:"Бар",dessert:"Десерты"};
+var TABLE_STATUS={free:"Свободен",occupied:"Занят",cooking:"Готовится",ready:"Блюда готовы",bill:"Ожидает оплату"};
+var ITEM_STATUS={new:"Новый",cooking:"Готовится",ready:"Готово",served:"Подано"};
+var NAV=[
+ {id:"dashboard",label:"Пульт",roles:["manager"]},
+ {id:"tables",label:"Зал и столы",roles:["manager","waiter","host"]},
+ {id:"kitchen",label:"Кухня",roles:["manager","cook"]},
+ {id:"menu",label:"Меню",roles:["manager","waiter","cook","storekeeper","host"]},
+ {id:"warehouse",label:"Склад",roles:["manager","storekeeper"]},
+ {id:"cashier",label:"Касса",roles:["manager","cashier","host"]},
+ {id:"bookings",label:"Бронирования",roles:["manager","host"]},
+ {id:"chat",label:"Чат команды",roles:["manager","waiter","cook","storekeeper","host","cashier"]},
+ {id:"notif",label:"Уведомления",roles:["manager","waiter","cook","storekeeper","host","cashier"]},
+ {id:"shifts",label:"Смены",roles:["manager","waiter","cook","storekeeper","host","cashier"]}
+];
+var ICONS={
+ dashboard:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+ tables:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="8" width="18" height="10" rx="2"/><path d="M8 18v2M16 18v2M8 8V5M16 8V5"/></svg>',
+ kitchen:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3c1 3-3 4.5-3 8a3 3 0 0 0 6 0c0-1-.5-2-1-3 2 1 3 3 3 5a5 5 0 0 1-10 0C7 8 11 6 12 3z"/></svg>',
+ menu:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 3h13a1 1 0 0 1 1 1v17l-3.5-2L12 21l-3.5-2L5 21V4a1 1 0 0 1 1-1z" transform="translate(0,0)"/><path d="M9 8h6M9 12h6"/></svg>',
+ warehouse:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+ cashier:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01" stroke-linecap="round"/></svg>',
+ bookings:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ chat:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+ notif:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>',
+ shifts:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function fmt(n){return "₽ "+Number(n||0).toLocaleString("ru-RU")}
+function minsText(m){if(m==null)return"";if(m<1)return"только что";if(m<60)return m+" мин назад";return Math.floor(m/60)+" ч "+(m%60)+" мин назад"}
+var toastTimer=null;
+function toast(text,isErr){var t=$("#toast");t.textContent=text;t.className="toast show"+(isErr?" err":"");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3600)}
+async function api(path,body){
+ var opts={headers:{},credentials:"same-origin"};
+ if(body!==undefined){opts.method="POST";opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}
+ try{
+ var resp=await fetch(path,opts);var data={};try{data=await resp.json()}catch(e){}
+ return {status:resp.status,ok:resp.ok,data:data};
+ }catch(e){return {status:0,ok:false,data:{error:"Нет связи с сервером."}}}
+}
+async function act(action,payload,okMsg){
+ var r=await api("/api/resto-action",Object.assign({action:action},payload||{}));
+ if(!r.ok){toast((r.data&&r.data.error)||"Действие не выполнено",true);return false}
+ if(okMsg)toast(okMsg);
+ await loadState();
+ return true;
+}
+function role(){return S&&S.user?S.user.demoRole:"manager"}
+function isManager(){return role()==="manager"}
+function can(roles){return roles.indexOf(role())>=0||isManager()}
+
+/* ---------- auth ---------- */
+var resetToken=null;
+function showNotice(text,type){var n=$("#authNotice");if(!n)return;n.hidden=false;n.className="notice "+(type||"info");n.textContent=text}
+function showAuthForm(name){
+ ["login","register","forgot","reset"].forEach(function(f){var el=$("#"+f+"Form");if(el)el.hidden=(f!==name)});
+ $$("#authTabs .auth-tab").forEach(function(t){t.classList.toggle("active",t.dataset.atab===name)});
+}
+$$("#authTabs .auth-tab").forEach(function(t){t.addEventListener("click",function(){showAuthForm(t.dataset.atab)})});
+async function enterGuest(auto){
+ var btn=$("#guestBtn");
+ if(btn&&!auto){btn.disabled=true;btn.textContent="Открываем ресторан…"}
+ var r=await api("/api/auth-guest",{});
+ if(!r.ok){showBootAuth();if(btn){btn.disabled=false;btn.textContent="Открыть →"}showNotice((r.data&&r.data.error)||"Не удалось открыть. Попробуйте ещё раз.","err");return false}
+ await enterApp();return true;
+}
+var guestBtnEl=$("#guestBtn");if(guestBtnEl)guestBtnEl.addEventListener("click",function(){enterGuest(false)});
+$("#loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var r=await api("/api/auth-login",{email:$("#liEmail").value.trim(),password:$("#liPass").value});
+ if(!r.ok){showNotice((r.data&&r.data.error)||"Неверный email или пароль.","err");return}
+ await enterApp();
+});
+$("#registerForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var p1=$("#rgPass").value,p2=$("#rgPass2").value;
+ if(p1!==p2){showNotice("Пароли не совпадают.","err");return}
+ if(p1.length<8){showNotice("Пароль должен быть от 8 символов.","err");return}
+ var r=await api("/api/auth-register",{email:$("#rgEmail").value.trim(),password:p1,website_url:""});
+ if(!r.ok){showNotice((r.data&&r.data.error)||"Не удалось создать аккаунт.","err");return}
+ if(r.data.mailConfigured&&!r.data.emailVerified){
+ await api("/api/auth-logout",{});
+ showNotice(r.data.message||"Проверьте почту и подтвердите email, затем войдите.","ok");
+ showAuthForm("login");return;
+ }
+ await enterApp();
+});
+$("#logoutBtn").addEventListener("click",async function(){await api("/api/auth-logout",{});location.href="/"});
+$("#showForgot").addEventListener("click",function(){showAuthForm("forgot")});
+$("#backToLogin1").addEventListener("click",function(){showAuthForm("login")});
+$("#backToLogin2").addEventListener("click",function(){showAuthForm("login")});
+$("#forgotForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var r=await api("/api/auth-forgot",{email:$("#fgEmail").value.trim()});
+ showNotice((r.data&&r.data.message)||"Если аккаунт существует, ссылка отправлена.","ok");
+});
+$("#resetForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ if($("#rsPass").value!==$("#rsPass2").value){showNotice("Пароли не совпадают.","err");return}
+ if($("#rsPass").value.length<8){showNotice("Пароль должен быть от 8 символов.","err");return}
+ var r=await api("/api/auth-reset",{token:resetToken,password:$("#rsPass").value});
+ if(!r.ok){showNotice((r.data&&r.data.error)||"Не удалось сбросить пароль.","err");return}
+ showNotice("Пароль изменён. Войдите с новым паролем.","ok");showAuthForm("login");
+});
+
+function showBootAuth(){var b=$("#bootView");if(b){b.hidden=true;b.style.display="none"}$("#authView").hidden=false;$("#appView").hidden=true}
+function hideBoot(){var b=$("#bootView");if(b){b.hidden=true;b.style.display="none"}}
+async function enterApp(){
+ var me=await api("/api/auth-me");
+ if(!me.ok){showBootAuth();return false}
+ hideBoot();
+ $("#authView").hidden=true;$("#appView").hidden=false;
+ var v=$("#view");if(v&&!S)v.innerHTML='<div style="display:grid;gap:12px"><div style="height:92px;border-radius:14px;background:#EFE6D4"></div><div style="height:190px;border-radius:14px;background:#F3ECDD"></div><div style="height:150px;border-radius:14px;background:#EFE6D4"></div></div>' ;
+ loadState();
+ return true;
+}
+async function loadState(){
+ for(var attempt=0;attempt<3;attempt++){
+ try{
+ var r=await fetch("/api/resto-state",{credentials:"same-origin"});
+ var data={};try{data=await r.json()}catch(e){}
+ if(r.status===401){if(!S)showBootAuth();else{$("#authView").hidden=false;$("#appView").hidden=true}return null}
+ if(r.ok){S=data;renderChrome();renderView();return S}
+ if(attempt===2){toast("Не удалось загрузитьнстрацию: "+(data.error||r.status),true);if(!S)showViewError()}
+ }catch(e){if(attempt===2){toast("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.",true);if(!S)showViewError()}}
+ if(!S){var h=document.getElementById("bootHint");if(h)h.hidden=false}
+ await new Promise(function(res){setTimeout(res,attempt?3000:1500)});
+ }
+ return null;
+}
+function showViewError(){
+ var v=$("#view");if(!v)return;
+ v.innerHTML='<div class="card" style="text-align:center;padding:34px 20px"><b>Сервер долго отвечает</b><p style="color:var(--muted);margin:9px 0 16px;line-height:1.55">Сервер просыпается после простоя — это может занять до минуты. Нажмите кнопку: повторная загрузка обычно проходит быстро, ваши данные не потеряны.</p><button class="btn btn-primary" onclick="location.reload()">Повторить загрузку</button></div>';
+}
+function renderChrome(){
+ if(!S)return;
+ $("#restName").textContent=S.restaurant.name+" ·";
+ var sel=$("#roleSelect");
+ sel.innerHTML=Object.keys(ROLE_LABELS).map(function(r){return '<option value="'+r+'"'+(r===role()?" selected":"")+'>'+ROLE_LABELS[r]+'</option>'}).join("");
+ var badge=$("#bellBadge");
+ badge.hidden=!S.unread;badge.textContent=S.unread;
+ $("#userBadge").innerHTML='<span class="avatar" style="background:'+(S.profile?esc(S.profile.color):"#C75B39")+';width:32px;height:32px;font-size:12px">'+esc(S.profile?S.profile.name.charAt(0):"R")+'</span><span>'+esc(S.profile?S.profile.name:(S.user.isGuest?"Гость":S.user.email))+'</span>';
+ var nav=$("#sideNav");
+ nav.innerHTML=NAV.filter(function(n){return n.roles.indexOf(role())>=0}).map(function(n){
+ var b=(n.id==="notif"&&S.unread)?'<span class="nbadge">'+S.unread+'</span>':"";
+ return '<button type="button" class="nav-item'+(ui.section===n.id?" active":"")+'" onclick="goSection(\''+n.id+'\')">'+ICONS[n.id]+'<span class="nlbl">'+n.label+'</span>'+b+'</button>';
+ }).join("");
+}
+function goSection(id){ui.section=id;renderChrome();renderView();window.scrollTo({top:0,behavior:"smooth"})}
+$("#roleSelect").addEventListener("change",async function(){
+ var r=this.value;
+ var _v=$("#view"); if(_v)_v.innerHTML='<div class="skel" style="height:120px;margin-bottom:12px"></div><div class="skel" style="height:210px;margin-bottom:12px"></div><div class="skel" style="height:150px"></div>';
+ var resp=await api("/api/resto-action",{action:"set_role",role:r});
+ if(!resp.ok){toast((resp.data&&resp.data.error)||"Не удалось сменить роль",true);renderChrome();return}
+ ui.section=ROLE_DEFAULTS[r]||"dashboard";
+ toast("Вы смотрите систему от имени: "+ROLE_LABELS[r]);
+ await loadState();
+});
+$("#bellBtn").addEventListener("click",function(){goSection("notif")});
+setInterval(function(){fetch("/api/resto-state?warm=1").catch(function(){})},60000);
+$("#resetBtn").addEventListener("click",function(){
+ openModal('<div class="modal-head"><div><h3>Сброситьнстрацию?</h3><p>Ресторан вернётся к исходному состоянию: столы, заказы, склад и чат будут как в начале.</p></div></div><div style="display:flex;gap:10px"><button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Отмена</button><button class="btn btn-primary" style="flex:1" onclick="doReset()">Сбросить</button></div>');
+});
+async function doReset(){closeModal();var ok=await act("reset_resto",{},"Данные ресторана сброшены");if(ok){ui.section=ROLE_DEFAULTS[role()]||"dashboard";renderChrome();renderView()}}
+
+function renderView(){
+ if(!S)return;
+ var v=$("#view");
+ var fn={dashboard:viewDashboard,tables:viewTables,kitchen:viewKitchen,menu:viewMenu,warehouse:viewWarehouse,cashier:viewCashier,bookings:viewBookings,chat:viewChat,notif:viewNotif,shifts:viewShifts}[ui.section]||viewDashboard;
+ v.innerHTML=fn();
+ if(ui.section==="chat"){var box=$("#chatBox");if(box)box.scrollTop=box.scrollHeight}
+}
+
+/* ---------- dashboard (manager) ---------- */
+function viewDashboard(){
+ var st=S.stats;
+ var hours=[];for(var h=9;h<=22;h++)hours.push(h);
+ var max=1;hours.forEach(function(h){max=Math.max(max,st.byHour[h]||0)});
+ var bars=hours.map(function(h){var v=st.byHour[h]||0;return '<div class="bar-col" title="'+h+':00 — '+fmt(v)+' ₽ · касса" onclick="goSection(\'cashier\')">'+(v>0?'<div class="bar-val">'+fmt(v)+'</div>':'')+'<div class="bar-fill" style="height:'+Math.max(4,Math.round(v/max*100))+'%"></div><span>'+h+':00</span></div>'}).join("");
+ var popular=st.popular.length?st.popular.map(function(p,i){return '<div class="rowline" style="cursor:pointer" title="Открыть меню" onclick="goSection(\'menu\')"><span class="kpi" style="padding:0;box-shadow:none;border:none"><span class="kicon" style="width:34px;height:34px;border-radius:10px;background:'+["#FCE3D3","#EDF3E4","#FBE7CE","#F3E9D6","#F3E9D6"][i]+';font-weight:900;color:#A05A1E">'+(i+1)+'</span></span><div class="grow"><b>'+esc(p.name)+'</b><div class="sub">продано '+(p.qty||0)+' порц.</div></div><b>'+fmt(p.revenue)+'</b></div>'}).join(""):'<div class="empty">Пока нет продаж</div>';
+ var low=S.ingredients.filter(function(i){return i.low});
+ var lowList=low.length?low.map(function(i){return '<div class="rowline" style="cursor:pointer" title="Открыть склад" onclick="goSection(\'warehouse\')"><div class="grow"><b>'+esc(i.name)+'</b><div class="sub">остаток '+i.qty+' '+esc(i.unit)+' · минимум '+i.minQty+'</div></div><span class="pill p-low">Заканчивается</span></div>'}).join(""):'<div class="empty">Все остатки в норме</div>';
+ var waiters=st.waiters.map(function(w){return '<div class="rowline" style="cursor:pointer" title="Открыть смены" onclick="goSection(\'shifts\')"><span class="avatar" style="background:'+esc(w.color)+'">'+esc(w.name.charAt(0))+'</span><div class="grow"><b>'+esc(w.name)+'</b><div class="sub">закрыто столов сегодня: '+w.closed+'</div></div><b>'+fmt(w.revenue)+'</b></div>'}).join("");
+ var kitchen='<div class="rowline" style="cursor:pointer" title="Открыть кухню" onclick="goSection(\'kitchen\')"><div class="grow"><b>Новые заказы</b><div class="sub">ещё не приняты кухней</div></div><b style="font-size:20px;color:#A8531B">'+st.kitchenNew+'</b></div><div class="rowline" style="cursor:pointer" title="Открыть кухню" onclick="goSection(\'kitchen\')"><div class="grow"><b>Готовится сейчас</b><div class="sub">позиции на станциях</div></div><b style="font-size:20px;color:#B0521B">'+st.kitchenCooking+'</b></div><div class="rowline" style="cursor:pointer" title="Открыть кухню" onclick="goSection(\'kitchen\')"><div class="grow"><b>Готово — ждут официанта</b><div class="sub">нужно подать гостям</div></div><b style="font-size:20px;color:var(--terra)">'+st.kitchenReady+'</b></div>';
+ var ann=S.announcements.length?'<div class="rowline" style="cursor:pointer" title="Открыть чат команды" onclick="goSection(\'chat\')"><div><b>'+esc(S.announcements[0].text)+'</b><div class="sub">'+esc(S.announcements[0].author)+' · '+minsText(S.announcements[0].mins)+'</div></div></div>':"";
+ var act=S.activity.slice(0,10).map(function(a){return '<div class="rowline" style="cursor:pointer" title="Уведомления" onclick="goSection(\'notif\')"><div class="grow">'+esc(a.text)+'<div class="sub">'+esc(a.actor)+' · '+esc(a.role)+' · '+minsText(a.mins)+'</div></div></div>'}).join("")||'<div class="empty">Действий пока нет</div>';
+ return '<h2 class="sec-title">Пульт управляющего</h2><p class="sec-sub">«'+esc(S.restaurant.name)+'» сейчас: продажи, кухня, столы и склад — в реальном времени.</p>'
+ +'<div class="kpis">'
+ +kpi("#FCE3D3","#C75B39",'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="#C75B39" stroke-width="2" fill="none" stroke-linecap="round"/>',"Выручка сегодня",fmt(st.revenueToday),"за сегодня","cashier")
+ +kpi("#EDF3E4","#7A8B4F",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="#7A8B4F" stroke-width="2" fill="none" stroke-linecap="round"/>',"Заказы сегодня",st.ordersToday,"включая активные","tables")
+ +kpi("#FBE7CE","#A05A1E",'<path d="M6 3h12v14a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" stroke="#A05A1E" stroke-width="2" fill="none"/><path d="M9 3a3 3 0 0 1 6 0" stroke="#A05A1E" stroke-width="2" fill="none"/>' ,"Средний чек",fmt(st.avgCheck),"по закрытым заказам","cashier")
+ +kpi("#F3E9D6","#8A5A1E",'<rect x="3" y="8" width="18" height="10" rx="2" stroke="#8A5A1E" stroke-width="2" fill="none"/><path d="M8 18v2M16 18v2" stroke="#8A5A1E" stroke-width="2" stroke-linecap="round"/>',"Столов занято",st.occupiedTables+" / "+S.tables.length,"прямо сейчас","tables")
+ +'</div>'
+ +'<div class="grid2" style="margin-bottom:18px">'
+ +'<div class="card"><h3 style="margin-bottom:6px">Выручка по часам</h3><div class="bars">'+bars+'</div></div>'
+ +'<div class="card"><h3 style="margin-bottom:6px">Популярные блюда</h3>'+popular+'</div>'
+ +'</div>'
+ +'<div class="grid3">'
+ +'<div class="card"><h3 style="margin-bottom:8px">Загрузка кухни</h3>'+kitchen+'<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px" onclick="goSection(\'kitchen\')">Открыть кухню</button></div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Склад: нужно внимание</h3>'+lowList+'<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:12px" onclick="goSection(\'warehouse\')">Открыть склад</button></div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Официанты сегодня</h3>'+waiters+'</div>'
+ +'</div>'
+ +'<div class="grid2" style="margin-top:18px">'
+ +'<div class="card"><h3 style="margin-bottom:8px">Объявления команды</h3>'+ann+'<div style="display:flex;gap:9px;margin-top:12px"><input id="annText" placeholder="Новое объявление сотрудникам…" style="flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#FFFCF4;font-size:14px;outline:none"><button class="btn btn-primary btn-sm" onclick="publishAnn()">Опубликовать</button></div></div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">Последние действия</h3>'+act+'</div>'
+ +'</div>';
+}
+function kpi(bg,color,svgPath,label,val,sub,nav){
+ return '<div class="kpi"'+(nav?' style="cursor:pointer" title="Открыть раздел" onclick="goSection(\''+nav+'\')"':'')+'><span class="kicon" style="background:'+bg+'"><svg width="24" height="24" viewBox="0 0 24 24">'+svgPath+'</svg></span><div><div class="k-label">'+label+'</div><div class="k-val">'+val+'</div><div class="k-sub">'+sub+'</div></div></div>';
+}
+async function publishAnn(){var t=$("#annText");if(!t||!t.value.trim()){toast("Введите текст объявления",true);return}await act("publish_announcement",{text:t.value.trim()},"Объявление опубликовано команде")}
+
+/* ---------- tables ---------- */
+function statusPill(st){var map={free:"p-free",occupied:"p-occupied",cooking:"p-cooking",ready:"p-ready",bill:"p-bill",new:"p-new",served:"p-served",working:"p-working",planned:"p-gray",done:"p-gray"};var label=(TABLE_STATUS[st]||ITEM_STATUS[st]||st);return '<span class="pill '+(map[st]||"p-gray")+'">'+label+'</span>'}
+function viewTables(){
+ var legend=["free","occupied","cooking","ready","bill"].map(function(s){return statusPill(s)}).join("");
+ var tiles=S.tables.map(function(t){
+ var round=(t.label==="3"||t.label==="7")?" round":"";
+ var meta=t.status==="free"?"свободен · "+t.seats+" мест":(t.guests+" гост. · "+(t.waiterName||"без официанта"));
+ var time=t.mins?t.mins+" мин":"";
+ return '<div class="ttile st-'+t.status+round+'" onclick="openTable('+t.id+')"><div class="t-num">№'+esc(t.label)+'</div><div class="t-meta">'+esc(t.zone)+' · '+meta+'</div>'+(t.total?'<div class="t-total">'+fmt(t.total)+'</div>':"")+(time?'<div class="t-meta">'+time+'</div>':"")+'</div>';
+ }).join("");
+ return '<h2 class="sec-title">Зал ресторана</h2><p class="sec-sub">Нажмите на стол, чтобы принять заказ, посмотреть статус кухни или закрыть обслуживание.</p>'
+ +'<div class="legend">'+legend+'</div>'
+ +'<div class="floor"><div class="floor-grid">'+tiles+'</div></div>'
+ +(can(["host"])?'<div class="card" style="margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Бронирования на сегодня</b><div style="font-size:13px;color:var(--muted)">'+S.bookings.length+' записи — гости придут к указанному времени.</div></div><button class="btn btn-ghost btn-sm" onclick="goSection(\'bookings\')">Открыть бронирования</button></div>':"");
+}
+function tableById(id){return S.tables.find(function(t){return String(t.id)===String(id)})}
+function orderForTable(tid){return S.orders.find(function(o){return String(o.tableId)===String(tid)})}
+function openTable(id){
+ var t=tableById(id);if(!t)return;
+ var ord=orderForTable(t.id);
+ var waiters=S.staff.filter(function(s){return s.role==="waiter"});
+ var waiterOpts=waiters.map(function(w){return '<option value="'+w.id+'"'+(String(w.id)===String(t.waiterId)?" selected":"")+'>'+esc(w.name)+'</option>'}).join("");
+ var head='<div class="modal-head"><div><h3>Стол №'+esc(t.label)+'</h3><p>'+esc(t.zone)+' · '+t.seats+' мест · '+minsText(t.mins)+'</p></div>'+statusPill(t.status)+'<button class="x-btn" onclick="closeModal()">✕</button></div>';
+ var body="";
+ if(!ord){
+ if(t.status==="free"){
+ body='<div class="field"><label>Количество гостей</label><input id="dGuests" type="number" min="1" max="12" value="2"></div>'
+ +'<div class="field"><label>Ответственный официант</label><select id="dWaiter">'+waiterOpts+'</select></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="seatTable('+t.id+')">Посадить гостей</button>';
+ }else{
+ body='<div class="rowline"><div class="grow"><b>Гости за столом</b><div class="sub">'+t.guests+' чел. · официант: '+esc(t.waiterName||"—")+'</div></div></div>'
+ +'<button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="openMenuModal('+t.id+')">Принять заказ</button>';
+ }
+ }else{
+ var items=ord.items.map(function(it){
+ var btn="";
+ if(it.status==="ready"&&can(["waiter","host"]))btn='<button class="btn btn-olive btn-sm" onclick="serveItem('+it.id+')">Подать</button>';
+ return '<div class="rowline"><div class="grow"><b>'+esc(it.name)+' ×'+it.qty+'</b>'+(it.comment?'<div class="sub" style="color:#A05A1E">«'+esc(it.comment)+'»</div>':"")+'</div>'+statusPill(it.status)+'<span style="font-weight:800">'+fmt(it.price*it.qty)+'</span>'+btn+'</div>';
+ }).join("");
+ body='<p style="font-size:13px;color:var(--muted);margin-bottom:8px">Заказ <b>'+esc(ord.number)+'</b> · '+ord.guests+' гост. · официант '+esc(ord.waiterName||"—")+' · '+minsText(ord.mins)+'</p>'
+ +'<div style="margin-bottom:8px">'+items+'</div>'
+ +'<div class="rowline" style="border-top:2px solid var(--line)"><div class="grow"><b>Итого по заказу</b></div><b style="font-size:18px;color:var(--terra)">'+fmt(ord.total)+'</b></div>';
+ if(ord.status==="bill"){
+ body+='<div class="notice info" style="margin-top:14px">Гости запросили счёт. Оплата принимается в разделе «Касса».</div>'
+ +(can(["cashier","host"])?'<button class="btn btn-primary" style="width:100%" onclick="closeModal();goSection(\'cashier\')">Перейти к оплате</button>':"");
+ }else{
+ body+='<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">'
+ +'<button class="btn btn-primary btn-sm" style="flex:1" onclick="openMenuModal('+t.id+','+ord.id+')">Добавить блюда</button>'
+ +(can(["waiter","host"])?'<button class="btn btn-ghost btn-sm" style="flex:1" onclick="requestBill('+ord.id+')">Запросить счёт</button>':"")
+ +'</div>';
+ if(can(["waiter"]))body+='<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:9px" onclick="callAdmin('+t.id+')">Позвать администратора</button>';
+ }
+ }
+ if(can(["host"])&&ord!==undefined){
+ body+='<div style="display:flex;gap:9px;margin-top:16px"><select id="dWaiter2" style="flex:1;padding:10px;border:1.5px solid var(--line);border-radius:11px;background:#FFFCF4">'+waiterOpts+'</select><button class="btn btn-ghost btn-sm" onclick="assignWaiter('+t.id+')">Назначить официанта</button></div>';
+ }
+ openModal(head+body);
+}
+async function seatTable(id){
+ var g=parseInt(($('#dGuests')||{}).value,10)||2;
+ var w=($('#dWaiter')||{}).value;
+ if(await act("seat_table",{tableId:id,guests:g,waiterId:w||undefined},"Гости размещены за столом №"+($("#dGuests")?"":""))){openTable(id)}
+}
+async function assignWaiter(id){
+ var w=($('#dWaiter2')||{}).value;
+ if(await act("assign_waiter",{tableId:id,waiterId:w},"Официант назначен"))closeModal();
+}
+async function serveItem(itemId){if(await act("serve_item",{itemId:itemId},"Блюдо подано гостям")){/* drawer refresh */ var t=S.tables.find(function(x){return orderForTable(x.id)&&orderForTable(x.id).items.some(function(i){return String(i.id)===String(itemId)})}); if(t)openTable(t.id)}}
+async function requestBill(orderId){if(await act("request_bill",{orderId:orderId},"Счёт запрошен — касса уведомлена"))closeModal()}
+async function callAdmin(tableId){if(await act("call_admin",{tableId:tableId},"Администратор получил уведомление"))closeModal()}
+
+/* ---------- menu / ordering ---------- */
+function openMenuModal(tableId,orderId){
+ ui.cart={};ui.cartTable=tableId;ui.cartOrder=orderId||null;ui.menuCat="Все";
+ renderMenuModal();
+}
+function menuCats(){var cats=["Все"];S.menu.forEach(function(m){if(cats.indexOf(m.category)<0)cats.push(m.category)});return cats}
+function renderMenuModal(){
+ var t=tableById(ui.cartTable);
+ var cats=menuCats().map(function(c){return '<button type="button" class="chip'+(ui.menuCat===c?" active":"")+'" onclick="setMenuCat(\''+c+'\')">'+esc(c)+'</button>'}).join("");
+ var dishes=S.menu.filter(function(m){return ui.menuCat==="Все"||m.category===ui.menuCat}).map(function(m){
+ var q=ui.cart[m.id]||0;
+ var tile='tile-'+m.station;
+ var ctl=m.available
+ ?'<span class="qty-ctl"><button type="button" class="qty-btn" onclick="cartDec('+m.id+')">−</button><b style="min-width:16px;text-align:center">'+q+'</b><button type="button" class="qty-btn plus" onclick="cartAdd('+m.id+')">+</button></span>'
+ :'<span class="pill p-gray">Недоступно</span>';
+ return '<div class="dish"><div class="dish-tile '+tile+'"><span class="init" style="font-size:30px">'+dishEmoji(m)+'</span>'+(m.available?"":'<span class="off-tag">Недоступно</span>')+'</div><div class="dish-body"><h4>'+esc(m.name)+'</h4><div class="desc">'+esc(m.description)+'</div><div class="dish-meta"><span class="price">'+fmt(m.price)+'</span><span class="prep">~'+m.prepMinutes+' мин'+(m.allergens?' · '+esc(m.allergens):"")+'</span>'+ctl+'</div></div></div>';
+ }).join("");
+ var cartLines=Object.keys(ui.cart).filter(function(id){return ui.cart[id]>0}).map(function(id){
+ var m=S.menu.find(function(x){return String(x.id)===String(id)});
+ return '<div class="cart-line"><div style="flex:1"><b>'+esc(m.name)+'</b> <span style="color:var(--muted)">×'+ui.cart[id]+'</span></div><b>'+fmt(m.price*ui.cart[id])+'</b></div>';
+ }).join("");
+ var total=Object.keys(ui.cart).reduce(function(a,id){var m=S.menu.find(function(x){return String(x.id)===String(id)});return a+(m?m.price*ui.cart[id]:0)},0);
+ var ord=ui.cartOrder?S.orders.find(function(o){return String(o.id)===String(ui.cartOrder)}):null;
+ var head='<div class="modal-head"><div><h3>'+(ord?"Добавить блюда":"Принять заказ")+' · стол №'+esc(t?t.label:"")+'</h3><p>'+(ord?"Позиции уйдут на нужные станции кухни":"Заказ сразу появится на экранах поваров нужных станций")+'</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>';
+ var foot='<div style="margin-top:16px;border-top:2px solid var(--line);padding-top:12px">'
+ +(cartLines?cartLines:'<p style="color:var(--muted);font-size:14px">Выберите блюда кнопками +</p>')
+ +'<div class="field" style="margin-top:12px"><label>Комментарий кухни</label><input id="ordComment" placeholder="Например: гость у окна, без спешки" value="'+esc(ord?ord.comment:"")+'"></div>'
+ +'<div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><div style="font-size:12px;color:var(--muted);font-weight:700">ДОБАВЛЯЕТСЯ</div><div style="font-size:19px;font-weight:900;color:var(--terra)">'+fmt(total)+'</div></div>'
+ +'<button class="btn btn-primary" '+(total?"":"disabled")+' onclick="sendOrder()">Отправить на кухню →</button></div></div>';
+ openModal(head+'<div class="chips">'+cats+'</div><div class="dish-grid" style="margin-top:12px">'+dishes+'</div>'+foot,true);
+}
+function setMenuCat(c){ui.menuCat=c;renderMenuModal()}
+function cartAdd(id){ui.cart[id]=(ui.cart[id]||0)+1;renderMenuModal()}
+function cartDec(id){ui.cart[id]=Math.max(0,(ui.cart[id]||0)-1);if(!ui.cart[id])delete ui.cart[id];renderMenuModal()}
+async function sendOrder(){
+ var items=Object.keys(ui.cart).filter(function(id){return ui.cart[id]>0}).map(function(id){return {menuItemId:Number(id),qty:ui.cart[id],comment:""}});
+ if(!items.length)return;
+ var comment=($('#ordComment')||{}).value||"";
+ var ok=false;
+ if(ui.cartOrder){ok=await act("add_items",{orderId:ui.cartOrder,items:items},"Блюда добавлены и отправлены на кухню")}
+ else{ok=await act("create_order",{tableId:ui.cartTable,items:items,comment:comment},"Заказ отправлен на кухню")}
+ if(ok){closeModal();openTable(ui.cartTable)}
+}
+
+/* ---------- kitchen KDS ---------- */
+function viewKitchen(){
+ var f=ui.kitchenFilter;
+ var station=S.profile?S.profile.station:"";
+ function itemVisible(it){
+ if(it.status==="served")return false;
+ if(f==="mine"&&station&&it.station!==station)return false;
+ if(f==="new"&&it.status!=="new")return false;
+ if(f==="cooking"&&it.status!=="cooking")return false;
+ if(f==="ready"&&it.status!=="ready")return false;
+ if(f==="late"&&!((it.status==="new"||it.status==="cooking")&&it.mins>=12))return false;
+ return true;
+ }
+ var tickets="";
+ S.orders.forEach(function(o){
+ var its=o.items.filter(itemVisible);
+ if(!its.length)return;
+ var cls=o.mins>=12?"late":(o.mins>=6?"warn":"");
+ var byStation={};
+ its.forEach(function(it){(byStation[it.station]=byStation[it.station]||[]).push(it)});
+ var groups=Object.keys(byStation).map(function(st){
+ var rows=byStation[st].map(function(it){
+ var btn="";
+ if(it.status==="new")btn='<button class="btn btn-ghost btn-sm" onclick="acceptItem('+it.id+')">Принять в работу</button>';
+ else if(it.status==="cooking")btn='<button class="btn btn-primary btn-sm" onclick="readyItem('+it.id+')">Готово</button>';
+ else btn='<span class="pill p-ready">Готово</span>';
+ return '<div class="kitem"><div style="flex:1"><span class="kname">'+esc(it.name)+'</span> <span class="kqty">×'+it.qty+'</span>'+(it.comment?'<br><span class="kcomment">«'+esc(it.comment)+'»</span>':"")+'</div>'+statusPill(it.status)+btn+'</div>';
+ }).join("");
+ return '<div class="station-h">'+(STATION_LABELS[st]||st)+'</div>'+rows;
+ }).join("");
+ var tbl=S.tables.find(function(x){return String(x.id)===String(o.tableId)});
+ tickets+='<div class="ticket '+cls+'"><div class="ticket-head"><span class="t-lab">Стол №'+esc(tbl?tbl.label:"?")+'</span><span class="ordno">'+esc(o.number)+' · '+esc(o.waiterName||"")+'</span><span class="timer">'+o.mins+':00</span></div>'+groups+'</div>';
+ });
+ var chips=[["mine","Моя станция"],["all","Все заказы"],["new","Новые"],["cooking","В работе"],["ready","Готовые"],["late","Просроченные"]].map(function(c){
+ return '<button type="button" class="chip light'+(f===c[0]?" active":"")+'" onclick="setKitchenFilter(\''+c[0]+'\')">'+c[1]+'</button>';
+ }).join("");
+ return '<div class="kds-wrap"><h2 class="sec-title">Кухня · KDS</h2><p class="sec-sub">Заказы официантов появляются здесь мгновенно. Отметьте готовность блюда — официант получит уведомление, а продукты спишутся по рецептуре.</p>'
+ +'<div class="chips">'+chips+'</div>'
+ +(tickets?'<div class="kds-grid">'+tickets+'</div>':'<div class="empty" style="color:#C9AE94;padding:50px 0">Нет заказов по этому фильтру. Всё спокойно!</div>')
+ +'</div>';
+}
+function setKitchenFilter(f){ui.kitchenFilter=f;renderView()}
+async function acceptItem(id){await act("accept_item",{itemId:id},"Позиция принята в работу")}
+async function readyItem(id){await act("ready_item",{itemId:id},"Готово! Официант уведомлён, продукты списаны")}
+
+/* ---------- menu management ---------- */
+function dishEmoji(m){
+  var t=(m.name||"").toLowerCase();
+  var map=[["лимонад","🍋"],["эспрессо","☕"],["капучино","☕"],["латте","☕"],["американо","☕"],["сок","🧃"],["чай","🍵"],["вино","🍷"],["пиво","🍺"],["коктейл","🍹"],["мохито","🍹"],["салат","🥗"],["цезарь","🥗"],["суп","🍲"],["борщ","🍲"],["паста","🍝"],["спагетти","🍝"],["пицца","🍕"],["бургер","🍔"],["стейк","🥩"],["котлет","🍗"],["куриц","🍗"],["лосось","🐟"],["форель","🐟"],["креветк","🦐"],["торт","🍰"],["тирамису","🍰"],["десерт","🍰"],["мороженое","🍨"],["чизкейк","🍰"],["яичниц","🍳"],["омлет","🍳"],["сыр","🧀"],["круассан","🥐"],["блин","🥞"],["каша","🥣"]];
+  for(var i=0;i<map.length;i++){if(t.indexOf(map[i][0])>=0)return map[i][1]}
+  return {hot:"🍝",cold:"🥗",bar:"🍹",dessert:"🍰"}[m.station]||"🍽";
+}
+function viewMenu(){
+ var cats={};
+ S.menu.forEach(function(m){(cats[m.category]=cats[m.category]||[]).push(m)});
+ var sections=Object.keys(cats).map(function(cat){
+ var rows=cats[cat].map(function(m){
+ var recipe=m.recipe.map(function(r){return '<span class="pill p-gray">'+esc(r.name)+' '+r.qty+' '+esc(r.unit)+'</span>'}).join(" ");
+ var tog=can(["host"])?'<button class="btn btn-sm '+(m.available?"btn-ghost":"btn-olive")+'" onclick="toggleAvail('+m.id+')">'+(m.available?"Снять с продажи":"Вернуть в продажу")+'</button>':"";
+ return '<div class="rowline"><span class="avatar" style="background:'+({hot:"#C75B39",cold:"#7A9B6D",bar:"#B97F26",dessert:"#A95E8C"}[m.station]||"#8A7663")+';font-size:20px">'+dishEmoji(m)+'</span><div class="grow"><b>'+esc(m.name)+'</b> '+(m.available?'<span class="pill p-free">Доступно</span>':'<span class="pill p-low">Недоступно</span>')+'<div class="sub">'+esc(STATION_LABELS[m.station]||m.station)+' · ~'+m.prepMinutes+' мин'+(m.allergens?' · аллергены: '+esc(m.allergens):"")+'</div><div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">'+recipe+'</div></div><b style="color:var(--terra)">'+fmt(m.price)+'</b>'+tog+'</div>';
+ }).join("");
+ return '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:8px">'+esc(cat)+'</h3>'+rows+'</div>';
+ }).join("");
+ return '<h2 class="sec-title">Меню ресторана</h2><p class="sec-sub">Единый каталог для официантов и кухни. Рецептура под каждым блюдом — по ней списываются продукты.</p>'+sections;
+}
+async function toggleAvail(id){await act("toggle_availability",{menuItemId:id},"Доступность блюда обновлена")}
+
+/* ---------- warehouse ---------- */
+function whRows(){
+ var q=(ui.whSearch||"").toLowerCase();
+ return S.ingredients.filter(function(i){return !q||i.name.toLowerCase().indexOf(q)>=0}).map(function(i){
+ var acts=can(["storekeeper"])?'<button class="btn btn-olive btn-sm" onclick="openReceive('+i.id+')">Приёмка</button> <button class="btn btn-ghost btn-sm" onclick="openWriteoff('+i.id+')">Списание</button>':"";
+ return '<tr><td><b>'+esc(i.name)+'</b><div style="font-size:12px;color:var(--muted)">'+esc(i.category)+' · '+esc(i.storage)+'</div></td><td><span class="qty-big'+(i.low?" low":"")+'">'+i.qty+' '+esc(i.unit)+'</span>'+(i.low?' <span class="pill p-low">Ниже минимума</span>':"")+'</td><td>'+i.minQty+' '+esc(i.unit)+'</td><td>'+fmt(i.price)+'</td><td>'+esc(i.supplier||"—")+'</td><td>'+esc(i.expiry||"—")+'</td><td style="white-space:nowrap">'+acts+'</td></tr>';
+ }).join("")||'<tr><td colspan="7"><div class="empty">Ничего не найдено</div></td></tr>';
+}
+function viewWarehouse(){
+ var stockVal=S.ingredients.reduce(function(a,i){return a+i.qty*i.price},0);
+ var low=S.ingredients.filter(function(i){return i.low}).length;
+ var moves=S.movements.map(function(m){
+ var label=m.type==="receive"?"Приёмка":(m.type==="usage"?"Расход по заказу":"Списание");
+ var col=m.qty>=0?"#5B7038":"#B3341F";
+ return '<div class="rowline"><div class="grow"><b>'+esc(m.name)+'</b><div class="sub">'+label+' · '+esc(m.note)+' · '+esc(m.actor)+' · '+minsText(m.mins)+'</div></div><b style="color:'+col+'">'+(m.qty>0?"+":"")+m.qty+'</b></div>';
+ }).join("")||'<div class="empty">Движений пока нет</div>';
+ var addBtn=can(["storekeeper"])?'<button class="btn btn-primary btn-sm" onclick="openAddIngredient()">+ Добавить продукт</button>':"";
+ return '<h2 class="sec-title">Склад</h2><p class="sec-sub">Остатки обновляются автоматически при готовности блюд — по рецептуре меню.</p>'
+ +'<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
+ +kpi("#EDF3E4","#7A8B4F",'<path d="M21 8 12 3 3 8v8l9 5 9-5V8z" stroke="#7A8B4F" stroke-width="2" fill="none" stroke-linejoin="round"/>',"Позиций",S.ingredients.length,"в каталоге склада")
+ +kpi("#FBD9D3","#B3341F",'<path d="M12 3 2 20h20L12 3z" stroke="#B3341F" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="#B3341F" stroke-width="2" stroke-linecap="round"/>',"Ниже минимума",low,"нужна закупка")
+ +kpi("#FBE7CE","#A05A1E",'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="#A05A1E" stroke-width="2" fill="none" stroke-linecap="round"/>',"Стоимость запасов",fmt(Math.round(stockVal)),"по закупочным ценам")
+ +'</div>'
+ +'<div class="card">'
+ +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><input id="whSearch" placeholder="Поиск продукта…" value="'+esc(ui.whSearch)+'" oninput="ui.whSearch=this.value;document.getElementById(\'whBody\').innerHTML=whRows()" style="flex:1;min-width:200px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FFFCF4;font-size:14.5px;outline:none">'+addBtn+'</div>'
+ +'<div style="overflow-x:auto"><table class="wh-table"><thead><tr><th>Продукт</th><th>Остаток</th><th>Минимум</th><th>Цена за ед.</th><th>Поставщик</th><th>Срок до</th><th></th></tr></thead><tbody id="whBody">'+whRows()+'</tbody></table></div>'
+ +'</div>'
+ +'<div class="card" style="margin-top:18px"><h3 style="margin-bottom:8px">История движения продуктов</h3>'+moves+'</div>';
+}
+function ingById(id){return S.ingredients.find(function(i){return String(i.id)===String(id)})}
+function openReceive(id){
+ var i=ingById(id);
+ openModal('<div class="modal-head"><div><h3>Приёмка поставки</h3><p>'+esc(i.name)+' · сейчас '+i.qty+' '+esc(i.unit)+'</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div class="field"><label>Количество ('+esc(i.unit)+')</label><input id="rcQty" type="number" min="0" step="any" placeholder="Например, 5"></div>'
+ +'<div class="field"><label>Примечание</label><input id="rcNote" placeholder="Поставщик, накладная №…"></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="doReceive('+i.id+')">Принять на склад</button>');
+}
+async function doReceive(id){var q=parseFloat(($('#rcQty')||{}).value);if(!(q>0)){toast("Укажите количество больше нуля",true);return}if(await act("receive_stock",{ingredientId:id,qty:q,note:($('#rcNote')||{}).value||""},"Остаток обновлён"))closeModal()}
+function openWriteoff(id){
+ var i=ingById(id);
+ openModal('<div class="modal-head"><div><h3>Списание продукта</h3><p>'+esc(i.name)+' · остаток '+i.qty+' '+esc(i.unit)+'</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div class="field"><label>Количество ('+esc(i.unit)+')</label><input id="woQty" type="number" min="0" step="any" placeholder="Например, 0.5"></div>'
+ +'<div class="field"><label>Причина</label><select id="woReason"><option>Испорчено</option><option>Истёк срок годности</option><option>Брак</option><option>Другое</option></select></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="doWriteoff('+i.id+')">Списать</button>');
+}
+async function doWriteoff(id){var q=parseFloat(($('#woQty')||{}).value);if(!(q>0)){toast("Укажите количество больше нуля",true);return}if(await act("writeoff_stock",{ingredientId:id,qty:q,reason:($('#woReason')||{}).value||""},"Продукт списан"))closeModal()}
+function openAddIngredient(){
+ var cats=["Овощи","Фрукты","Мясо","Рыба","Молочная продукция","Бакалея","Специи","Напитки","Замороженные продукты","Прочее"];
+ openModal('<div class="modal-head"><div><h3>Новый продукт на склад</h3><p>Сразу укажите минимальный остаток — система предупредит о закупке.</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +'<div class="field"><label>Название</label><input id="aiName" placeholder="Например, моцарелла"></div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Категория</label><select id="aiCat">'+cats.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select></div>'
+ +'<div class="field"><label>Единица</label><select id="aiUnit"><option>кг</option><option>шт</option><option>л</option></select></div></div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Количество сейчас</label><input id="aiQty" type="number" min="0" step="any" value="0"></div>'
+ +'<div class="field"><label>Минимум</label><input id="aiMin" type="number" min="0" step="any" value="0"></div></div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Закупочная цена за ед., ₽</label><input id="aiPrice" type="number" min="0" value="0"></div>'
+ +'<div class="field"><label>Место хранения</label><input id="aiStorage" value="Склад А"></div></div>'
+ +'<div class="field"><label>Поставщик</label><input id="aiSupplier" placeholder="Название компании"></div>'
+ +'<button class="btn btn-primary" style="width:100%" onclick="doAddIngredient()">Добавить продукт</button>');
+}
+async function doAddIngredient(){
+ var name=($('#aiName')||{}).value||"";
+ if(!name.trim()){toast("Укажите название продукта",true);return}
+ var ok=await act("add_ingredient",{name:name.trim(),category:$("#aiCat").value,unit:$("#aiUnit").value,qty:parseFloat($("#aiQty").value)||0,minQty:parseFloat($("#aiMin").value)||0,price:parseFloat($("#aiPrice").value)||0,storage:$("#aiStorage").value,supplier:$("#aiSupplier").value},"Продукт добавлен на склад");
+ if(ok)closeModal();
+}
+
+/* ---------- cashier ---------- */
+function viewCashier(){
+ var byMethod={cash:0,card:0,split:0};
+ S.payments.forEach(function(p){byMethod[p.method]=(byMethod[p.method]||0)+p.amount});
+ var bills=S.orders.slice().sort(function(a,b){return (a.status==="bill"?0:1)-(b.status==="bill"?0:1)});
+ var billCards=bills.map(function(o){
+ var tbl=S.tables.find(function(x){return String(x.id)===String(o.tableId)});
+ return '<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:16px 18px"><div style="flex:1;min-width:200px"><b>Стол №'+esc(tbl?tbl.label:"?")+'</b> · '+esc(o.number)+' '+statusPill(o.status)+'<div style="font-size:12.5px;color:var(--muted);margin-top:3px">Официант '+esc(o.waiterName||"—")+' · гостей '+o.guests+' · '+o.items.reduce(function(a,i){return a+i.qty},0)+' поз. · '+minsText(o.mins)+'</div></div><b style="font-size:19px;color:var(--terra)">'+fmt(o.total)+'</b><button class="btn btn-primary btn-sm" onclick="openPay('+o.id+')">Принять оплату</button></div>';
+ }).join("");
+ var hist=S.payments.slice(0,12).map(function(p){return '<div class="rowline"><div class="grow"><b>'+fmt(p.amount)+'</b><div class="sub">'+(p.method==="cash"?"Наличные":(p.method==="split"?"Разделённый счёт":"Карта"))+' · '+minsText(p.mins)+'</div></div></div>'}).join("")||'<div class="empty">Оплат сегодня пока нет</div>';
+ return '<h2 class="sec-title">Касса</h2><p class="sec-sub">Активные счета столов. Приём оплат и закрытие счетов.</p>'
+ +'<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">'
+ +kpi("#EDF3E4","#7A8B4F",'<rect x="2" y="6" width="20" height="12" rx="2" stroke="#7A8B4F" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="2.6" stroke="#7A8B4F" stroke-width="2" fill="none"/>',"Наличные",fmt(byMethod.cash||0),"сегодня")
+ +kpi("#FCE3D3","#C75B39",'<rect x="2" y="5" width="20" height="14" rx="2" stroke="#C75B39" stroke-width="2" fill="none"/><path d="M2 10h20" stroke="#C75B39" stroke-width="2"/>',"Карта",fmt(byMethod.card||0),"сегодня")
+ +kpi("#F3E9D6","#8A5A1E",'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5" stroke="#8A5A1E" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',"Разделённые",fmt(byMethod.split||0),"сегодня")
+ +'</div>'
+ +'<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px">'+(billCards||'<div class="card empty">Активных счетов нет — все столы оплачены</div>')+'</div>'
+ +'<div class="card"><h3 style="margin-bottom:8px">История оплат сегодня</h3>'+hist+'</div>';
+}
+function openPay(orderId){
+ var o=S.orders.find(function(x){return String(x.id)===String(orderId)});if(!o)return;
+ ui.payMethod="card";ui.payOrderId=orderId;
+ var tbl=S.tables.find(function(x){return String(x.id)===String(o.tableId)});
+ var items=o.items.map(function(it){return '<div class="cart-line"><div style="flex:1">'+esc(it.name)+' <span style="color:var(--muted)">×'+it.qty+'</span></div><b>'+fmt(it.price*it.qty)+'</b></div>'}).join("");
+ openModal('<div class="modal-head"><div><h3>Оплата · стол №'+esc(tbl?tbl.label:"?")+'</h3><p>Заказ '+esc(o.number)+' · официант '+esc(o.waiterName||"—")+'</p></div><button class="x-btn" onclick="closeModal()">✕</button></div>'
+ +items
+ +'<div class="rowline" style="border-top:2px solid var(--line);margin-top:6px"><div class="grow"><b>К оплате</b></div><b style="font-size:20px;color:var(--terra)">'+fmt(o.total)+'</b></div>'
+ +'<div class="field" style="margin-top:14px"><label>Способ оплаты</label><div class="radio-row" id="payMethods">'
+ +'<div class="radio-card" data-m="cash" onclick="setPayMethod(\'cash\')">Наличные</div>'
+ +'<div class="radio-card sel" data-m="card" onclick="setPayMethod(\'card\')">Карта</div>'
+ +'<div class="radio-card" data-m="split" onclick="setPayMethod(\'split\')">Разделить счёт</div>'
+ +'</div></div>'
+ +'<p class="auth-note">После подтверждения оплаты счёт закроется, а платёж появится в истории кассы.</p>'
+ +'<button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="doPay()">Принять оплату '+fmt(o.total)+'</button>');
+}
+function setPayMethod(m){ui.payMethod=m;$$("#payMethods .radio-card").forEach(function(c){c.classList.toggle("sel",c.dataset.m===m)})}
+async function doPay(){
+ var r=await act("pay_order",{orderId:ui.payOrderId,method:ui.payMethod},"");
+ if(r){closeModal();toast("Оплата принята. Стол освобождён, выручка обновлена")}
+}
+
+/* ---------- bookings ---------- */
+function viewBookings(){
+ var list=S.bookings.map(function(b){return '<div class="rowline"><span class="avatar" style="background:#7A8B4F">'+esc(b.name.charAt(0))+'</span><div class="grow"><b>'+esc(b.name)+'</b><div class="sub">'+esc(b.phone||"без телефона")+' · '+b.guests+' гост.</div></div><b style="color:var(--terra);font-size:17px">'+esc(b.time)+'</b></div>'}).join("")||'<div class="empty">Бронирований пока нет</div>';
+ var form=can(["host"])?'<div class="card" style="margin-top:18px"><h3 style="margin-bottom:12px">Новая бронь</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">'
+ +'<div class="field" style="margin:0"><label>Имя гостя</label><input id="bkName" placeholder="Имя"></div>'
+ +'<div class="field" style="margin:0"><label>Телефон</label><input id="bkPhone" placeholder="+7 …"></div>'
+ +'<div class="field" style="margin:0"><label>Время</label><input id="bkTime" placeholder="19:00"></div>'
+ +'<div class="field" style="margin:0"><label>Гостей</label><input id="bkGuests" type="number" min="1" max="20" value="2"></div></div>'
+ +'<button class="btn btn-primary btn-sm" style="margin-top:14px" onclick="createBooking()">Добавить бронирование</button></div>':"";
+ return '<h2 class="sec-title">Бронирования</h2><p class="sec-sub">Гости на сегодня. Администратор зала видит очередь и рассаживает гостей по столам.</p><div class="card">'+list+'</div>'+form;
+}
+async function createBooking(){
+ var name=($('#bkName')||{}).value||"",time=($('#bkTime')||{}).value||"";
+ if(!name.trim()||!time.trim()){toast("Укажите имя гостя и время",true);return}
+ await act("create_booking",{name:name.trim(),phone:($('#bkPhone')||{}).value||"",time:time.trim(),guests:parseInt(($('#bkGuests')||{}).value,10)||2},"Бронирование добавлено");
+}
+
+/* ---------- chat ---------- */
+function viewChat(){
+ var channels=[["general","Общий чат"],["kitchen","Кухня"],["waiters","Официанты"],["admins","Администрация"]];
+ var tabs=channels.map(function(c){return '<button type="button" class="chip'+(ui.chatChannel===c[0]?" active":"")+'" onclick="setChatChannel(\''+c[0]+'\')">'+c[1]+'</button>'}).join("");
+ var msgs=(S.chats[ui.chatChannel]||[]).map(function(m){
+ return '<div class="msg'+(m.mine?" mine":"")+'"><div class="m-head">'+esc(m.authorName)+' · '+esc(m.authorRole)+'<span class="m-time">'+minsText(m.mins)+'</span></div><div>'+esc(m.text)+'</div></div>';
+ }).join("")||'<div class="empty">В этом канале пока тихо</div>';
+ var ann=S.announcements[0]?'<div class="notice info" style="margin-bottom:14px"><b>Объявление:</b> '+esc(S.announcements[0].text)+' <span style="color:var(--muted)">— '+esc(S.announcements[0].author)+'</span></div>':"";
+ return '<h2 class="sec-title">Чат команды</h2><p class="sec-sub">Сотрудники общаются внутри Ресторан — без внешних мессенджеров.</p>'
+ +ann+'<div class="chips">'+tabs+'</div>'
+ +'<div class="card"><div class="chat-box" id="chatBox">'+msgs+'</div>'
+ +'<div class="chat-input-row"><input id="chatInput" placeholder="Сообщение команде…" maxlength="1000" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn btn-primary" onclick="sendChat()">Отправить</button></div></div>';
+}
+function setChatChannel(c){ui.chatChannel=c;renderView()}
+async function sendChat(){
+ var inp=$("#chatInput");if(!inp||!inp.value.trim())return;
+ var text=inp.value.trim();inp.value="";
+ await act("send_chat",{channel:ui.chatChannel,text:text},"");
+ var box=$("#chatBox");if(box)box.scrollTop=box.scrollHeight;
+}
+
+/* ---------- notifications ---------- */
+function viewNotif(){
+ var list=S.notifications.map(function(n){
+ return '<div class="notif'+(n.isRead?"":" unread")+'"><b>'+esc(n.title)+'</b> <span class="nt">'+minsText(n.mins)+'</span><p>'+esc(n.body)+'</p></div>';
+ }).join("")||'<div class="empty">Уведомлений пока нет. События ресторана появятся здесь автоматически.</div>';
+ return '<h2 class="sec-title">Уведомления</h2><p class="sec-sub">События вашей роли: заказы, готовность блюд, счета и склад. Непрочитанных: '+S.unread+'.</p>'
+ +'<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-ghost btn-sm" onclick="markRead()">Отметить все прочитанными</button></div>'
+ +list;
+}
+async function markRead(){await act("mark_notifications_read",{},"Все уведомления отмечены прочитанными")}
+
+/* ---------- shifts ---------- */
+function viewShifts(){
+ var rows=S.shifts.map(function(s){
+ var st=s.status==="working"?'<span class="pill p-working">Работает</span>':(s.status==="done"?'<span class="pill p-gray">Завершена</span>':'<span class="pill p-gray">Запланирована</span>');
+ var btn="";
+ if(s.mine)btn='<button class="btn btn-sm '+(s.status==="working"?"btn-ghost":"btn-olive")+'" onclick="toggleShift()">'+(s.status==="working"?"Завершить смену":"Начать смену")+'</button>';
+ return '<div class="rowline"><span class="avatar" style="background:'+(S.staff.find(function(x){return String(x.id)===String(s.staffId)})||{}).color+'">'+esc(s.name.charAt(0))+'</span><div class="grow"><b>'+esc(s.name)+'</b>'+(s.mine?' <span class="pill p-new">Вы</span>':"")+'<div class="sub">'+esc(s.roleLabel)+(s.start?' · '+esc(s.start)+(s.end?' — '+esc(s.end):""):"")+'</div></div>'+st+btn+'</div>';
+ }).join("")||'<div class="empty">Смен на сегодня нет</div>';
+ return '<h2 class="sec-title">Смены</h2><p class="sec-sub">Кто работает сегодня в «'+esc(S.restaurant.name)+'». Начните и завершите свою смену одной кнопкой.</p><div class="card">'+rows+'</div>';
+}
+async function toggleShift(){await act("shift_toggle",{},"Смена обновлена")}
+
+/* ---------- modal helpers ---------- */
+function openModal(html,wide){
+ $("#modalRoot").innerHTML='<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal'+(wide?" wide":"")+'">'+html+'</div></div>';
+}
+function closeModal(){$("#modalRoot").innerHTML=""}
+
+/* ---------- polling (near real-time demo updates) ---------- */
+setInterval(function(){
+ if(document.hidden||!S)return;
+ var ae=document.activeElement;
+ var typing=ae&&["INPUT","TEXTAREA","SELECT"].indexOf(ae.tagName)>=0;
+ if(typing||$("#modalRoot").innerHTML)return;
+ loadState();
+},6000);
+
+/* ---------- init ---------- */
+async function applyRoleParam(params){
+ var r=params.get("role");if(!r||!ROLE_LABELS[r]||!S)return;
+ if(role()===r)return;
+ var resp=await api("/api/resto-action",{action:"set_role",role:r});
+ if(resp.ok){ui.section=ROLE_DEFAULTS[r]||ui.section;await loadState()}
+}
+(async function init(){
+ setTimeout(function(){var h=document.getElementById("bootHint");var b=document.getElementById("bootView");if(h&&b&&!b.hidden)h.hidden=false},9000);
+ try{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){})}catch(e){}
+ var params=new URLSearchParams(location.search);
+ var mode=params.get("mode"), token=params.get("token");
+ if(mode==="verify"&&token){
+ var v=await api("/api/auth-verify",{token:token});
+ showNotice(v.ok?"Email подтверждён! Войдите с вашим паролем.":((v.data&&v.data.error)||"Ссылка подтверждения недействительна."),v.ok?"ok":"err");
+ showBootAuth();showAuthForm("login");history.replaceState({},document.title,"/resto.html");
+ }else if(mode==="reset"&&token){
+ resetToken=token;showBootAuth();showAuthForm("reset");history.replaceState({},document.title,"/resto.html");
+ }
+ var wantAuth=false;try{wantAuth=sessionStorage.getItem("dbs_show_auth")==="1";if(wantAuth)sessionStorage.removeItem("dbs_show_auth")}catch(e){}
+ var me=await api("/api/auth-me");
+ if(me.ok&&!wantAuth){await enterApp();await applyRoleParam(params)}
+ else if(wantAuth){if(me.ok)await api("/api/auth-logout",{});showBootAuth();showNotice("Открываем…","info")}
+ else if(mode==="verify"||mode==="reset"){/* auth forms already shown */}
+ else{await enterGuest(true);await applyRoleParam(params)}
+})();
+
+/* ===== global: app switcher + Escape closes overlays ===== */
+(function(){
+ try{
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    try{if(typeof closeSheet==='function')closeSheet();}catch(_){}
+    try{if(typeof closeModal==='function')closeModal();}catch(_){}
+    var lb=document.getElementById('lightbox');if(lb)lb.classList.remove('open');
+    var m=document.getElementById('appSwitchMenu');if(m)m.style.display='none';
+  });
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 PHUKET RENT FLOW"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
+  var here=location.pathname;
+  var box=document.createElement('div');box.id='appSwitchBox';
+  box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
+  var links=APPS.map(function(a){var path=a[0].split('?')[0];var cur=(path==='/'&&here==='/')||(path!=='/'&&here.indexOf(path)===0);return '<a href="'+a[0]+'" style="display:block;padding:9px 11px;border-radius:10px;color:'+(cur?'#7FB3FF':'#EAF2FE')+';text-decoration:none;font-weight:600;font-size:13.5px'+(cur?';background:rgba(255,255,255,.08)':'')+'">'+a[1]+(cur?' · вы здесь':'')+'</a>';}).join('');
+  box.innerHTML='<div id="appSwitchMenu" style="display:none;background:#101828;color:#EAF2FE;border-radius:16px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.35);width:244px;margin-bottom:10px;margin-left:auto">'+links+'</div>'
+   +'<button id="appSwitchBtn" type="button" style="float:right;background:#101828;color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.3)">☰ Системы</button>';
+  document.body.appendChild(box);
+  var btn=document.getElementById('appSwitchBtn'),menu=document.getElementById('appSwitchMenu');
+  if(btn&&menu)btn.addEventListener('click',function(){menu.style.display=menu.style.display==='block'?'none':'block';});
+ }catch(_){}
+})();
+
+
+/* ===== global: browser history for section navigation ===== */
+(function(){
+ try{
+  if(!window.history||!window.history.pushState)return;
+  function cur(){try{return ui.section;}catch(_){return null;}}
+  function go(id){try{if(typeof goSection==='function')goSection(id);}catch(_){}}
+  var startHash=(location.hash||'').slice(1);
+  try{history.replaceState({v:cur()},'','#'+cur());}catch(_){}
+  var last=cur(),restored=false;
+  setInterval(function(){
+    var c=cur();
+    if(!restored){
+      var hasS=false;try{hasS=typeof S!=='undefined'&&!!S;}catch(_){}
+      if(hasS){
+        restored=true;
+        if(startHash&&startHash!==c){last=startHash;try{history.replaceState({v:startHash},'','#'+startHash);}catch(_){}go(startHash);return;}
+      }
+    }
+    if(c&&c!==last){last=c;try{history.pushState({v:c,a:1},'','#'+c);}catch(_){}}
+  },250);
+  window.addEventListener('popstate',function(e){
+    var v=e.state&&e.state.v;
+    if(v&&v!==cur()){last=v;go(v);return;}
+    var h=(location.hash||'').slice(1);
+    if(h&&h!==cur()){last=h;go(h);}
+  });
+ }catch(_){}
+})();
+
+/* ===== global: breadcrumbs (single component for all products) ===== */
+(function(){
+ try{
+  var APP="RESTO FLOW";
+  var style=document.createElement('style');
+  style.textContent='#breadcrumbs{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid rgba(16,24,40,.12);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:650;color:#667085;box-shadow:0 6px 20px rgba(16,24,40,.12);max-width:calc(100vw - 24px);white-space:nowrap;font-family:inherit}'
+   +'#breadcrumbs .bc-sep{opacity:.45}'
+   +'#breadcrumbs .bc-txt{display:inline-block;overflow:hidden;text-overflow:ellipsis;max-width:190px;vertical-align:bottom}'
+   +'#breadcrumbs a{text-decoration:none;color:inherit}'
+   +'#breadcrumbs .bc-cur{color:#101828;font-weight:800}'
+   +'#breadcrumbs .bc-back{font-weight:800;color:#175cd3;white-space:nowrap}'
+   +'@media(max-width:640px){#breadcrumbs{font-size:11.5px;padding:6px 11px;max-width:calc(100vw - 16px);top:8px}#breadcrumbs .bc-txt{max-width:110px}}';
+  document.head.appendChild(style);
+  var bar=document.createElement('nav');bar.id='breadcrumbs';bar.setAttribute('aria-label','Хлебные крошки');
+  document.body.appendChild(bar);
+  function curSectionId(){
+    try{if(typeof ui!=='undefined'&&ui&&ui.section)return ui.section;}catch(_){}
+    try{return view;}catch(_){}
+    return null;
+  }
+  function cleanLbl(btn,lbl){
+    try{
+      if(lbl)return lbl.textContent.trim();
+      var c=btn.cloneNode(true);
+      var bad=c.querySelectorAll('.ic,.bdg,.nbadge,.icon');for(var j=0;j<bad.length;j++)bad[j].remove();
+      return c.textContent.replace(/\s+/g,' ').trim().replace(/\d+$/,'').trim();
+    }catch(_){return btn.textContent.trim();}
+  }
+  function sectionLabel(){
+    var id=curSectionId();
+    try{
+      if(id&&typeof NAV!=='undefined'&&Array.isArray(NAV)){var n=NAV.find(function(x){return x[0]===id||x.id===id;});if(n)return (n[1]||n.label).replace(/^[^A-Za-zА-Яа-яЁё0-9]+/,'');}
+    }catch(_){}
+    if(id){
+      var btns=document.querySelectorAll('.nav-item,.nav-btn');
+      for(var i=0;i<btns.length;i++){
+        var oc=btns[i].getAttribute('onclick')||'';
+        if(oc.indexOf("'"+id+"'")>=0||oc.indexOf('"'+id+'"')>=0||btns[i].dataset&&btns[i].dataset.view===id||btns[i].dataset&&btns[i].dataset.v===id){
+          var lbl=btns[i].querySelector('.nlbl');return cleanLbl(btns[i],lbl);
+        }
+      }
+    }
+    var act=document.querySelector('.nav-item.active .nlbl,.nav-btn.on');
+    return act?cleanLbl(act,null):'';
+  }
+  function detailLabel(){
+    try{if(curSectionId()==='car'&&typeof carById==='function'&&typeof carDetailId!=='undefined'){var c=carById(carDetailId);if(c)return c.name;}}catch(_){}
+    var cands=document.querySelectorAll('.sheet-wrap.open h3,.sheet-wrap.open h2,.modal.open h3,.modal.open h2,[class*="sheet"].open h3,[class*="modal"].open h3');
+    for(var i=0;i<cands.length;i++){var t=cands[i].textContent.trim();if(t)return t.slice(0,44);}
+    return '';
+  }
+  function bootVisible(){
+    var bvs=document.querySelectorAll('[id*="boot"]');
+    for(var i=0;i<bvs.length;i++){var el=bvs[i];if(el.offsetParent!==null&&!el.classList.contains('hidden'))return true;}
+    return false;
+  }
+  function escT(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function render(){
+    if(bootVisible()){bar.style.display='none';return;}
+    bar.style.display='flex';
+    try{var hd=document.querySelectorAll('header,.topbar,.appbar,.top-bar,#topbar,.app-header');var tp=70;for(var hi=0;hi<hd.length;hi++){var hr=hd[hi].getBoundingClientRect();if(hr.height>4&&hr.bottom>0&&hr.bottom<170){tp=Math.max(tp,hr.bottom+8);}}bar.style.top=tp+'px';}catch(_){}
+    var sec=sectionLabel(),det=detailLabel();
+    var parts=[];
+    parts.push('<a href="#" data-bc-back="1" class="bc-back">‹ Назад</a>');parts.push('<span class="bc-sep">›</span>');parts.push('<a href="/">⌂ LidMarket</a>');
+    parts.push('<span class="bc-sep">›</span>');
+    if(sec||det)parts.push('<a href="#" data-bc-app="1">'+escT(APP)+'</a>');
+    else parts.push('<span class="bc-cur">'+escT(APP)+'</span>');
+    if(sec){parts.push('<span class="bc-sep">›</span>');parts.push(det?'<span class="bc-txt">'+escT(sec)+'</span>':'<span class="bc-txt bc-cur">'+escT(sec)+'</span>');}
+    if(det){parts.push('<span class="bc-sep">›</span>');parts.push('<a href="#" data-bc-det="1" class="bc-txt bc-cur">'+escT(det)+'</a>');}
+    var html=parts.join('');
+    if(bar.innerHTML!==html)bar.innerHTML=html;
+  }
+  bar.addEventListener('click',function(e){
+    var back=e.target.closest('[data-bc-back]');var app=e.target.closest('[data-bc-app]');
+    if(back){e.preventDefault();try{if(window.history.state&&window.history.state.a)history.back();else{var fb=document.querySelector('.nav-btn.on,.nav-item.active,.nav-btn,.nav-item');if(fb)fb.click();}}catch(_){}e.stopPropagation();return;}
+    var det=e.target.closest('[data-bc-det]');
+    if(app){e.preventDefault();var b=document.querySelector('.nav-btn,.nav-item');if(b)b.click();}
+    else if(det){e.preventDefault();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
+    e.stopPropagation();
+  });
+  setInterval(render,350);render();
+ }catch(_){}
+})();
+
+</script>
+
+<script>
+/* ===== global: clickable KPI cards and charts ===== */
+(function(){try{
+var MAP={"выруч": "cashier", "касс": "cashier", "кухн": "kitchen", "готов": "kitchen", "блюд": "menu", "меню": "menu", "стол": "tables", "зал": "tables", "брон": "bookings", "смен": "shifts", "склад": "warehouse", "остат": "warehouse", "уведом": "notif", "чат": "chat"};var VALID=["dashboard", "tables", "kitchen", "menu", "warehouse", "cashier", "bookings", "chat", "notif", "shifts"];var CHART="cashier";
+var st=document.createElement('style');st.textContent='[data-lmclick]{cursor:pointer!important}';document.head.appendChild(st);
+function navTo(id){try{if(typeof goSection==='function'){goSection(id);return;}}catch(_){}
+ try{view=id;}catch(_){return;}
+ try{if(typeof renderChrome==='function')renderChrome();}catch(_){}
+ try{if(typeof renderAll==='function')renderAll();else if(typeof renderStaff==='function')renderStaff();}catch(_){}
+ try{window.scrollTo(0,0);}catch(_){}}
+function pick(el){
+ var c=el.closest('.card,.panel,.widget,section,[class*="card"]');
+ var h=c?c.querySelector('h1,h2,h3,h4,.card-title,.sec-title,.card-h,.sec-t,.card-t'):null;
+ var txt=((h?h.textContent+' ':'')+(el.textContent||'')).toLowerCase();
+ for(var k in MAP){if(txt.indexOf(k)>=0)return MAP[k];}
+ return null;}
+function bindOne(el){
+ if(el.dataset.lmclick||el.offsetParent===null)return;
+ var t=pick(el);
+ if(!t){var cn=(typeof el.className==='string'?el.className:'');if(/bar/.test(cn)||el.closest('.bars,.bars7,.chart,.chart7'))t=CHART;}
+ if(!t||VALID.indexOf(t)<0)return;
+ el.dataset.lmclick='1';el.title='Открыть раздел';
+ el.addEventListener('click',function(e){e.stopPropagation();navTo(t);});
+}
+function bind(){
+ document.querySelectorAll('.kpi,.kpi-card,.stat-card,.metric-card,.metric,.bars .bar-col,.bars>div,.bar-col,.chart-bar,.bars7 .col,.bars7>div,.chart7 .col').forEach(bindOne);
+ document.querySelectorAll('.card .bar-track').forEach(function(el){
+   if(el.closest('[data-trip-open],[data-car-open]'))return;
+   bindOne(el);
+ });
+}
+setInterval(bind,700);bind();
+}catch(_){}})();
+</script>
+</body>
+</html>
