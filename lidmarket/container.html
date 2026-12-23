@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CONTAINER FLOW — операционная платформа контейнерных перевозок</title>
 <meta name="description" content="Единая цифровая система управления контейнерными перевозками: заказы, диспетчерская, терминалы, таможня, финансы.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ARdR3UHAHlxJqLhKeBh06wGSeGJMXOyiqyjmTop0vjOU5gM5HtxLo0qpZtY37rtUK4PqjbrPdqEzCCfhuK2-sy3Obk12SLHyzHFGj0gksdVIlvgpgpMSycQmxyxfsnlGXJJd9ATGHvIbHyYDR4lwHQ" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=mc7CI1GGPq4FBYPJsSKgkVw_v-ecfKTN3RSxbq0zXLAmng9vStIyPYa2zzO8amfsEVzbSplXlVxtBGLSiOXlFzVpJQDOcrnGl27BQ5Mdu-2rTy3rejqg4UBUxPVu38WhyhUmsxLcGIsjRwJdsPjRag" charset="UTF-8"></script><style>
 :root{
   --bg:#0B0F14; --bg2:#10161E; --panel:#141C25; --panel2:#18212C; --line:#243142; --line2:#2E3E52;
   --ink:#E8EEF4; --mut:#8FA3B8; --dim:#5E7186;
@@ -116,6 +116,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .bar{height:8px;background:var(--bg2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .bar.sm{height:6px}
+.barRow{display:grid;grid-template-columns:190px 1fr 130px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
 .rowFlex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .mt{margin-top:14px}.mb{margin-bottom:14px}
 .divider{height:1px;background:var(--line);margin:16px 0}
@@ -174,12 +175,48 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .stepBtn.problem{grid-column:span 2;border-color:rgba(248,113,113,.5);color:var(--red)}
 @media(max-width:640px){.stepBtns{grid-template-columns:1fr}.side{width:210px}.content{padding:14px}}
 @media(max-width:900px){
+  html,body{overflow-x:hidden;max-width:100%}
   .layout{display:block}
-  .side{width:100%;height:auto;position:relative;display:flex;gap:4px;overflow-x:auto;padding:10px 12px;align-items:center}
-  .side .brand{border:none;margin:0;padding:0 8px 0 2px;flex:none}
+  .side{width:100%;height:auto;position:relative;display:flex;flex-direction:column;gap:8px;padding:10px 12px 8px;overflow:visible;background:var(--bg2);border-bottom:1px solid var(--line)}
+  .side .brand{border:none;margin:0;padding:0;flex:none}
+  #sideNav{display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;max-width:100%}
+  #sideNav::-webkit-scrollbar{display:none}
+  .navItem{flex:0 0 auto;width:auto;white-space:nowrap;padding:8px 12px;font-size:13.5px;border:1px solid var(--line);background:var(--panel)}
+  .navItem.on{border-color:var(--acc)}
   .navSec,.sideFoot{display:none}
-  .navItem{width:auto;white-space:nowrap;padding:8px 11px}
   .navItem .cnt{display:none}
+  .main{min-width:0;width:100%;max-width:100%}
+  .topbar{padding:10px 12px;gap:8px}
+  .topbar h1{font-size:17px}
+  .tbRight{flex-wrap:nowrap;min-width:0;flex:1 1 auto}
+  #globalSearch{width:auto!important;flex:1 1 140px;min-width:0}
+  .userChip b,.userChip small{display:none}
+  .userChip{padding:5px}
+  .content{padding:14px 12px 40px}
+  .gridM>*{min-width:0}
+  .panel{padding:14px;min-width:0;max-width:100%}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabBtn{flex:0 0 auto}
+  .kcol{flex-basis:min(268px,86vw)}
+  .kpi .kv{font-size:23px}
+  .modalBox{padding:18px}
+  #modalBack{padding:12px 8px}
+  .tbl{font-size:13px}
+  .barRow{grid-template-columns:104px 1fr 84px!important;font-size:12.5px!important;gap:8px!important}
+  .spSvg{height:54vw;min-height:210px}
+  .spUI{padding-top:4vh}
+  .pageHead h2{font-size:24px}
+}
+@media(max-width:640px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .kvGrid{grid-template-columns:1fr 1fr}
+  .stepBtns{grid-template-columns:1fr}
+  .spStat{min-width:104px;padding:10px 12px}
+  .spStat b{font-size:20px}
+  .btn{padding:9px 13px}
+  .kpi{padding:13px}
+  .kpi .kv{font-size:21px}
 }
 @media print{
   body>*{display:none!important}
@@ -2285,7 +2322,7 @@ function renderAI(main) {
 /* ================= analytics ================= */
 function barRow(label, valN, max, valText) {
   const pct = max ? Math.round(valN / max * 100) : 0;
-  return '<div style="display:grid;grid-template-columns:190px 1fr 130px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px"><div class="mut">' + esc(label) + '</div><div class="bar sm"><i style="width:' + pct + '%"></i></div><div style="text-align:right"><b>' + esc(valText) + "</b></div></div>";
+  return '<div class="barRow"><div class="mut">' + esc(label) + '</div><div class="bar sm"><i style="width:' + pct + '%"></i></div><div style="text-align:right"><b>' + esc(valText) + "</b></div></div>";
 }
 function renderAnalytics(main) {
   let h = pageHead("Аналитика", "Аналитика и эффективность", "Все показатели — по реальным карточкам заказов и платежам этой системы.");
@@ -2509,8 +2546,8 @@ function init() {
   const spEnter = $("#spEnter"), spSkip = $("#spSkip"), spEl = $("#splashScreen");
   if (spEnter) spEnter.addEventListener("click", dismissSplash);
   if (spSkip) spSkip.addEventListener("click", dismissSplash);
-  if (spEl) spEl.addEventListener("click", e => { if (e.target === spEl) dismissSplash(); });
-  setTimeout(dismissSplash, 11000);
+  if (spEl) spEl.addEventListener("click", () => dismissSplash());
+  setTimeout(dismissSplash, 10000);
 
   warmServer();
   pullServer().then(() => { if ($("#appShell").classList.contains("on")) rerender(); });
@@ -2555,5 +2592,5 @@ function splashCounters() {
 
 document.addEventListener("DOMContentLoaded", init);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ead92c9ae493eb',t:'MTc5ODA2NTQyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ead92c9ae493eb',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eaee291972635f',t:'MTc5ODA2NjI3OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eaee291972635f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
