@@ -3,15 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Digital Business Systems — цифровые системы, которые работают на ваш бизнес</title>
-<meta name="description" content="Разрабатываем индивидуальные веб-приложения и внутренние платформы для бизнеса: CRM, личные кабинеты клиентов, автоматизацию продаж, онлайн-оплату, push-уведомления и управление сотрудниками.">
+<title>LidMarket — цифровые системы для бизнеса: CRM, касса, склад, личные кабинеты</title>
+<meta name="description" content="Разрабатываем индивидуальные веб-приложения и внутренние платформы для бизнеса: CRM, личные кабинеты клиентов, автоматизацию продаж, онлайн-оплату, push-уведомления и управление сотрудниками. Системы под ключ от 490 000 ₽, срок от 2 недель.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Ваш бизнес. Ваши правила. Ваша цифровая система.">
 <meta property="og:description" content="Индивидуальные цифровые системы для компаний: внутренние приложения, CRM, личные кабинеты, платежи, push-уведомления и интеграции.">
-<meta property="og:image" content="./og-cover.svg">
-<meta property="og:site_name" content="Digital Business Systems">
+<meta property="og:image" content="./og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LidMarket — ваш бизнес, ваши правила, ваша цифровая система">
+<meta name="twitter:description" content="CRM, касса, склад, личные кабинеты. Системы под ключ от 490 000 ₽, срок от 2 недель.">
+<meta name="twitter:image" content="./og-cover.jpg">
+<meta property="og:site_name" content="LidMarket">
 <meta name="theme-color" content="#0A0C11">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <style>
@@ -40,6 +47,36 @@ h1,h2,h3{line-height:1.12;letter-spacing:-.02em}
 .sec-head.center .eyebrow::after{content:"";width:22px;height:2px;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:2px}
 .sec-head h2{font-size:clamp(28px,4vw,44px);font-weight:800;margin-bottom:14px}
 .sec-head p{color:var(--muted);font-size:17px}
+.h-phone{font-weight:800;font-size:15px;color:var(--text);white-space:nowrap}
+.h-phone:hover{color:var(--violet2)}
+.h-tg{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2AABEE,#1D7FB8);color:#fff;flex:none}
+@media(max-width:900px){.h-phone{display:none}}
+.cases-grid,.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+.case-card,.price-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.case-tag{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--cyan);text-transform:uppercase;margin-bottom:14px}
+.case-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.case-row p{color:var(--muted);font-size:14.5px}
+.case-row.now p{color:var(--text)}
+.case-was,.case-now{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;margin-top:2px}
+.case-was{background:rgba(251,113,133,.15);color:#FB7185}
+.case-now{background:rgba(52,211,153,.16);color:#34D399}
+.case-metrics{display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.case-metrics div{min-width:90px}
+.case-metrics b{display:block;font-size:22px;font-weight:800;color:#fff}
+.case-metrics span{font-size:12px;color:var(--muted2);line-height:1.35;display:block}
+.case-link{display:inline-block;margin-top:14px;font-weight:700;color:var(--violet2)}
+.price-card{display:flex;flex-direction:column}
+.price-card.hot{border-color:rgba(167,139,250,.55);background:linear-gradient(180deg,rgba(124,108,255,.14),var(--panel))}
+.price-name{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.price-hot{float:right;background:linear-gradient(135deg,#7C6CFF,#5B5BD6);color:#fff;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.06em}
+.price-val{font-size:32px;font-weight:800;color:#fff;margin:10px 0 2px}
+.price-term{color:var(--cyan);font-weight:700;font-size:14px;margin-bottom:14px}
+.price-card ul{list-style:none;color:var(--muted);font-size:14.5px;display:grid;gap:8px;margin-bottom:20px}
+.price-card ul li::before{content:"✓ ";color:var(--green);font-weight:800}
+.price-card .btn{margin-top:auto}
+.price-note{margin-top:22px;text-align:center;color:var(--muted);font-size:15px;max-width:860px;margin-left:auto;margin-right:auto}
+.lp-contacts{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+.lp-contacts a{color:var(--cyan);font-weight:700}
 .section{padding:104px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 28px;border-radius:14px;font-size:16px;font-weight:650;border:1px solid transparent;transition:.25s;white-space:nowrap}
 .btn-primary{background:linear-gradient(135deg,#7C6CFF,#5B5BD6 55%,#4F7CFF);color:#fff;box-shadow:0 10px 30px rgba(124,108,255,.35)}
@@ -597,17 +634,17 @@ dialog .dlg-close{margin-top:16px}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  html{scroll-behavior:auto}
 }
-
+</style>
 </head>
 <body>
 
 <header>
  <div class="container header-in">
- <a href="#top" class="logo" aria-label="Digital Business Systems — на главную">
+ <a href="#top" class="logo" aria-label="LidMarket — на главную">
  <span class="logo-mark">
  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12"/><path d="m3 7 9 5 9-5"/></svg>
  </span>
- <span>Digital Business<small>Systems</small></span>
+ <span>LidMarket<small>цифровые системы</small></span>
  </a>
  <nav class="main-nav" aria-label="Основная навигация">
  <a href="#live-demo">Живое</a>
@@ -618,6 +655,8 @@ dialog .dlg-close{margin-top:16px}
  <a href="/autoimport.html?guest=1">Автоимпорт</a>
  </nav>
  <div class="header-cta">
+ <a class="h-phone" data-contact="phone" href="tel:+79392566144">+7 (939) 256-61-44</a>
+ <a class="h-tg" data-contact="telegram" href="https://t.me/leadmarketz_bot" target="_blank" rel="noopener" aria-label="Написать в Telegram" title="Telegram"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg></a>
  <a href="#live-demo" class="btn btn-primary" onclick="if(window.showLeadPopup){showLeadPopup();return false}">Обсудить проект</a>
  <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
  </div>
@@ -630,12 +669,12 @@ dialog .dlg-close{margin-top:16px}
  <a href="/grain.html?guest=1">Груз Зерно</a>
  <a href="/autoimport.html?guest=1">Автоимпорт</a>
  <a href="#live-demo" onclick="if(window.showLeadPopup){showLeadPopup();return false}">Обсудить проект</a>
+ <a data-contact="telegram" href="https://t.me/leadmarketz_bot" target="_blank" rel="noopener">Telegram: написать нам</a>
+ <a data-contact="phone" href="tel:+79392566144">Позвонить: +7 (939) 256-61-44</a>
  </nav>
 </header>
 
 <main id="top">
-
-</style>
 <style>
 /* ===== iPhone screens showcase (new hero) ===== */
 .hero2{position:relative;padding:118px 0 84px;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% -10%,#2A2F45 0%,#141824 55%,#0B0E16 100%)}
@@ -825,7 +864,7 @@ dialog .dlg-close{margin-top:16px}
  <div class="container">
  <span class="hero2-badge"><span class="dot"></span>Живые · открываются в один клик</span>
  <h1>Ваш бизнес. Ваши правила.<br><span class="grad">Ваша цифровая система.</span></h1>
- <p class="hero2-sub">Индивидуальные системы под ваш бизнес — не шаблонные сайты. Три живых ниже: нажмите на иконку в телефоне и попадёте внутрь.</p>
+ <p class="hero2-sub">Индивидуальные системы под ваш бизнес — не шаблонные сайты.<br><b style="color:var(--text)">CRM · касса · склад · личный кабинет клиента · автоматизация продаж.</b><br>Сначала — сильнейшие: склад, ресторан и автосервис. Остальные пять систем — по стрелкам в карусели.</p>
  <p class="hero2-hint">Ведите мышкой — телефоны едут за курсором. Наведите, чтобы увеличить; клик по телефону — центрирует его.</p>
 
  <div class="phones-wrap" id="phonesWrap">
@@ -1048,12 +1087,74 @@ dialog .dlg-close{margin-top:16px}
  </div>
 </section>
 
+<section class="section" id="cases">
+ <div class="container">
+ <div class="sec-head"><span class="eyebrow">Кейсы</span><h2>Было → стало</h2><p>Цифры ниже — из живых демо выше. Нажмите на телефон и проверьте сами: каждая система открывается в один клик.</p></div>
+ <div class="cases-grid">
+ <article class="case-card">
+ <div class="case-tag">Склад крепежа</div>
+ <div class="case-row"><span class="case-was">Было</span><p>Заказы в мессенджерах, остатки — «на глаз», цены клиентам — из памяти.</p></div>
+ <div class="case-row now"><span class="case-now">Стало</span><p>Адресное хранение, заказы, POS-касса и B2B-клиенты с тремя типами цен — в одном окне.</p></div>
+ <div class="case-metrics"><div><b>324</b><span>товара<br>с адресным хранением</span></div><div><b>3</b><span>типа цен:<br>закупка, опт, розница</span></div><div><b>POS</b><span>касса и заказы<br>вместе</span></div></div>
+ <a class="case-link" href="/fastener.html?guest=1">Смотреть демо склада →</a>
+ </article>
+ <article class="case-card">
+ <div class="case-tag">Ресторан</div>
+ <div class="case-row"><span class="case-was">Было</span><p>Счета на бумаге, кухня узнаёт заказы по телефону, касса считается в конце смены.</p></div>
+ <div class="case-row now"><span class="case-now">Стало</span><p>Заказ → кухня → касса одной цепочкой: оплаты и финансы видны сразу, без ручных итогов смены.</p></div>
+ <div class="case-metrics"><div><b>6</b><span>рабочих мест<br>команды</span></div><div><b>1</b><span>экран от заказа<br>до оплаты</span></div><div><b>0</b><span>бумажных счетов</span></div></div>
+ <a class="case-link" href="/resto.html?guest=1">Смотреть демо ресторана →</a>
+ </article>
+ <article class="case-card">
+ <div class="case-tag">Автосервис</div>
+ <div class="case-row"><span class="case-was">Было</span><p>Бумажные заказ-наряды: клиент не знает, что ремонтируют, сколько это стоит и когда готово.</p></div>
+ <div class="case-row now"><span class="case-now">Стало</span><p>Диагностика и смета согласуются клиентом до ремонта; механики, запчасти и касса — в одной системе.</p></div>
+ <div class="case-metrics"><div><b>42</b><span>машины — карточки клиентов<br>с историей обслуживания</span></div><div><b>7</b><span>ролей: приёмка, диагностика,<br>механик, склад, касса…</span></div><div><b>0</b><span>ремонтов без<br>согласованной сметы</span></div></div>
+ <a class="case-link" href="/auto.html?guest=1">Смотреть демо автосервиса →</a>
+ </article>
+ </div>
+ </div>
+</section>
+
+<section class="section" id="pricing" style="padding-top:0">
+ <div class="container">
+ <div class="sec-head center"><span class="eyebrow">Цены и сроки</span><h2>Сколько стоит система</h2><p>Смету и срок фиксируем до старта — после короткого созвона по вашему процессу. Никаких «цена потом».</p></div>
+ <div class="price-grid">
+ <article class="price-card">
+ <div class="price-name">Старт</div>
+ <div class="price-val">от 290 000 ₽</div>
+ <div class="price-term">2–3 недели</div>
+ <ul><li>Одна система: склад, касса или CRM</li><li>Базовые роли команды и отчёты</li><li>Запуск на ваших данных</li></ul>
+ <a href="#live-demo" class="btn btn-primary" onclick="if(window.showLeadPopup){showLeadPopup();return false}">Обсудить проект</a>
+ </article>
+ <article class="price-card hot">
+ <div><span class="price-name">Бизнес</span><span class="price-hot">Популярный</span></div>
+ <div class="price-val">от 490 000 ₽</div>
+ <div class="price-term">3–4 недели</div>
+ <ul><li>Система под ключ под ваши процессы</li><li>Роли команды, касса и оплаты</li><li>Личный кабинет клиента и интеграции</li><li>Обучение команды</li></ul>
+ <a href="#live-demo" class="btn btn-primary" onclick="if(window.showLeadPopup){showLeadPopup();return false}">Обсудить проект</a>
+ </article>
+ <article class="price-card">
+ <div class="price-name">Экосистема</div>
+ <div class="price-val">от 900 000 ₽</div>
+ <div class="price-term">5–8 недель</div>
+ <ul><li>Несколько систем вместе: продажи, склад, производство, финансы</li><li>Персональные роли и аналитика</li><li>Приоритетная поддержка</li></ul>
+ <a href="#live-demo" class="btn btn-primary" onclick="if(window.showLeadPopup){showLeadPopup();return false}">Обсудить проект</a>
+ </article>
+ </div>
+ <p class="price-note">В стоимость всегда входит: аналитика ваших процессов, дизайн интерфейса, разработка, тесты на ваших данных, обучение команды и 30 дней поддержки после запуска.</p>
+ </div>
+</section>
+
 <script>
 (function(){
  var wrap=document.getElementById("phonesWrap");if(!wrap)return;
  var track=document.getElementById("phonesTrack");if(!track)return;
  var all=Array.prototype.slice.call(track.querySelectorAll(".phone-col"));
  var cols=all.filter(function(c){return c.querySelector(".phone-cap")});
+ var PRIO=["Склад","Ресторан","Автосервис"];
+ cols.sort(function(a,b){var ta=((a.querySelector(".phone-cap b")||{}).textContent||"").trim();var tb=((b.querySelector(".phone-cap b")||{}).textContent||"").trim();var ia=PRIO.indexOf(ta),ib=PRIO.indexOf(tb);if(ia<0)ia=99;if(ib<0)ib=99;return ia-ib||0;});
+ cols.forEach(function(c){track.appendChild(c)});
  all.forEach(function(c){if(cols.indexOf(c)<0)c.classList.add("deco")});
  if(!cols.length)return;
  var cur=0,lock=false,reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1122,6 +1223,7 @@ window.addEventListener("load",function(){setTimeout(function(){["/api/auth-gues
  <label class="lp-consent"><input type="checkbox" name="consent"><span>Соглашаюсь с обработкой персональных данных</span></label>
  <label class="lp-hp">Не заполняйте это поле<input type="text" name="website_url" tabindex="-1" autocomplete="off"></label>
  <button class="lp-submit" type="submit">Отправить заявку</button>
+ <div class="lp-contacts">Или напишите напрямую: <a data-contact="telegram" href="https://t.me/leadmarketz_bot" target="_blank" rel="noopener">Telegram</a> · <a data-contact="phone" href="tel:+79392566144">+7 (939) 256-61-44</a></div>
  <div class="lp-msg" id="lpMsg"></div>
  </form>
  </div>
@@ -1155,6 +1257,7 @@ window.addEventListener("load",function(){setTimeout(function(){["/api/auth-gues
  var btn=f.querySelector(".lp-submit");btn.disabled=true;btn.textContent="Отправляем…";
  try{
  var fd=new FormData(f);
+ try{var _u=window.lmUtm?window.lmUtm():{};["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){if(_u[k])fd.append(k,_u[k])});}catch(e){}
  var resp=await fetch("/api/lead",{method:"POST",body:fd});
  var data={};try{data=await resp.json()}catch(e2){}
  if(!resp.ok||!data.ok)throw new Error(data.error||("Сервер вернул ошибку "+resp.status));
@@ -1177,8 +1280,10 @@ window.addEventListener("load",function(){setTimeout(function(){["/api/auth-gues
 
 <footer>
  <div class="container" style="text-align:center;padding:8px 0 4px">
- <p style="font-size:13px;color:var(--muted2)">Digital Business Systems · LidMarket — цифровые системы, которые работают на ваш бизнес</p>
- <p style="font-size:12px;color:var(--muted2);margin-top:6px"><a href="/resto.html?guest=1" style="color:#F0B27A;text-decoration:none;font-weight:700">Ресторан</a> &nbsp;·&nbsp; <a href="/fastener.html?guest=1" style="color:#FDBA74;text-decoration:none;font-weight:700">Склад</a> &nbsp;·&nbsp; <a href="#live-demo" onclick="if(window.showLeadPopup){showLeadPopup();return false}" style="color:#E7E9F0;text-decoration:none;font-weight:700">Обсудить проект</a></p>
+ <p style="font-size:13px;color:var(--muted2)"><b style="color:var(--text);font-size:15px">LidMarket</b> — цифровые системы, которые работают на ваш бизнес</p>
+ <p style="font-size:14.5px;margin-top:12px"><a data-contact="phone" href="tel:+79392566144" style="color:var(--text);font-weight:800;text-decoration:none">+7 (939) 256-61-44</a> &nbsp;·&nbsp; <a data-contact="telegram" href="https://t.me/leadmarketz_bot" target="_blank" rel="noopener" style="color:#7DD3FC;font-weight:700;text-decoration:none">Telegram @leadmarketz_bot</a> &nbsp;·&nbsp; <a data-contact="email" href="mailto:posolosop@yandex.ru" style="color:var(--text);text-decoration:none">posolosop@yandex.ru</a></p>
+ <p style="font-size:12px;color:var(--muted2);margin-top:8px"><a href="/resto.html?guest=1" style="color:#F0B27A;text-decoration:none;font-weight:700">Ресторан</a> &nbsp;·&nbsp; <a href="/fastener.html?guest=1" style="color:#FDBA74;text-decoration:none;font-weight:700">Склад</a> &nbsp;·&nbsp; <a href="#cases" style="color:#E7E9F0;text-decoration:none;font-weight:700">Кейсы</a> &nbsp;·&nbsp; <a href="#pricing" style="color:#E7E9F0;text-decoration:none;font-weight:700">Цены</a> &nbsp;·&nbsp; <a href="#live-demo" onclick="if(window.showLeadPopup){showLeadPopup();return false}" style="color:#E7E9F0;text-decoration:none;font-weight:700">Обсудить проект</a> &nbsp;·&nbsp; <a href="#" id="privacyLink" style="color:var(--muted2);text-decoration:none">Политика конфиденциальности</a></p>
+ <p style="font-size:12px;color:var(--muted2);margin-top:10px">© <span id="year">2026</span> LidMarket · Digital Business Systems</p>
  </div>
 </footer>
 
@@ -1197,14 +1302,40 @@ window.addEventListener("load",function(){setTimeout(function(){["/api/auth-gues
 <!-- Privacy dialog -->
 <dialog id="privacyDialog" aria-labelledby="privacyTitle">
  <h3 id="privacyTitle">Политика обработки персональных данных</h3>
- <p>Настоящий документ описывает, как Digital Business Systems обрабатывает персональные данные, которые вы передаёте через формы на этом сайте.</p>
- <p><b style="color:var(--text)">Какие данные мы собираем:</b> имя, телефон или Telegram, название компании, сферу деятельности и описание задачи, а также приложенные вами файлы.</p>
+ <p><b style="color:var(--text)">Оператор:</b> Digital Business Systems (бренд LidMarket), адрес электронной почты: <a data-contact="email" href="mailto:posolosop@yandex.ru">posolosop@yandex.ru</a>, телефон: <a data-contact="phone" href="tel:+79392566144">+7 (939) 256-61-44</a>.</p>
+ <p><b style="color:var(--text)">Основание обработки:</b> ваше согласие (п. 1 ч. 1 ст. 6 Федерального закона № 152-ФЗ «О персональных данных»), а также заключение договора по вашей инициативе (п. 5 ч. 1 ст. 6 того же закона).</p>
+ <p><b style="color:var(--text)">Какие данные мы собираем:</b> имя, телефон или Telegram, название компании, сферу деятельности и описание задачи, а также приложенные вами файлы. Сайт также может использовать файлы cookie и сервисы веб-аналитики (Яндекс Метрика), чтобы понимать, какие разделы интересны посетителям.</p>
  <p><b style="color:var(--text)">Цель обработки:</b> рассмотрение вашей заявки, связь по проекту разработки и подготовка коммерческого предложения.</p>
- <p><b style="color:var(--text)">Хранение и передача:</b> данные не продаются и не передаются третьим лицам, кроме случаев, предусмотренных законом. Вы вправе запросить удаление данных, отправив обращение через форму сайта.</p>
- <p><b style="color:var(--text)">Согласие:</b> отправляя форму, вы подтверждаете согласие на обработку данных в указанных целях.</p>
+ <p><b style="color:var(--text)">Срок хранения:</b> персональные данные хранятся не более 5 лет с момента последнего обращения, после чего удаляются или обезличиваются.</p>
+ <p><b style="color:var(--text)">Передача третьим лицам:</b> данные не продаются. Для оперативной обработки заявка может передаваться оператору через Telegram, а данные хранятся на серверах хостинга и базы данных, обеспечивающих работу сайта. Иная передача — только в случаях, предусмотренных законом.</p>
+ <p><b style="color:var(--text)">Ваши права:</b> вы вправе получить сведения об обработке ваших данных, а также потребовать их уточнения или удаления — направьте запрос на <a data-contact="email" href="mailto:posolosop@yandex.ru">posolosop@yandex.ru</a>. Согласие может быть отозвано тем же способом; после отзыва данные будут удалены в разумный срок, если иное не требуется по закону.</p>
  <form method="dialog"><button class="btn btn-primary dlg-close" type="submit">Понятно</button></form>
 </dialog>
 
+<script>
+/* ===== КОНТАКТЫ И АНАЛИТИКА =====
+   Телефон и почту замените на реальные — они подставятся в шапку, подвал, форму и политику.
+   Номер счётчика Яндекс Метрики: впишите ID в LM_METRIKA_ID (пока пусто — Метрика не загружается). */
+window.LM_CONTACTS={phone:"+7 (939) 256-61-44",phoneHref:"tel:+79392566144",email:"posolosop@yandex.ru",telegram:"https://t.me/leadmarketz_bot"};
+window.LM_METRIKA_ID="";
+(function(){
+  var C=window.LM_CONTACTS;
+  document.querySelectorAll('[data-contact="phone"]').forEach(function(a){var _t=a.textContent||"";a.textContent=(_t.indexOf("Позвонить")===0?"Позвонить: ":"")+C.phone;a.setAttribute("href",C.phoneHref)});
+  document.querySelectorAll('[data-contact="email"]').forEach(function(a){a.textContent=C.email;a.setAttribute("href","mailto:"+C.email)});
+  document.querySelectorAll('[data-contact="telegram"]').forEach(function(a){a.setAttribute("href",C.telegram)});
+  try{
+    var q=new URLSearchParams(location.search),u={},has=false;
+    ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){var v=q.get(k);if(v){u[k]=v.slice(0,120);has=true}});
+    if(has){u.captured_at=new Date().toISOString();try{localStorage.setItem("lm_utm",JSON.stringify(u))}catch(e){}}
+  }catch(e){}
+  window.lmUtm=function(){try{return JSON.parse(localStorage.getItem("lm_utm")||"{}")}catch(e){return{}}};
+  var mid=parseInt(window.LM_METRIKA_ID,10);
+  if(mid>0){
+    (function(m,i,o,g,r){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===g)return}var k=document.createElement("script"),s=document.getElementsByTagName("script")[0];k.async=1;k.src=g;s.parentNode.insertBefore(k,s)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+    ym(mid,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+  }
+})();
+</script>
 <script>
 (function(){
 "use strict";
@@ -1278,7 +1409,7 @@ function stepsHtml(status){
  return h+"</div>";
 }
 function renderOrders(){
- var list=$("#ordersList");list.innerHTML="";
+ var list=$("#ordersList"); if(!list)return; list.innerHTML="";
  orders.forEach(function(o,idx){
  var done=o.status>=3;
  var div=document.createElement("div");div.className="order-item";
@@ -1363,6 +1494,7 @@ function pushToPhone(title,text,grad){
 
 /* CRM */
 function updateCrmCounts(){
+ if(!$("#countNew")||!$("#colNew"))return;
  $("#countNew").textContent=$("#colNew").children.length;
  $("#countProgress").textContent=$("#colProgress").children.length;
  $("#countDone").textContent=$("#colDone").children.length;
@@ -1408,7 +1540,7 @@ var leadPool=[
  ["Компания «Вектор»","Входящая заявка · корпоративный договор",98000]
 ];
 var leadIdx=0;
-$("#addLeadBtn").addEventListener("click",function(){
+var _g0=$("#addLeadBtn"); if(_g0)_g0.addEventListener("click",function(){
  var p=leadPool[leadIdx%leadPool.length];leadIdx++;
  addLead(p[0],p[1],p[2]);
  addNotification("Новая заявка в CRM",p[0]+" · "+p[1],"linear-gradient(135deg,#FBBF24,#F59E0B)");
@@ -1426,20 +1558,20 @@ $$(".demo-tab").forEach(function(t){t.addEventListener("click",function(){activa
 $$(".ds-item").forEach(function(t){t.addEventListener("click",function(){activateDemo(t.dataset.demo)})});
 
 /* Push toggle in client cabinet */
-$("#pushToggle").addEventListener("click",function(){
+var _g3=$("#pushToggle"); if(_g3)_g3.addEventListener("click",function(){
  var on=this.classList.toggle("on");
  showToast(on?"Push включены":"Push выключены",on?"Клиент будет получать статусы заказов на устройство.":"Клиент не будет получать push — останутся email-уведомления.");
 });
 
 /* Send push button */
-$("#sendPushBtn").addEventListener("click",function(){
+var _g5=$("#sendPushBtn"); if(_g5)_g5.addEventListener("click",function(){
  pushToPhone("Ваш заказ почти готов","№1048 · осталось совсем немного","linear-gradient(135deg,#F472B6,#DB2777)");
  addNotification("Push отправлен клиенту","Анна Соколова получила уведомление о заказе №1048","linear-gradient(135deg,#F472B6,#DB2777)");
  showToast("Push-уведомление отправлено","Клиент получил статус заказа на своё устройство (внстрации — на экран справа).","linear-gradient(135deg,#F472B6,#DB2777)");
 });
 
 /* Pay demo button in tech section */
-$("#payDemoBtn").addEventListener("click",function(){
+var _g2=$("#payDemoBtn"); if(_g2)_g2.addEventListener("click",function(){
  var btn=this;btn.disabled=true;btn.textContent="Обработка платежа…";
  setTimeout(function(){btn.textContent="Оплачено ✓ Услуга активирована";btn.style.background="linear-gradient(135deg,#34D399,#059669)"},900);
  showToast("Оплата прошла успешно","В реальной системе услуга активируется автоматически после подтверждения платёжного шлюза.","linear-gradient(135deg,#34D399,#10B981)");
@@ -1458,7 +1590,7 @@ $$(".filter-btn").forEach(function(btn){
 });
 
 /* Scenario */
-$("#scenarioBtn").addEventListener("click",async function(){
+var _g4=$("#scenarioBtn"); if(_g4)_g4.addEventListener("click",async function(){
  if(scenarioRunning)return;scenarioRunning=true;
  var btn=this,status=$("#scenarioStatus");
  btn.disabled=true;btn.style.opacity=.6;
@@ -1500,7 +1632,7 @@ renderOrders();bindMoveButtons(document);updateCrmCounts();
 
 /* File input */
 var fileInput=$("#inpFile"),fileName=$("#fileName");
-fileInput.addEventListener("change",function(){
+if(fileInput)fileInput.addEventListener("change",function(){
  if(fileInput.files&&fileInput.files[0]){
  fileName.textContent="Прикреплено: "+fileInput.files[0].name;
  fileName.style.display="block";
@@ -1508,7 +1640,7 @@ fileInput.addEventListener("change",function(){
 });
 
 /* Privacy link */
-$("#privacyLink").addEventListener("click",function(e){e.preventDefault();$("#privacyDialog").showModal()});
+var _pl=$("#privacyLink"); if(_pl)_pl.addEventListener("click",function(e){e.preventDefault();$("#privacyDialog").showModal()});
 
 /* Form validation + submit */
 var form=$("#leadForm");
@@ -1535,6 +1667,7 @@ if(form)form.addEventListener("submit",async function(e){
  try{
  var fd=new FormData(form);
  if(consent)fd.append("consent","on");
+ try{var _u2=window.lmUtm?window.lmUtm():{};["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){if(_u2[k])fd.append(k,_u2[k])});}catch(e){}
  var resp=await fetch("/api/lead",{method:"POST",body:fd});
  var data={};try{data=await resp.json()}catch(e){}
  if(!resp.ok||!data.ok){
@@ -1560,7 +1693,7 @@ if(form)form.addEventListener("submit",async function(e){
  showToast("Заявка "+num+" отправлена","Ответственный специалист получил уведомление о вашей задаче.","linear-gradient(135deg,#34D399,#10B981)");
  btn.disabled=false;btn.textContent="Отправить заявку";
 });
-$("#againBtn").addEventListener("click",function(){
+var _g1=$("#againBtn"); if(_g1)_g1.addEventListener("click",function(){
  form.reset();fileName.style.display="none";fileName.textContent="";
  $$(".field.has-error").forEach(function(f){f.classList.remove("has-error")});
  $("#consentLabel").classList.remove("error");

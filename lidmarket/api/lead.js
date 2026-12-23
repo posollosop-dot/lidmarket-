@@ -42,26 +42,40 @@ async function saveToNeon(lead) {
   if (!process.env.DATABASE_URL) return false;
   const sql = neon(process.env.DATABASE_URL);
   if (!tableReady) {
-    tableReady = sql`
-      CREATE TABLE IF NOT EXISTS leads (
-        id BIGSERIAL PRIMARY KEY,
-        number TEXT NOT NULL,
-        name TEXT NOT NULL,
-        contact TEXT NOT NULL,
-        company TEXT NOT NULL DEFAULT '',
-        sphere TEXT NOT NULL DEFAULT '',
-        need TEXT NOT NULL DEFAULT '',
-        description TEXT NOT NULL,
-        file_name TEXT NOT NULL DEFAULT '',
-        file_size INTEGER NOT NULL DEFAULT 0,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-      )`;
+    tableReady = (async () => {
+      await sql`
+        CREATE TABLE IF NOT EXISTS leads (
+          id BIGSERIAL PRIMARY KEY,
+          number TEXT NOT NULL,
+          name TEXT NOT NULL,
+          contact TEXT NOT NULL,
+          company TEXT NOT NULL DEFAULT '',
+          sphere TEXT NOT NULL DEFAULT '',
+          need TEXT NOT NULL DEFAULT '',
+          description TEXT NOT NULL,
+          file_name TEXT NOT NULL DEFAULT '',
+          file_size INTEGER NOT NULL DEFAULT 0,
+          utm_source TEXT NOT NULL DEFAULT '',
+          utm_medium TEXT NOT NULL DEFAULT '',
+          utm_campaign TEXT NOT NULL DEFAULT '',
+          utm_content TEXT NOT NULL DEFAULT '',
+          utm_term TEXT NOT NULL DEFAULT '',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )`;
+      await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_source TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_medium TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_campaign TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_content TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_term TEXT NOT NULL DEFAULT ''`;
+    })();
   }
   await tableReady;
   await sql`
-    INSERT INTO leads (number, name, contact, company, sphere, need, description, file_name, file_size)
+    INSERT INTO leads (number, name, contact, company, sphere, need, description, file_name, file_size,
+      utm_source, utm_medium, utm_campaign, utm_content, utm_term)
     VALUES (${lead.number}, ${lead.name}, ${lead.contact}, ${lead.company}, ${lead.sphere},
-            ${lead.need}, ${lead.description}, ${lead.fileName}, ${lead.fileSize})`;
+            ${lead.need}, ${lead.description}, ${lead.fileName}, ${lead.fileSize},
+            ${lead.utmSource}, ${lead.utmMedium}, ${lead.utmCampaign}, ${lead.utmContent}, ${lead.utmTerm})`;
   return true;
 }
 
@@ -113,6 +127,11 @@ export default async function handler(req, res) {
   const name = clean(first(fields.name), 100);
   const contact = clean(first(fields.contact), 120);
   const company = clean(first(fields.company), 150);
+  const utmSource = clean(first(fields.utm_source), 120);
+  const utmMedium = clean(first(fields.utm_medium), 120);
+  const utmCampaign = clean(first(fields.utm_campaign), 120);
+  const utmContent = clean(first(fields.utm_content), 120);
+  const utmTerm = clean(first(fields.utm_term), 120);
   const sphere = clean(first(fields.sphere), 100);
   const need = clean(first(fields.need), 120);
   const description = String(first(fields.description) || "").trim().slice(0, 3000);
@@ -141,7 +160,7 @@ export default async function handler(req, res) {
   }
 
   const number = `DBS-${Math.floor(1000 + Math.random() * 9000)}`;
-  const lead = { number, name, contact, company, sphere, need, description, fileName, fileSize };
+  const lead = { number, name, contact, company, sphere, need, description, fileName, fileSize, utmSource, utmMedium, utmCampaign, utmContent, utmTerm };
 
   // 1) Neon (best-effort: the lead still goes to Telegram even if the DB hiccups)
   try {
@@ -166,6 +185,7 @@ export default async function handler(req, res) {
     `👤 <b>Имя:</b> ${esc(name)}\n` +
     `📱 <b>Контакт:</b> ${esc(contact)}\n` +
     `🏢 <b>Компания:</b> ${esc(company) || "—"}\n` +
+    `📣 <b>Метки:</b> src=${esc(utmSource) || "—"} · med=${esc(utmMedium) || "—"} · cam=${esc(utmCampaign) || "—"}${utmContent || utmTerm ? ` · cont=${esc(utmContent)} · term=${esc(utmTerm)}` : ""}\n` +
     `🧭 <b>Сфера:</b> ${esc(sphere) || "—"}\n` +
     `🛠 <b>Требуется:</b> ${esc(need) || "—"}\n` +
     `📝 <b>Задача:</b> ${esc(description)}\n` +
