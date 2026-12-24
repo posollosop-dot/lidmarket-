@@ -90,6 +90,7 @@ const _catalogEnsured = new Set();
 async function ensureIngredientCatalog(sql, rid) {
   if (!rid || _catalogEnsured.has(String(rid))) return;
   await sql`UPDATE resto_restaurants SET name = 'Maison Lumière' WHERE id = ${rid} AND name = 'Бистро Луи'`;
+  await sql`UPDATE resto_tables SET zone = 'Зал Michelin' WHERE restaurant_id = ${rid} AND zone = 'Основной зал'`;
   for (const [name, cat, unit, qty, minQty, price, supplier, expDays, storage] of ING_CATALOG) {
     const [ex] = await sql`SELECT id FROM resto_ingredients WHERE restaurant_id = ${rid} AND name = ${name} LIMIT 1`;
     if (!ex) await sql`INSERT INTO resto_ingredients (restaurant_id, name, category, unit, qty, min_qty, price, supplier, expiry, storage) VALUES (${rid}, ${name}, ${cat}, ${unit}, ${qty}, ${minQty}, ${price}, ${supplier}, ${daysAheadISO(expDays)}, ${storage})`;

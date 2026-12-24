@@ -6,7 +6,7 @@
 <title>Maison Lumière · Michelin ★★ — ресторан</title>
 <meta name="description" content="Ресторан — интерактивная цифровая система ресторана: зал, кухня, склад, касса и внутренняя коммуникация в одном приложении.">
 <link rel="icon" href="/favicon.svg">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=UyR_8iYFfY_ANMyyBm_jz7NRNIzS7_peBd0ik-7St_ocqS_-kvSDFUZxhueZZh1QypIWJTsOzUEVJWUhi8ID0hNrShoFjnDqNk5UW50Uv9SN1_8snTKx8UdDd_Yz9V-_dGx6Lx31Y7tgAc63pMyiIQ" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=MMGQj1Q-eEN1-v8LViUrHiYIh8PU1hu9yB8ySnp-sZM90njmjmc70SCLF2MCtB7bS17j60Qlqmwl1CvQ2CcAnwKls4B_QxguWtwccZza8tjmERp_TQmr8kjXqxY0mOzo0L6Xqr3wY2_3OnBJGbHSbQ" charset="UTF-8"></script><style>
 :root{
  --bg:#F6EDDD; --cream:#FFFDF7; --card:#FFFFFF; --ink:#3B2A20; --muted:#8A7663; --faint:#B49B82;
  --tomato:#E4572E; --terra:#C75B39; --olive:#7A8B4F; --sage:#DCE8D2; --line:#EADBC8; --line2:#DCC8AC;
@@ -35,7 +35,10 @@ input,select,textarea{font-family:inherit}
 .p-bill{background:#3B2A20;color:#FCE9D8}.p-new{background:#FCE9D8;color:#A8531B}
 .p-served{background:#E7EFE1;color:#5B7038}.p-low{background:#FBD9D3;color:#B3341F}
 .mood-ok{color:#3F6212}.mood-warn{color:#B45309}.mood-bad{color:#B91C1C;font-weight:700}
-.guest-call{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFFDF8;border:1px solid var(--line)}
+.guest-call{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFFDF8;border:1px solid var(--line);width:100%;box-sizing:border-box;min-width:0}
+.g-name{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.g-verb{font-size:11px;color:var(--muted);font-weight:700;margin-top:1px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.g-bar{height:6px;border-radius:3px;background:#EFE6D4;margin-top:6px;overflow:hidden}.g-bar>div{height:100%}
 .p-gray{background:#EFE7D8;color:#8A7663}.p-working{background:#E3EDD8;color:#5B7038}
 /* ---------- topbar ---------- */
 .topbar{position:sticky;top:0;z-index:60;background:rgba(255,253,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -238,8 +241,17 @@ main{min-width:0}
 }
 @media(max-width:560px){
  .kpis{grid-template-columns:1fr 1fr}
- .floor-grid{grid-template-columns:repeat(2,1fr)}
- .floor{padding:16px}
+ .floor-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+ .floor{padding:12px}
+ .ttile{min-height:0;min-width:0;padding:10px 8px 9px;border-radius:14px;gap:2px}
+ .ttile.round{border-radius:14px;aspect-ratio:auto}
+ .ttile .t-num{font-size:19px}
+ .ttile .t-meta{font-size:11px;line-height:1.3;overflow-wrap:break-word}
+ .ttile .t-total{font-size:12.5px}
+ .ttile .guest-call{padding:6px 8px;margin-top:6px}
+ .g-name{font-size:11.5px}
+ .g-verb{font-size:10.5px}
+ .g-bar{margin-top:5px;height:5px}
  .msg{max-width:88%}
  .user-badge span{display:none}
 }
@@ -586,7 +598,7 @@ function guestBlockHTML(t){
  var pct=Math.round(left/g.patience*100);
  var m=guestMood(pct);
  var verb=g.phase==="order"?"ждут заказ":"зовут официанта";
- return '<div class="guest-call" data-guest-for="'+t.id+'"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:17px;line-height:1">'+m[1]+'</span><b style="font-size:12.5px">'+esc(g.name)+' · '+g.n+' чел.</b><span class="'+m[0]+'" style="font-size:12px;margin-left:auto;white-space:nowrap">'+verb+' · '+Math.ceil(left/1000)+' с</span></div><div style="height:6px;border-radius:3px;background:#EFE6D4;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+m[2]+'"></div></div></div>';
+ return '<div class="guest-call" data-guest-for="'+t.id+'"><div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:16px;line-height:1;flex:none">'+m[1]+'</span><b class="g-name">'+esc(g.name)+' · '+g.n+' чел.</b></div><div class="g-verb"><span>'+verb+'</span><span class="'+m[0]+'" style="font-weight:700;white-space:nowrap">'+Math.ceil(left/1000)+' с</span></div><div class="g-bar"><div style="width:'+pct+'%;background:'+m[2]+'"></div></div></div>';
 }
 function guestInfoLine(t){
  var g=guestFor(t.id);if(!g)return "";
@@ -692,7 +704,10 @@ function openMenuModal(tableId,orderId){
  renderMenuModal();
 }
 function menuCats(){var cats=["Все"];S.menu.forEach(function(m){if(cats.indexOf(m.category)<0)cats.push(m.category)});return cats}
-function renderMenuModal(){
+function renderMenuModal(keepScroll){
+ var _msc=document.querySelector("#modalRoot .modal");
+ var _mst=(keepScroll===false||!_msc)?0:_msc.scrollTop;
+ var _cm=document.getElementById("ordComment");var _cv=_cm?_cm.value:null;var _cf=_cm&&document.activeElement===_cm;
  var t=tableById(ui.cartTable);
  var cats=menuCats().map(function(c){return '<button type="button" class="chip'+(ui.menuCat===c?" active":"")+'" onclick="setMenuCat(\''+c+'\')">'+esc(c)+'</button>'}).join("");
  var dishes=S.menu.filter(function(m){return ui.menuCat==="Все"||m.category===ui.menuCat}).map(function(m){
@@ -716,8 +731,10 @@ function renderMenuModal(){
  +'<div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><div style="font-size:12px;color:var(--muted);font-weight:700">ДОБАВЛЯЕТСЯ</div><div style="font-size:19px;font-weight:900;color:var(--terra)">'+fmt(total)+'</div></div>'
  +'<button class="btn btn-primary" '+(total?"":"disabled")+' onclick="sendOrder()">Отправить на кухню →</button></div></div>';
  openModal(head+'<div class="chips">'+cats+'</div><div class="dish-grid" style="margin-top:12px">'+dishes+'</div>'+foot,true);
+ if(_cv!==null){var _cm2=document.getElementById("ordComment");if(_cm2){_cm2.value=_cv;if(_cf){_cm2.focus();try{_cm2.setSelectionRange(_cv.length,_cv.length)}catch(e){}}}}
+ var _msc2=document.querySelector("#modalRoot .modal");if(_msc2)_msc2.scrollTop=_mst;
 }
-function setMenuCat(c){ui.menuCat=c;renderMenuModal()}
+function setMenuCat(c){ui.menuCat=c;renderMenuModal(false)}
 function cartAdd(id){ui.cart[id]=(ui.cart[id]||0)+1;renderMenuModal()}
 function cartDec(id){ui.cart[id]=Math.max(0,(ui.cart[id]||0)-1);if(!ui.cart[id])delete ui.cart[id];renderMenuModal()}
 async function sendOrder(){
@@ -1186,5 +1203,5 @@ function bind(){
 setInterval(bind,700);bind();
 }catch(_){}})();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef2631de74d7e8',t:'MTc5ODExMDUxOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef2631de74d7e8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef2dbb3a10d7e8',t:'MTc5ODExMDgyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef2dbb3a10d7e8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
