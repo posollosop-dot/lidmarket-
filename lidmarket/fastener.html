@@ -6,7 +6,7 @@
 <title>Склад магазина крепежа</title>
 <meta name="description" content="Склад — интерактивная цифровая система магазина крепежа и метизов: каталог, склад, заказы, закупки, касса и B2B-клиенты.">
 <link rel="icon" href="/favicon.svg">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=tSnHauC4nSxPzJsKKxbg8WPiAAy0RJEnC4MxlYd1SyztS6LgauK5yZwXut64fe-HsvrCzB31oDvirdUSdlaLVXKFg1LAn_-evM0yVBysGcXz6MJDLmri0_OxCj5asvWKNj302DupBdYWU7thPTzXHQ" charset="UTF-8"></script><style>
+<style>
 :root{
  --bg:#ECEEEA; --card:#FFFFFF; --ink:#1F2937; --muted:#68707A; --faint:#9AA3AD;
  --accent:#EA580C; --accent2:#C2410C; --green:#15803D; --amber:#D97706; --red:#DC2626;
@@ -1173,11 +1173,13 @@ async function markRead(){await act("mark_notifications_read",{},"Все уве�
 /* ---------- modal & polling & init ---------- */
 function openModal(html,wide){$("#modalRoot").innerHTML='<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal'+(wide?" wide":"")+'">'+html+'</div></div>'}
 function closeModal(){$("#modalRoot").innerHTML=""}
+['touchstart','pointerdown','wheel'].forEach(function(ev){document.addEventListener(ev,function(){window.__lmInputT=Date.now();},{passive:true});});
 setInterval(function(){
  if(document.hidden||!S)return;
  var ae=document.activeElement;
  var typing=ae&&["INPUT","TEXTAREA","SELECT"].indexOf(ae.tagName)>=0;
  if(typing||$("#modalRoot").innerHTML)return;
+ if(Date.now()-(window.__lmInputT||0)<4000)return;
  loadState();
 },7000);
 async function applyRoleParam(params){
@@ -1249,7 +1251,7 @@ async function applyRoleParam(params){
       }
     }
     if(c&&c!==last){last=c;try{history.pushState({v:c,a:1},'','#'+c);}catch(_){}}
-  },250);
+  },1000);
   window.addEventListener('popstate',function(e){
     var v=e.state&&e.state.v;
     if(v&&v!==cur()){last=v;go(v);return;}
@@ -1339,7 +1341,7 @@ async function applyRoleParam(params){
     else if(det){e.preventDefault();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
     e.stopPropagation();
   });
-  setInterval(render,350);render();
+  render();try{var bcT=null;var bcObs=new MutationObserver(function(){if(bcT)return;bcT=setTimeout(function(){bcT=null;render();},150);});bcObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',render);}catch(_){setInterval(render,2000);}
  }catch(_){}
 })();
 
@@ -1376,8 +1378,8 @@ function bind(){
    bindOne(el);
  });
 }
-setInterval(bind,700);bind();
+bind();try{var kbT=null;var kbObs=new MutationObserver(function(){if(kbT)return;kbT=setTimeout(function(){kbT=null;bind();},400);});kbObs.observe(document.body,{subtree:true,childList:true});}catch(_){setInterval(bind,2000);}
 }catch(_){}})();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6efa30d8840003a',t:'MTc5ODExNTYzMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6efa30d8840003a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>

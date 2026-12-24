@@ -6,7 +6,7 @@
 <title>Maison Lumière · Michelin ★★ — ресторан</title>
 <meta name="description" content="Ресторан — интерактивная цифровая система ресторана: зал, кухня, склад, касса и внутренняя коммуникация в одном приложении.">
 <link rel="icon" href="/favicon.svg">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=MMGQj1Q-eEN1-v8LViUrHiYIh8PU1hu9yB8ySnp-sZM90njmjmc70SCLF2MCtB7bS17j60Qlqmwl1CvQ2CcAnwKls4B_QxguWtwccZza8tjmERp_TQmr8kjXqxY0mOzo0L6Xqr3wY2_3OnBJGbHSbQ" charset="UTF-8"></script><style>
+<style>
 :root{
  --bg:#F6EDDD; --cream:#FFFDF7; --card:#FFFFFF; --ink:#3B2A20; --muted:#8A7663; --faint:#B49B82;
  --tomato:#E4572E; --terra:#C75B39; --olive:#7A8B4F; --sage:#DCE8D2; --line:#EADBC8; --line2:#DCC8AC;
@@ -90,6 +90,9 @@ main{min-width:0}
 .rowline{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid #F3E9D6;font-size:14px}
 .rowline:first-child{border-top:none}
 .rowline .grow{flex:1;min-width:0}
+.shift-right{display:flex;align-items:center;gap:8px;flex:none}
+.shift-row .grow{overflow:hidden}
+.shift-row .grow>b{white-space:nowrap}
 .rowline .sub{font-size:12px;color:var(--muted)}
 .avatar{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;flex:none}
 .empty{text-align:center;color:var(--muted);padding:34px 16px;font-size:14.5px}
@@ -238,6 +241,7 @@ main{min-width:0}
  .wh-table thead{display:none}
  .wh-table td{display:block;border-bottom:none;padding:3px 10px}
  .wh-table tr{display:block;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:8px 0;background:#fff}
+ #appSwitchBox{bottom:calc(76px + env(safe-area-inset-bottom))!important;right:12px}
 }
 @media(max-width:560px){
  .kpis{grid-template-columns:1fr 1fr}
@@ -252,6 +256,7 @@ main{min-width:0}
  .g-name{font-size:11.5px}
  .g-verb{font-size:10.5px}
  .g-bar{margin-top:5px;height:5px}
+ .shift-right{flex-direction:column;align-items:flex-end;gap:6px}
  .msg{max-width:88%}
  .user-badge span{display:none}
 }
@@ -977,12 +982,21 @@ function viewNotif(){
 async function markRead(){await act("mark_notifications_read",{},"Все уведомления отмечены прочитанными")}
 
 /* ---------- shifts ---------- */
+function shiftElapsed(start,status){
+ if(status!=="working"||!start)return "";
+ var m=String(start).match(/(\d{1,2}):(\d{2})/);if(!m)return "";
+ var d=new Date();var t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+m[1],+m[2]);
+ var mins=Math.floor((Date.now()-t.getTime())/60000);if(mins<0)return "";
+ if(mins<60)return mins+" мин";
+ return Math.floor(mins/60)+" ч "+(mins%60)+" мин";
+}
 function viewShifts(){
  var rows=S.shifts.map(function(s){
  var st=s.status==="working"?'<span class="pill p-working">Работает</span>':(s.status==="done"?'<span class="pill p-gray">Завершена</span>':'<span class="pill p-gray">Запланирована</span>');
  var btn="";
  if(s.mine)btn='<button class="btn btn-sm '+(s.status==="working"?"btn-ghost":"btn-olive")+'" onclick="toggleShift()">'+(s.status==="working"?"Завершить смену":"Начать смену")+'</button>';
- return '<div class="rowline"><span class="avatar" style="background:'+(S.staff.find(function(x){return String(x.id)===String(s.staffId)})||{}).color+'">'+esc(s.name.charAt(0))+'</span><div class="grow"><b>'+esc(s.name)+'</b>'+(s.mine?' <span class="pill p-new">Вы</span>':"")+'<div class="sub">'+esc(s.roleLabel)+(s.start?' · '+esc(s.start)+(s.end?' — '+esc(s.end):""):"")+'</div></div>'+st+btn+'</div>';
+ var el=shiftElapsed(s.start,s.status);
+ return '<div class="rowline shift-row"><span class="avatar" style="background:'+(S.staff.find(function(x){return String(x.id)===String(s.staffId)})||{}).color+'">'+esc(s.name.charAt(0))+'</span><div class="grow"><b>'+esc(s.name)+'</b>'+(s.mine?' <span class="pill p-new">Вы</span>':"")+'<div class="sub">'+esc(s.roleLabel)+(s.start?' · '+esc(s.start)+(s.end?' — '+esc(s.end):""):"")+(el?' · на смене уже '+el:"")+'</div></div><div class="shift-right">'+st+btn+'</div></div>';
  }).join("")||'<div class="empty">Смен на сегодня нет</div>';
  return '<h2 class="sec-title">Смены</h2><p class="sec-sub">Кто работает сегодня в «'+esc(S.restaurant.name)+'». Начните и завершите свою смену одной кнопкой.</p><div class="card">'+rows+'</div>';
 }
@@ -995,11 +1009,13 @@ function openModal(html,wide){
 function closeModal(){$("#modalRoot").innerHTML=""}
 
 /* ---------- polling (near real-time demo updates) ---------- */
+['touchstart','pointerdown','wheel'].forEach(function(ev){document.addEventListener(ev,function(){window.__lmInputT=Date.now();},{passive:true});});
 setInterval(function(){
  if(document.hidden||!S)return;
  var ae=document.activeElement;
  var typing=ae&&["INPUT","TEXTAREA","SELECT"].indexOf(ae.tagName)>=0;
  if(typing||$("#modalRoot").innerHTML)return;
+ if(Date.now()-(window.__lmInputT||0)<4000)return;
  loadState();
 },6000);
 
@@ -1073,7 +1089,7 @@ async function applyRoleParam(params){
       }
     }
     if(c&&c!==last){last=c;try{history.pushState({v:c,a:1},'','#'+c);}catch(_){}}
-  },250);
+  },1000);
   window.addEventListener('popstate',function(e){
     var v=e.state&&e.state.v;
     if(v&&v!==cur()){last=v;go(v);return;}
@@ -1163,7 +1179,7 @@ async function applyRoleParam(params){
     else if(det){e.preventDefault();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
     e.stopPropagation();
   });
-  setInterval(render,350);render();
+  render();try{var bcT=null;var bcObs=new MutationObserver(function(){if(bcT)return;bcT=setTimeout(function(){bcT=null;render();},150);});bcObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});window.addEventListener('resize',render);}catch(_){setInterval(render,2000);}
  }catch(_){}
 })();
 
@@ -1200,8 +1216,8 @@ function bind(){
    bindOne(el);
  });
 }
-setInterval(bind,700);bind();
+bind();try{var kbT=null;var kbObs=new MutationObserver(function(){if(kbT)return;kbT=setTimeout(function(){kbT=null;bind();},400);});kbObs.observe(document.body,{subtree:true,childList:true});}catch(_){setInterval(bind,2000);}
 }catch(_){}})();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef2dbb3a10d7e8',t:'MTc5ODExMDgyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef2dbb3a10d7e8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>

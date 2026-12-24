@@ -89,7 +89,7 @@ export const ING_CATALOG = [
 const _catalogEnsured = new Set();
 async function ensureIngredientCatalog(sql, rid) {
   if (!rid || _catalogEnsured.has(String(rid))) return;
-  await sql`UPDATE resto_restaurants SET name = 'Maison Lumière' WHERE id = ${rid} AND name = 'Бистро Луи'`;
+  await sql`UPDATE resto_restaurants SET name = 'Maison Lumière' WHERE id = ${rid} AND name = 'Maison Lumière'`;
   await sql`UPDATE resto_tables SET zone = 'Зал Michelin' WHERE restaurant_id = ${rid} AND zone = 'Основной зал'`;
   for (const [name, cat, unit, qty, minQty, price, supplier, expDays, storage] of ING_CATALOG) {
     const [ex] = await sql`SELECT id FROM resto_ingredients WHERE restaurant_id = ${rid} AND name = ${name} LIMIT 1`;
@@ -102,7 +102,7 @@ export function ensureRestoSchema(sql) {
     schemaPromise = (async () => {
       await sql`CREATE TABLE IF NOT EXISTS resto_restaurants (
         id BIGSERIAL PRIMARY KEY, workspace_id BIGINT NOT NULL UNIQUE REFERENCES workspaces(id) ON DELETE CASCADE,
-        name TEXT NOT NULL DEFAULT 'Бистро Луи', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+        name TEXT NOT NULL DEFAULT 'Maison Lumière', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
       await sql`CREATE TABLE IF NOT EXISTS resto_staff (
         id BIGSERIAL PRIMARY KEY, restaurant_id BIGINT NOT NULL REFERENCES resto_restaurants(id) ON DELETE CASCADE,
         role TEXT NOT NULL, name TEXT NOT NULL, color TEXT NOT NULL DEFAULT '#7A8B4F', station TEXT NOT NULL DEFAULT '')`;
@@ -328,7 +328,7 @@ export async function seedResto(sql, workspaceId) {
       VALUES (${rid}, ${srow.id}, ${today}, ${working ? "10:00" : ""}, ${""}, ${working ? "working" : "planned"})`;
   }));
   await Promise.all([
-    addActivity(sql, rid, byKey.manager, "Смена открыта, ресторан «Бистро Луи» работает"),
+    addActivity(sql, rid, byKey.manager, "Смена открыта, ресторан «Maison Lumière» работает"),
     addActivity(sql, rid, byKey.w1, "Стол №3: заказ отправлен на кухню"),
     addActivity(sql, rid, byKey.cHot, "Стол №4: стейк фрит готов"),
     addActivity(sql, rid, byKey.cashier, "Принят платёж по заказу на террасе (карта)"),
