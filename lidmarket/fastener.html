@@ -6,7 +6,7 @@
 <title>Склад магазина крепежа</title>
 <meta name="description" content="Склад — интерактивная цифровая система магазина крепежа и метизов: каталог, склад, заказы, закупки, касса и B2B-клиенты.">
 <link rel="icon" href="/favicon.svg">
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=oAa_gmwHL-0YrOvea3nvOHkYEdqom-l9ewm4E0lkgyXII5_nB1kIw24cHjdWlQiJn90xhI3woRbY-VTSj_ZgewDlTThshwAwSD6MhEi5jrvupmNGIVM4z6f1QWD7bvLXwUQ32BpNmXVudC1V6HHkeg" charset="UTF-8"></script><style>
 :root{
  --bg:#ECEEEA; --card:#FFFFFF; --ink:#1F2937; --muted:#68707A; --faint:#9AA3AD;
  --accent:#EA580C; --accent2:#C2410C; --green:#15803D; --amber:#D97706; --red:#DC2626;
@@ -38,7 +38,7 @@ input,select,textarea{font-family:inherit}
 .p-paid{background:#DCFCE7;color:#166534}.p-unpaid{background:#FEE2E2;color:#991B1B}
 .p-deferred{background:#FEF3C7;color:#92400E}.p-low{background:#FEE2E2;color:#B91C1C}
 .p-ok{background:#DCFCE7;color:#166534}.p-gray{background:#EEF1F3;color:#68707A}
-.p-draft{background:#FEF3C7;color:#92400E}.p-approved{background:#DBEAFE;color:#1E40AF}.p-received{background:#DCFCE7;color:#166534}
+.p-draft{background:#FEF3C7;color:#92400E}.p-approved{background:#DBEAFE;color:#1E40AF}.p-received{background:#DCFCE7;color:#166534}.p-rejected{background:#FEE2E2;color:#B91C1C}
 /* topbar */
 .topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar-in{display:flex;align-items:center;gap:13px;padding:11px 0;flex-wrap:wrap}
@@ -216,6 +216,7 @@ main{min-width:0}
  .tbl td{display:block;border-bottom:none;padding:3px 9px}
  .tbl tr{display:block;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;padding:7px 0;background:#fff}
  .cart-bar{bottom:76px}
+ #appSwitchBox{bottom:calc(76px + env(safe-area-inset-bottom))!important;right:12px}
 }
 @media(max-width:560px){
  .kpis{grid-template-columns:1fr 1fr}
@@ -351,7 +352,7 @@ var NAV=[
  {id:"notif",label:"Уведомления",roles:["owner","sales","warehouse","purchaser","cashier","picker","client"]}
 ];
 var PAY_LABEL={paid:"Оплачен",unpaid:"Не оплачен",deferred:"Отсрочка"};
-var PO_LABEL={draft:"На согласовании",approved:"Ожидается поставка",received:"Принята"};
+var PO_LABEL={draft:"На согласовании",approved:"Ожидается поставка",received:"Принята",rejected:"Отклонена"};
 function $(s){return document.querySelector(s)}
 function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -534,6 +535,8 @@ function viewDashboard(){
  var debtors=S.customers.filter(function(c){return c.debt>0}).map(function(c){return '<div class="rowline"><div class="grow"><b>'+esc(c.name)+'</b><div class="sub">лимит '+fmt(c.creditLimit)+' · '+esc(c.terms)+'</div></div><b style="color:var(--red)">'+fmt(c.debt)+'</b></div>'}).join("")||'<div class="empty">Задолженностей нет</div>';
  var managers=st.managers.map(function(m){return '<div class="rowline"><span class="avatar" style="background:'+esc(m.color)+'">'+esc(m.name.charAt(0))+'</span><div class="grow"><b>'+esc(m.name)+'</b><div class="sub">закрыто заказов: '+m.orders+'</div></div><b>'+fmt(m.revenue)+'</b></div>'}).join("");
  var noMove=st.noMovement.map(function(p){return '<div class="rowline"><div class="grow"><b>'+esc(p.name)+'</b><div class="sub">'+esc(p.sku)+' · на складе '+p.stock+' '+esc(p.unit)+'</div></div><span class="pill p-deferred">Без движения</span></div>'}).join("")||'<div class="empty">Все товары продаются</div>';
+ var pend=S.purchases.filter(function(p){return p.status==="draft"});
+ var pendHtml=pend.length?'<div class="card" style="margin-bottom:16px;border-color:#FBBF24;background:#FFFBEB"><h3 style="margin-bottom:8px">Закупки ждут согласования ('+pend.length+')</h3>'+pend.map(function(po){return '<div class="rowline"><div class="grow"><b style="white-space:nowrap">'+esc(po.number)+'</b><div class="sub">'+esc(po.supplierName)+' · '+minsText(po.mins)+'</div></div><b>'+fmt(po.total)+'</b><button class="btn btn-ghost btn-sm" style="color:var(--red);border-color:#FECACA;background:#FEF2F2" onclick="poAct(\'reject_purchase\',{purchaseId:'+po.id+'})">Отклонить</button><button class="btn btn-primary btn-sm" onclick="poAct(\'approve_purchase\',{purchaseId:'+po.id+'})">Согласовать</button></div>'}).join("")+'<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="goSection(\'purchases\')">Все закупки</button></div>':"";
  var ann=S.announcements[0]?'<div class="rowline"><div><b>'+esc(S.announcements[0].text)+'</b><div class="sub">'+esc(S.announcements[0].author)+' · '+minsText(S.announcements[0].mins)+'</div></div></div>':"";
  var act=S.activity.slice(0,10).map(function(a){return '<div class="rowline"><div class="grow">'+esc(a.text)+'<div class="sub">'+esc(a.actor)+' · '+esc(a.role)+' · '+minsText(a.mins)+'</div></div></div>'}).join("")||'<div class="empty">Действий пока нет</div>';
  return '<h2 class="sec-title">Пульт владельца</h2><p class="sec-sub">Склад сейчас: выручка, прибыль, склад и задолженности — без таблиц и звонков сотрудникам.</p>'
@@ -543,6 +546,7 @@ function viewDashboard(){
  +kpi("Средний чек",fmt(st.avgCheck),st.ordersCount+" заказов в системе")
  +kpi("Остатки на складе",fmt(st.stockValue),st.lowCount+" позиций ниже минимума",st.lowCount?"var(--red)":"")
  +'</div>'
+ +pendHtml
  +'<div class="grid2" style="margin-bottom:16px">'
  +'<div class="card"><h3 style="margin-bottom:6px">Продажи за 7 дней</h3><div class="bars">'+bars+'</div></div>'
  +'<div class="card"><h3 style="margin-bottom:8px">Прибыльные категории</h3>'+cats+'</div>'
@@ -939,7 +943,7 @@ function viewPurchases(){
  }).join("")||'<div class="empty">Рекомендаций пока нет — остатки в норме</div>';
  var pos=S.purchases.map(function(po){
  var acts="";
- if(po.status==="draft"&&role()==="owner")acts='<button class="btn btn-primary btn-sm" onclick="poAct(\'approve_purchase\',{purchaseId:'+po.id+'})">Согласовать</button>';
+ if(po.status==="draft"&&role()==="owner")acts='<button class="btn btn-ghost btn-sm" style="color:var(--red);border-color:#FECACA;background:#FEF2F2" onclick="poAct(\'reject_purchase\',{purchaseId:'+po.id+'})">Отклонить</button> <button class="btn btn-primary btn-sm" onclick="poAct(\'approve_purchase\',{purchaseId:'+po.id+'})">Согласовать</button>';
  if(po.status==="approved"&&can(["warehouse"]))acts='<button class="btn btn-green btn-sm" onclick="poAct(\'receive_purchase\',{purchaseId:'+po.id+'})">Принять поставку</button>';
  var items=po.items.map(function(it){return '<div style="font-size:12.5px;color:var(--muted)">'+esc(it.name)+' ×'+it.qty+' · '+fmt(it.price)+'</div>'}).join("");
  return '<div class="card" style="padding:15px 18px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>'+esc(po.number)+'</b><span class="pill p-'+po.status+'">'+(PO_LABEL[po.status]||po.status)+'</span><span style="font-size:13px;color:var(--muted)">'+esc(po.supplierName)+' · '+minsText(po.mins)+'</span><b style="margin-left:auto;color:var(--accent2)">'+fmt(po.total)+'</b>'+acts+'</div><div style="margin-top:7px">'+items+'</div></div>';
@@ -952,7 +956,7 @@ function viewPurchases(){
  +'<h3 style="margin-bottom:10px">Заказы поставщикам</h3><div style="display:flex;flex-direction:column;gap:11px">'+pos+'</div>';
 }
 async function poAct(action,payload){
- var msgs={approve_purchase:"Закупка согласована",receive_purchase:"Поставка принята, остатки обновлены"};
+ var msgs={approve_purchase:"Закупка согласована",reject_purchase:"Закупка отклонена",receive_purchase:"Поставка принята, остатки обновлена"};
  await act(action,payload,msgs[action]||"");
 }
 function openCreatePurchase(prefillProductId){
@@ -1095,6 +1099,7 @@ async function closeShift(){
 /* ---------- client cabinet ---------- */
 function viewCabinet(){
  var c=S.customers[0]||{};
+ var thread=(S.clientChats&&S.clientChats[0]?S.clientChats[0].messages.map(function(m){return '<div class="msg'+(m.mine?" mine":"")+'"><div class="m-head">'+esc(m.authorName)+' · '+esc(m.authorRole)+'<span class="m-time">'+minsText(m.mins)+'</span></div><div>'+esc(m.text)+'</div></div>'}).join(""):"");
  var myOrders=S.orders.slice(0,6);
  var debtPct=c.creditLimit>0?Math.min(100,Math.round(c.debt/c.creditLimit*100)):0;
  var recent=myOrders.map(function(o){return '<div class="rowline" style="cursor:pointer" onclick="openOrder('+o.id+')"><div class="grow"><b>'+esc(o.number)+'</b> '+statusPill(o.status)+' '+payPill(o.paymentStatus)+'<div class="sub">'+minsText(o.mins)+' · '+o.items.length+' поз.</div></div><b>'+fmt(o.total)+'</b></div>'}).join("")||'<div class="empty">Заказов пока нет</div>';
@@ -1108,7 +1113,7 @@ function viewCabinet(){
  +'<div class="grid2" style="align-items:start">'
  +'<div class="card"><h3 style="margin-bottom:8px">Мои заказы</h3>'+recent+'</div>'
  +'<div><div class="card"><h3 style="margin-bottom:10px">Оплата задолженности</h3><div class="field"><label>Сумма, ₽</label><input id="cabDebtAmt" type="number" min="0" value="'+(c.debt||0)+'"></div><button class="btn btn-primary" style="width:100%" '+(c.debt>0?"":"disabled")+' onclick="cabPayDebt()">Оплатить долг (тест)</button>'+(c.debt<=0?'<p class="auth-note">Задолженности нет — спасибо!</p>':"")+'</div>'
- +'<div class="card" style="margin-top:14px"><h3 style="margin-bottom:10px">Обращение к менеджеру</h3><div class="field"><label>Сообщение</label><textarea id="cabMsg" rows="3" placeholder="Вопрос по заказу, срокам или ценам…"></textarea></div><button class="btn btn-dark" style="width:100%" onclick="cabMessage()">Отправить менеджеру</button></div></div>'
+ +'<div class="card" style="margin-top:14px"><h3 style="margin-bottom:10px">Обращение к менеджеру</h3>'+(thread?'<div class="chat-box" style="max-height:320px;margin-bottom:12px">'+thread+'</div>':'<p class="auth-note" style="margin-bottom:10px">Напишите менеджеру — ответ придёт сюда и в уведомления.</p>')+'<div class="field"><label>Сообщение</label><textarea id="cabMsg" rows="3" placeholder="Вопрос по заказу, срокам или ценам…"></textarea></div><button class="btn btn-dark" style="width:100%" onclick="cabMessage()">Отправить менеджеру</button></div></div>'
  +'</div>';
 }
 async function cabPayDebt(){
@@ -1123,13 +1128,29 @@ async function cabMessage(){
 }
 
 /* ---------- chat & notifications ---------- */
+function openClientChats(){
+ ui.section="chat";
+ if(S.clientChats&&S.clientChats.length)ui.chatChannel="client:"+S.clientChats[0].customerId;
+ renderChrome();renderView();
+}
 function viewChat(){
  var channels=[["general","Общий"],["sales","Продажи"],["warehouse","Склад"],["purchases","Закупки"],["admins","Администрация"]];
  var tabs=channels.map(function(c){return '<button type="button" class="chip'+(ui.chatChannel===c[0]?" active":"")+'" onclick="ui.chatChannel=\''+c[0]+'\';renderView()">'+c[1]+'</button>'}).join("");
- var msgs=(S.chats[ui.chatChannel]||[]).map(function(m){return '<div class="msg'+(m.mine?" mine":"")+'"><div class="m-head">'+esc(m.authorName)+' · '+esc(m.authorRole)+'<span class="m-time">'+minsText(m.mins)+'</span></div><div>'+esc(m.text)+'</div></div>'}).join("")||'<div class="empty">В этом канале пока тихо</div>';
+ var isClientCh=String(ui.chatChannel).indexOf("client:")===0;
+ var curThread=isClientCh?((S.clientChats||[]).find(function(t){return "client:"+t.customerId===ui.chatChannel})||{}):null;
+ var msgs=((isClientCh?(curThread?curThread.messages:[]):(S.chats[ui.chatChannel]||[])).map(function(m){return '<div class="msg'+(m.mine?" mine":"")+'"><div class="m-head">'+esc(m.authorName)+' · '+esc(m.authorRole)+'<span class="m-time">'+minsText(m.mins)+'</span></div><div>'+esc(m.text)+'</div></div>'}).join(""))||(isClientCh?'<div class="empty">Диалог с клиентом пуст</div>':'<div class="empty">В этом канале пока тихо</div>');
+ var clientSec="";
+ if(role()==="sales"||role()==="owner"){
+  var crows=(S.clientChats||[]).map(function(t){
+   var active=("client:"+t.customerId===ui.chatChannel);
+   var badge=t.unread?'<span class="pill p-low" style="margin-left:8px">'+t.unread+' новое</span>':"";
+   return '<div class="rowline" style="cursor:pointer;'+(active?"background:#FFF7ED;border-radius:10px":"")+'" onclick="ui.chatChannel=\'client:'+t.customerId+'\';renderView()"><span class="avatar" style="background:#334155">'+esc((t.customerName||"К").charAt(0))+'</span><div class="grow" style="min-width:0"><b>'+esc(t.customerName)+'</b>'+badge+'<div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.lastText||"—")+'</div></div><span class="sub" style="flex:none">'+minsText(t.lastMins)+'</span></div>';
+  }).join("");
+  clientSec='<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:8px">Чаты с клиентами</h3>'+(crows||'<div class="empty">Обращений от клиентов пока нет</div>')+'</div>';
+ }
  var ann=S.announcements[0]?'<div class="notice info" style="margin-bottom:13px"><b>Объявление:</b> '+esc(S.announcements[0].text)+' <span style="color:var(--muted)">— '+esc(S.announcements[0].author)+'</span></div>':"";
- return '<h2 class="sec-title">Чат команды</h2><p class="sec-sub">Сотрудники Склад общаются внутри системы.</p>'+ann+'<div class="chips" style="margin-bottom:12px">'+tabs+'</div>'
- +'<div class="card"><div class="chat-box" id="chatBox">'+msgs+'</div><div class="chat-input-row"><input id="chatInput" placeholder="Сообщение…" maxlength="1000" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn btn-primary" onclick="sendChat()">Отправить</button></div></div>';
+ return '<h2 class="sec-title">'+(isClientCh?"Чат с клиентом":"Чат команды")+'</h2><p class="sec-sub">'+(isClientCh?esc(curThread?curThread.customerName:"Клиент")+" — переписка с клиентом в одном окне.":"Сотрудники Склад общаются внутри системы.")+'</p>'+ann+clientSec+'<div class="chips" style="margin-bottom:12px">'+tabs+'</div>'
+ +'<div class="card"><div class="chat-box" id="chatBox">'+msgs+'</div><div class="chat-input-row"><input id="chatInput" placeholder="'+(isClientCh?"Ответ клиенту…":"Сообщение…")+'" maxlength="1000" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn btn-primary" onclick="sendChat()">Отправить</button></div></div>';
 }
 async function sendChat(){
  var inp=$("#chatInput");if(!inp||!inp.value.trim())return;
@@ -1138,7 +1159,13 @@ async function sendChat(){
  var b=$("#chatBox");if(b)b.scrollTop=b.scrollHeight;
 }
 function viewNotif(){
- var list=S.notifications.map(function(n){return '<div class="notif'+(n.isRead?"":" unread")+'"><b>'+esc(n.title)+'</b> <span class="nt">'+minsText(n.mins)+'</span><p>'+esc(n.body)+'</p></div>'}).join("")||'<div class="empty">Уведомлений пока нет. События по заказам и складу появятся здесь автоматически.</div>';
+ var list=S.notifications.map(function(n){
+ var go="";
+ if(n.type==="purchase_draft")go='<button class="btn btn-primary btn-sm" style="margin-top:9px" onclick="goSection(\'purchases\')">Открыть закупки и согласовать</button>';
+ else if(n.type==="client_message")go='<button class="btn btn-primary btn-sm" style="margin-top:9px" onclick="openClientChats()">Открыть чат с клиентом</button>';
+ else if(n.type==="client_reply")go='<button class="btn btn-primary btn-sm" style="margin-top:9px" onclick="goSection(\'cabinet\')">Мой кабинет</button>';
+ return '<div class="notif'+(n.isRead?"":" unread")+'"><b>'+esc(n.title)+'</b> <span class="nt">'+minsText(n.mins)+'</span><p>'+esc(n.body)+'</p>'+go+'</div>';
+ }).join("")||'<div class="empty">Уведомлений пока нет. События по заказам и складу появятся здесь автоматически.</div>';
  return '<h2 class="sec-title">Уведомления</h2><p class="sec-sub">События вашей роли. Непрочитанных: '+S.unread+'.</p><div style="display:flex;justify-content:flex-end;margin-bottom:11px"><button class="btn btn-ghost btn-sm" onclick="markRead()">Отметить все прочитанными</button></div>'+list;
 }
 async function markRead(){await act("mark_notifications_read",{},"Все уведомления отмечены прочитанными")}
@@ -1189,7 +1216,7 @@ async function applyRoleParam(params){
     var lb=document.getElementById('lightbox');if(lb)lb.classList.remove('open');
     var m=document.getElementById('appSwitchMenu');if(m)m.style.display='none';
   });
-  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 Рента Тай"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 Рента Тай"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"],["/control.html?guest=1","🧭 CONTROL SPACE"]];
   var here=location.pathname;
   var box=document.createElement('div');box.id='appSwitchBox';
   box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
@@ -1352,5 +1379,5 @@ function bind(){
 setInterval(bind,700);bind();
 }catch(_){}})();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef53760cbe19ac',t:'MTc5ODExMjM3Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef53760cbe19ac',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

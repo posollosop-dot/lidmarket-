@@ -121,12 +121,33 @@ export async function buildFastenerState(sql, biz, role, user) {
   }
   unread = notifications.filter((n) => !n.isRead).length;
 
-  const chatRows = role === "client" ? [] : await sql`SELECT * FROM fst_chat WHERE business_id = ${bid} ORDER BY created_at ASC`;
+  const chatRows = await sql`SELECT * FROM fst_chat WHERE business_id = ${bid} ORDER BY created_at ASC`;
   const chats = { general: [], sales: [], warehouse: [], purchases: [], admins: [] };
+  const clientThreadMap = new Map();
   for (const c of chatRows) {
-    if (chats[c.channel]) chats[c.channel].push({ id: c.id, authorName: c.author_name, authorRole: c.author_role, authorId: c.author_staff_id, text: c.text, mins: minsAgo(c.created_at), mine: profile && String(c.author_staff_id) === String(profile.id) });
+    const mine = role === "client" ? c.author_role === "Клиент" : !!(profile && c.author_staff_id != null && String(c.author_staff_id) === String(profile.id));
+    const msg = { id: c.id, authorName: c.author_name, authorRole: c.author_role, authorId: c.author_staff_id, text: c.text, mins: minsAgo(c.created_at), mine };
+    const cm = String(c.channel || "").match(/^client:(\d+)$/);
+    if (cm) {
+      if (role === "client" && String(ownCustomerId) !== cm[1]) continue;
+      if (!clientThreadMap.has(cm[1])) clientThreadMap.set(cm[1], { customerId: Number(cm[1]), customerName: custNameById[cm[1]] || "Клиент", messages: [] });
+      clientThreadMap.get(cm[1]).messages.push(msg);
+    } else if (role !== "client" && chats[c.channel]) {
+      chats[c.channel].push(msg);
+    }
   }
   for (const k of Object.keys(chats)) chats[k] = chats[k].slice(-60);
+  const clientChats = Array.from(clientThreadMap.values()).map((t) => {
+    t.messages = t.messages.slice(-80);
+    let unread = 0;
+    for (let i = t.messages.length - 1; i >= 0; i--) { if (t.messages[i].authorRole === "Клиент") { unread++; } else { break; } }
+    const last = t.messages[t.messages.length - 1];
+    t.unread = role === "client" ? 0 : unread;
+    t.lastText = last ? last.text : "";
+    t.lastMins = last ? last.mins : null;
+    t.lastFromClient = last ? last.authorRole === "Клиент" : false;
+    return t;
+  }).sort((a, b) => (a.lastMins == null ? 1e9 : a.lastMins) - (b.lastMins == null ? 1e9 : b.lastMins));
 
   const annRows = await sql`SELECT * FROM fst_announcements WHERE business_id = ${bid} ORDER BY created_at DESC LIMIT 10`;
   const announcements = annRows.map((a) => ({ id: a.id, author: a.author_name, text: a.text, mins: minsAgo(a.created_at) }));
@@ -195,7 +216,7 @@ export async function buildFastenerState(sql, biz, role, user) {
     staff: staffRows.map((s) => ({ id: s.id, role: s.role, roleLabel: FST_ROLE_LABELS[s.role] || s.role, name: s.name, color: s.color, customerId: s.customer_id })),
     products, customers, suppliers: supplierRows.map((s) => ({ id: s.id, name: s.name, contact: s.contact_person, phone: s.phone, email: s.email, deliveryDays: s.delivery_days })),
     orders, purchases, recommendations,
-    notifications, unread, chats, announcements, movements, activity, payments, stats,
+    notifications, unread, chats, clientChats, announcements, movements, activity, payments, stats,
   };
 }
 
@@ -584,6 +605,15 @@ export async function handleFastenerAction(sql, ctx) {
       await addActivityF(sql, bid, actor, `${po.number}: закупка согласована владельцем`);
       return done({});
     }
+    case "reject_purchase": {
+      if (role !== "owner") return deny();
+      const [po] = await sql`SELECT * FROM fst_purchase_orders WHERE id = ${body.purchaseId} AND business_id = ${bid}`;
+      if (!po || po.status !== "draft") return bad("Закупка не найдена или уже обработана.");
+      await sql`UPDATE fst_purchase_orders SET status = 'rejected' WHERE id = ${po.id}`;
+      await notifyRole("purchaser", "purchase_rejected", `${po.number} отклонена`, "Владелец отклонил закупку — уточните детали у владельца.");
+      await addActivityF(sql, bid, actor, `${po.number}: закупка отклонена владельцем`);
+      return done({});
+    }
     case "receive_purchase": {
       if (!perm(["warehouse"])) return deny();
       const [po] = await sql`SELECT * FROM fst_purchase_orders WHERE id = ${body.purchaseId} AND business_id = ${bid}`;
@@ -602,10 +632,16 @@ export async function handleFastenerAction(sql, ctx) {
     case "send_chat": {
       if (role === "client") return deny();
       const channel = String(body.channel || "");
-      if (!["general", "sales", "warehouse", "purchases", "admins"].includes(channel)) return bad("Неизвестный канал.");
+      const cm = channel.match(/^client:(\d+)$/);
+      if (!["general", "sales", "warehouse", "purchases", "admins"].includes(channel) && !cm) return bad("Неизвестный канал.");
+      if (cm && !(role === "sales" || role === "owner")) return deny();
       const text = String(body.text || "").trim().slice(0, 1000);
       if (!text) return bad("Сообщение пустое.");
       await sql`INSERT INTO fst_chat (business_id, channel, author_staff_id, author_name, author_role, text) VALUES (${bid}, ${channel}, ${actor.id}, ${actor.name}, ${FST_ROLE_LABELS[role] || role}, ${text})`;
+      if (cm) {
+        await notifyCustomerF(sql, bid, Number(cm[1]), "client_reply", "Ответ менеджера", text);
+        await addActivityF(sql, bid, actor, "Менеджер ответил клиенту: " + text.slice(0, 70));
+      }
       return done({});
     }
     case "publish_announcement": {
@@ -625,6 +661,11 @@ export async function handleFastenerAction(sql, ctx) {
       if (role !== "client") return deny();
       const text = String(body.text || "").trim().slice(0, 600);
       if (!text) return bad("Введите текст обращения.");
+      const cid = profile ? profile.customer_id : null;
+      if (cid) {
+        const [cust] = await sql`SELECT name FROM fst_customers WHERE id = ${cid} AND business_id = ${bid}`;
+        await sql`INSERT INTO fst_chat (business_id, channel, author_staff_id, author_name, author_role, text) VALUES (${bid}, ${"client:" + cid}, ${null}, ${cust ? cust.name : "Клиент"}, ${"Клиент"}, ${text})`;
+      }
       await notifyRole("sales", "client_message", "Обращение клиента", text);
       await addActivityF(sql, bid, actor, "Клиент написал менеджеру: " + text.slice(0, 70));
       return done({});
