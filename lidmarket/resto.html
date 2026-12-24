@@ -6,7 +6,7 @@
 <title>Ресторан — живое ресторана</title>
 <meta name="description" content="Ресторан — интерактивная цифровая система ресторана: зал, кухня, склад, касса и внутренняя коммуникация в одном приложении.">
 <link rel="icon" href="/favicon.svg">
-<style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=HUCUK6kl7kn3zDDdfewJh6_3tAFs-R5sLJ6jFHFZcpKaEmEwd7l1_dCKPYR2icgRK__AG0CT-HnCHNZKlrxL-U5P22sMdPC65H5rUh_SW6rsvWGcMptwM6knwL8S4hil1utENQjle2uhUEbp7jKP1g" charset="UTF-8"></script><style>
 :root{
  --bg:#F6EDDD; --cream:#FFFDF7; --card:#FFFFFF; --ink:#3B2A20; --muted:#8A7663; --faint:#B49B82;
  --tomato:#E4572E; --terra:#C75B39; --olive:#7A8B4F; --sage:#DCE8D2; --line:#EADBC8; --line2:#DCC8AC;
@@ -142,10 +142,10 @@ main{min-width:0}
 .dish-body h4{font-size:15.5px;margin-bottom:3px}
 .dish-body .desc{font-size:12px;color:var(--muted);line-height:1.4;min-height:0}
 .dish-meta{display:flex;align-items:center;gap:8px;margin-top:9px}
-.dish-meta .price{font-weight:900;font-size:16px;color:var(--terra)}
+.dish-meta .price{font-weight:900;font-size:16px;color:var(--terra);white-space:nowrap;flex:none}
 .dish-meta .prep{font-size:11px;color:var(--faint);font-weight:700;white-space:nowrap}
 .qty-ctl{display:flex;align-items:center;gap:9px;margin-left:auto}
-.qty-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line2);background:#FFFCF4;font-size:17px;font-weight:900;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.qty-btn{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line2);background:#FFFCF4;font-size:17px;font-weight:900;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .qty-btn.plus{background:var(--tomato);border-color:var(--tomato);color:#fff;width:38px;height:38px;font-size:20px;box-shadow:0 4px 10px rgba(228,87,46,.35)}
 .off-tag{position:absolute;top:10px;right:10px;background:rgba(43,33,27,.85);color:#FCE9D8;font-size:11px;font-weight:800;padding:4px 10px;border-radius:100px}
 /* warehouse */
@@ -224,6 +224,12 @@ main{min-width:0}
  .auth-wrap{grid-template-columns:1fr}
  #restName{display:none}
  .dish-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+ .dish-meta{flex-wrap:wrap;row-gap:7px}
+ .dish-meta .price{font-size:15px}
+ .dish-meta .prep{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .qty-ctl{flex:none;margin-left:auto}
+ .qty-btn{width:32px;height:32px}
+ .qty-btn.plus{width:36px;height:36px}
  .wh-table thead{display:none}
  .wh-table td{display:block;border-bottom:none;padding:3px 10px}
  .wh-table tr{display:block;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:8px 0;background:#fff}
@@ -963,7 +969,7 @@ async function applyRoleParam(params){
     var lb=document.getElementById('lightbox');if(lb)lb.classList.remove('open');
     var m=document.getElementById('appSwitchMenu');if(m)m.style.display='none';
   });
-  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 Рента Тай"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 Рента Тай"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"],["/control.html?guest=1","🧭 CONTROL SPACE"]];
   var here=location.pathname;
   var box=document.createElement('div');box.id='appSwitchBox';
   box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
@@ -1126,5 +1132,5 @@ function bind(){
 setInterval(bind,700);bind();
 }catch(_){}})();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef0ac5dc5ebef1',t:'MTc5ODEwOTM5NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef0ac5dc5ebef1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
