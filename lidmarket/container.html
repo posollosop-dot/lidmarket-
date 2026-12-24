@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CONTAINER FLOW — операционная платформа контейнерных перевозок</title>
 <meta name="description" content="Единая цифровая система управления контейнерными перевозками: заказы, диспетчерская, терминалы, таможня, финансы.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=M0jBW2MkHodkhlEK63BEmOd-Lf4Ump-iYGjT49Xcv3iuAgZYBhloeZK-52HYJ7DYOxHSaKS9k_KRSUiTWyJkdPj0iH5qa6NJqHvEUXvXoj_WrizH5mK6SLxoMmr2PLLbe4QctBI3SULRWH0Xe4BVZg" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=qZF1RBYCSyJFvnDNU5bf61xWsHu7TNsMRn9ZrYZ9tcPyVHVgOwczNEmBXvK5NJb0oLeANHiiRRVVj9OGBQECY8lhPp4wT4zeAb7sM7FAd0uao5vY4-XaExPqfjROSSck-0EtGqRHGMGafjx0Hpy9Ag" charset="UTF-8"></script><style>
 :root{
   --bg:#0B0F14; --bg2:#10161E; --panel:#141C25; --panel2:#18212C; --line:#243142; --line2:#2E3E52;
   --ink:#E8EEF4; --mut:#8FA3B8; --dim:#5E7186;
@@ -480,6 +480,19 @@ const STAGES = [
   ["closed", "Заказ закрыт", "#5E7186"]
 ];
 const stageLabel = id => (STAGES.find(s => s[0] === id) || [id, id])[1];
+const TRANSITIONS = {
+  new: ["needcar", "search", "assigned"], needcar: ["search", "waitconf", "assigned", "new"],
+  search: ["waitconf", "assigned", "needcar"], waitconf: ["search", "assigned"],
+  assigned: ["terminal", "transit", "waitconf", "search"], terminal: ["ready", "transit", "assigned"],
+  ready: ["transit", "terminal"], transit: ["delivered", "ready"],
+  delivered: ["docs", "transit"], docs: ["closed", "delivered"], closed: []
+};
+const TASK_STATUSES = [["new", "Новая"], ["accepted", "Принята"], ["in_work", "В работе"], ["waiting", "Ожидает другого"], ["clarification", "Требует уточнения"], ["done", "Выполнена"], ["cancelled", "Отменена"]];
+const taskStatusLabel = id => (TASK_STATUSES.find(s => s[0] === id) || ["", id || "—"])[1];
+const FIN_KINDS = [["accrual", "Начисление"], ["invoice", "Счёт"], ["payment", "Оплата"], ["expense", "Расход"], ["adjustment", "Корректировка"]];
+const finKindLabel = id => (FIN_KINDS.find(s => s[0] === id) || ["", id || "—"])[1];
+const FIN_OP_STATUSES = [["planned", "План"], ["invoiced", "Счёт выставлен"], ["paid", "Оплачено"], ["awaiting_approval", "Ожидает согласования владельца"]];
+const finOpStatusLabel = id => (FIN_OP_STATUSES.find(s => s[0] === id) || ["", id || "—"])[1];
 const REQ_STATUSES = [["new", "Новая"], ["review", "На рассмотрении"], ["calc", "Требуется расчёт"], ["agree", "Ожидает согласования"], ["agreed", "Согласована"], ["handed", "Передана в работу"], ["working", "Выполняется"], ["done", "Завершена"], ["cancelled", "Отменена"]];
 const reqStatusLabel = id => (REQ_STATUSES.find(s => s[0] === id) || ["", id])[1];
 const CONT_STATUSES = [["planned", "Планируется"], ["awaiting_release", "Ожидает выпуска"], ["release_ok", "Выпуск разрешён"], ["pass_issued", "Пропуск оформлен"], ["picked_up", "Контейнер получен"], ["in_transit", "В пути"], ["delivered", "Доставлен клиенту"], ["empty_pending", "Нужно вернуть порожний"], ["empty_returned", "Порожний возвращён"], ["problem", "Проблема"], ["done", "Завершён"]];
@@ -616,10 +629,10 @@ function seedState() {
     { id: "doc_3", name: "Пропуск P-1044 (Северный терминал №1)", cat: "Пропуска", orderId: "ord_103", clientId: "", carrierId: "car_2", driverId: "drv_2", terminalId: "trm_1", number: "P-1044", issuedAt: isoPlus(-1), validUntil: isoPlus(0.15), version: 1, addedBy: "Марина Терминова", addedAt: isoPlus(-1), size: "— (метаданные)" }
   ];
   const tasks = [
-    { id: "tsk_1", title: "Найти перевозчика по заказу №1001 (2 контейнера)", desc: "Импорт, Терминал №1 → Пушкин. Подходит 40′. Сравнить минимум 2 предложения.", orderId: "ord_101", assigneeRole: "logistician", assigneeName: "Дмитрий Логинов", priority: "high", due: isoPlus(1), status: "open", createdAt: isoPlus(-1), source: "seed" },
-    { id: "tsk_2", title: "Пропуск P-1044: водитель ещё не на терминале", desc: "До планового вывоза по заказу №1003 осталось < 3 часов. Связаться с перевозчиком.", orderId: "ord_103", assigneeRole: "manager", assigneeName: "Марина Терминова", priority: "high", due: isoPlus(0.1), status: "open", createdAt: isoPlus(-0.4), source: "risk" },
-    { id: "tsk_3", title: "Удостоверение водителя В. Самойлова истекает через 12 дней", desc: "Попросить копию нового ВУ у ИП Самойлов.", orderId: "", assigneeRole: "logistician", assigneeName: "Дмитрий Логинов", priority: "normal", due: isoPlus(7), status: "open", createdAt: isoPlus(-2), source: "docs" },
-    { id: "tsk_4", title: "Договор с ООО «БалтЛогистик» истекает через 25 дней", desc: "Подготовить продление ДС-07/26.", orderId: "", assigneeRole: "owner", assigneeName: "Андроник", priority: "normal", due: isoPlus(20), status: "open", createdAt: isoPlus(-5), source: "docs" }
+    { id: "tsk_1", title: "Найти перевозчика по заказу №1001 (2 контейнера)", desc: "Импорт, Терминал №1 → Пушкин. Подходит 40′. Сравнить минимум 2 предложения.", orderId: "ord_101", assigneeRole: "logistician", assigneeName: "Дмитрий Логинов", priority: "high", due: isoPlus(1), status: "new", createdAt: isoPlus(-1), source: "seed" },
+    { id: "tsk_2", title: "Пропуск P-1044: водитель ещё не на терминале", desc: "До планового вывоза по заказу №1003 осталось < 3 часов. Связаться с перевозчиком.", orderId: "ord_103", assigneeRole: "manager", assigneeName: "Марина Терминова", priority: "high", due: isoPlus(0.1), status: "new", createdAt: isoPlus(-0.4), source: "risk" },
+    { id: "tsk_3", title: "Удостоверение водителя В. Самойлова истекает через 12 дней", desc: "Попросить копию нового ВУ у ИП Самойлов.", orderId: "", assigneeRole: "logistician", assigneeName: "Дмитрий Логинов", priority: "normal", due: isoPlus(7), status: "new", createdAt: isoPlus(-2), source: "docs" },
+    { id: "tsk_4", title: "Договор с ООО «БалтЛогистик» истекает через 25 дней", desc: "Подготовить продление ДС-07/26.", orderId: "", assigneeRole: "owner", assigneeName: "Андроник", priority: "normal", due: isoPlus(20), status: "new", createdAt: isoPlus(-5), source: "docs" }
   ];
   return {
     v: 1, seededAt: nowISO(), savedAt: nowISO(),
@@ -643,8 +656,20 @@ let TAB = "info"; // вкладка карточки
 function saveLocal() { try { S.savedAt = nowISO(); localStorage.setItem(LSKEY, JSON.stringify(S)); } catch (e) {} }
 const saveServer = debounce(async () => {
   try {
-    const r = await fetch("/api/fst?mode=container-state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: S }) });
-    ONLINE = !!(r && r.ok);
+    const r = await fetch("/api/fst?mode=container-state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: S, rev: S._rev || 0 }) });
+    if (!r) { ONLINE = false; }
+    else if (r.status === 409) {
+      ONLINE = true;
+      try { const d = await r.json(); if (d && d.state && d.state.company) { S = d.state; S._rev = typeof d.rev === "number" ? d.rev : 0; upgradeState(); saveLocal(); } } catch (e) {}
+      toast("⚠ Серверная версия новее (конфликт правок в другой сессии). Показаны данные сервера.");
+      if ($("#appShell") && $("#appShell").classList.contains("on")) rerender();
+    } else if (r.status === 422) {
+      ONLINE = true;
+      try { const d = await r.json(); toast("⛔ Сервер отклонил сохранение: " + (d.reason || "нарушение бизнес-правил") + " (заказ №" + (d.orderNo || "") + "). Исправьте этап в карточке заказа."); } catch (e) { toast("⛔ Сервер отклонил сохранение (бизнес-правила)."); }
+    } else if (r.ok) {
+      ONLINE = true;
+      try { const d = await r.json(); if (d && typeof d.rev === "number" && S) { S._rev = d.rev; saveLocal(); } } catch (e) {}
+    } else ONLINE = false;
   } catch (e) { ONLINE = false; }
   renderSyncChip();
 }, 700);
@@ -657,7 +682,7 @@ async function pullServer() {
     const d = await r.json();
     if (d && d.state && d.state.company && d.updatedAt) {
       const localAt = (S && S.savedAt) ? new Date(S.savedAt).getTime() : 0;
-      if (new Date(d.updatedAt).getTime() > localAt) { S = d.state; saveLocal(); }
+      if (new Date(d.updatedAt).getTime() > localAt) { S = d.state; if (typeof d.rev === "number") S._rev = d.rev; upgradeState(); saveLocal(); }
     }
   } catch (e) { ONLINE = false; }
   renderSyncChip();
@@ -669,14 +694,51 @@ function renderSyncChip() {
   if (chip) { chip.textContent = ONLINE ? "● СИНХРОНИЗИРОВАНО" : "○ ТОЛЬКО ЛОКАЛЬНО"; chip.className = "chip " + (ONLINE ? "grn" : "amb"); }
   if (side) side.innerHTML = txt + "<br>Обновлено: " + fmtDT(S && S.savedAt);
 }
+
+function upgradeState() {
+  let changed = false;
+  const before = JSON.stringify(S);
+  let after = before.split("А. Волков").join("Андроник").split("Д. Логинов").join("Дмитрий Логинов").split("М. Терминова").join("Марина Терминова");
+  if (after !== before) { S = JSON.parse(after); changed = true; }
+  if (typeof S._rev !== "number") { S._rev = 0; changed = true; }
+  S.incidents = S.incidents || [];
+  if (!S.settings) { S.settings = { expenseLimit: 20000 }; changed = true; }
+  (S.tasks || []).forEach(t => {
+    if (t.status === "open") { t.status = "new"; changed = true; }
+    if (!t.createdBy) { t.createdBy = "Система"; changed = true; }
+    if (!Array.isArray(t.history)) { t.history = [{ at: t.createdAt || nowISO(), text: "Задача создана (" + (t.source || "manual") + ")" }]; changed = true; }
+    if (!("containerId" in t)) { t.containerId = ""; changed = true; }
+  });
+  (S.orders || []).forEach(o => {
+    if (!("approvedAt" in o)) { o.approvedAt = null; changed = true; }
+    if (!("exception" in o)) { o.exception = null; changed = true; }
+    if (typeof o.hold !== "boolean") { o.hold = false; changed = true; }
+    if (!Array.isArray(o.finOps)) {
+      o.finOps = ((o.fin && o.fin.extras) || []).map((e, i) => ({ id: uid("fin") + "_" + i, kind: e.kind === "income" ? "accrual" : "expense", side: e.kind === "income" ? "income" : "expense", label: e.label, amount: e.amount, status: e.fact ? "paid" : "planned", at: o.createdAt || nowISO(), by: "Миграция" }));
+      changed = true;
+    }
+    (o.containers || []).forEach(c => {
+      if (!Array.isArray(c.assignmentHistory)) { c.assignmentHistory = []; changed = true; }
+      if (typeof c.needReplacement !== "boolean") { c.needReplacement = false; changed = true; }
+      if (!c.driverSteps) { c.driverSteps = {}; changed = true; }
+    });
+  });
+  (S.requests || []).forEach(r => { if (!("quote" in r)) { r.quote = null; changed = true; } });
+  if (changed) {
+    S.audit = S.audit || [];
+    S.audit.unshift({ id: uid("aud"), at: nowISO(), actor: "Система", role: "system", text: "Состояние обновлено до схемы Фазы 2: задачи, инциденты, финансовый контур, имена команды." });
+    saveLocal();
+  }
+  return changed;
+}
 function loadState() {
-  try { const raw = localStorage.getItem(LSKEY); if (raw) { S = JSON.parse(raw); if (S && S.company && Array.isArray(S.orders)) {
-      const before = JSON.stringify(S);
-      const after = before.split("А. Волков").join("Андроник").split("Д. Логинов").join("Дмитрий Логинов").split("М. Терминова").join("Марина Терминова");
-      if (after !== before) { S = JSON.parse(after); S.audit = S.audit || []; S.audit.unshift({ id: uid("aud"), at: nowISO(), actor: "Система", role: "system", text: "Имена команды обновлены: Андроник · Дмитрий Логинов · Марина Терминова." }); saveLocal(); }
-      return;
-    } } } catch (e) {}
-  S = seedState(); saveLocal();
+  try {
+    const raw = localStorage.getItem(LSKEY);
+    if (raw) { S = JSON.parse(raw); if (S && S.company && Array.isArray(S.orders)) { upgradeState(); return; } }
+  } catch (e) {}
+  S = seedState();
+  upgradeState();
+  saveLocal();
 }
 
 /* ================= lookups & helpers ================= */
@@ -731,38 +793,216 @@ function audit(text, orderId) {
 }
 function addTask(t) {
   S.tasks = S.tasks || [];
-  if (t.title && S.tasks.some(x => x.title === t.title && x.status === "open")) return null;
-  const task = Object.assign({ id: uid("tsk"), title: "", desc: "", orderId: "", assigneeRole: "logistician", assigneeName: "", priority: "normal", due: isoPlus(2), status: "open", createdAt: nowISO(), source: "manual" }, t);
+  if (t.title && S.tasks.some(x => x.title === t.title && !["done", "cancelled"].includes(x.status))) return null;
+  const task = Object.assign({ id: uid("tsk"), title: "", desc: "", orderId: "", containerId: "", assigneeRole: "logistician", assigneeName: "", priority: "normal", due: isoPlus(2), status: "new", createdAt: nowISO(), createdBy: actorName(), source: "manual", history: [{ at: nowISO(), text: "Задача создана" }] }, t);
   S.tasks.unshift(task);
   return task;
 }
-function setStage(order, stage, silent) {
-  if (order.stage === stage) return;
-  order.stage = stage; order.stageSince = nowISO();
-  if (!silent) { addEvent(order.id, "Этап изменён: «" + stageLabel(stage) + "».", "info"); }
-  audit("Заказ №" + order.no + ": этап «" + stageLabel(stage) + "»" + (silent ? "" : ""), order.id);
+function canTransition(o, to) {
+  if (o.stage === to) return { ok: true, reasons: [] };
+  if (o.hold) return { ok: false, reasons: ["Заказ временно приостановлен (ON_HOLD) — сначала снимите паузу, чтобы менять этапы."] };
+  const allowed = TRANSITIONS[o.stage] || [];
+  if (!allowed.includes(to)) return { ok: false, reasons: ["Переход «" + stageLabel(o.stage) + "» → «" + stageLabel(to) + "» запрещён бизнес-правилами. Далее допустимо: " + (allowed.map(stageLabel).join(", ") || "нет переходов") + "."] };
+  const reasons = [];
+  if (to === "ready" || to === "transit") {
+    (o.containers || []).forEach(c => {
+      if (!c.driverId) reasons.push(c.no + ": не назначен водитель");
+      if (!c.vehicleId) reasons.push(c.no + ": не назначен автомобиль");
+      if (!c.passNo) reasons.push(c.no + ": нет терминального пропуска");
+      if ((o.type === "import" || o.type === "domestic") && !c.releaseOk) reasons.push(c.no + ": таможенный выпуск не разрешён");
+    });
+  }
+  if (to === "assigned" && !(o.containers || []).some(c => c.driverId && c.vehicleId)) reasons.push("Не назначен ни один автомобиль с водителем");
+  if (to === "closed") {
+    if (docsForOrder(o.id).length < 1) reasons.push("Нет подтверждающих документов по заказу");
+    if ((o.containers || []).some(c => !["done", "delivered", "empty_returned"].includes(c.status))) reasons.push("Не все контейнеры завершили перевозку");
+    if (orderTotals(o).costFact > 0 && o.fin && o.fin.payCarrier !== "paid") reasons.push("Подрядчик ещё не оплачен — закройте оплату или оформите исключение владельца");
+  }
+  return { ok: reasons.length === 0, reasons: reasons };
+}
+function setStage(o, stage, opts) {
+  const silent = opts === true;
+  const force = !!(opts && opts.force);
+  if (o.stage === stage) return true;
+  if (!force) {
+    const chk = canTransition(o, stage);
+    if (!chk.ok) { toast("⛔ " + chk.reasons[0]); return false; }
+  } else {
+    o.exception = { by: actorName(), reason: (opts && opts.reason) || "Нестандартный переход", at: nowISO(), from: o.stage, to: stage };
+  }
+  const prev = o.stage;
+  o.stage = stage; o.stageSince = nowISO();
+  if (!silent) addEvent(o.id, "Этап: «" + stageLabel(prev) + "» → «" + stageLabel(stage) + "»" + (force ? " (исключение: " + o.exception.reason + ")" : "") + ".", "info");
+  audit("Заказ №" + o.no + ": этап «" + stageLabel(prev) + "» → «" + stageLabel(stage) + "»" + (force ? " [исключение: " + actorName() + "]" : "") + ".", o.id);
+  emit("order.stage_changed", o, { from: prev, to: stage });
   if (stage === "needcar" || stage === "search") {
-    addTask({ title: "Найти перевозчика по заказу №" + order.no, desc: "Этап: " + stageLabel(stage) + ". Подобрать предложения и сравнить.", orderId: order.id, assigneeRole: "logistician", priority: stage === "needcar" ? "high" : "normal", due: isoPlus(1), source: "auto" });
+    addTask({ title: "Найти перевозчика по заказу №" + o.no, desc: "Этап: " + stageLabel(stage) + ". Подобрать предложения и сравнить.", orderId: o.id, assigneeRole: "logistician", priority: stage === "needcar" ? "high" : "normal", due: isoPlus(1), source: "auto:setStage" });
   }
   if (stage === "terminal") {
-    addTask({ title: "Оформить терминальный допуск по заказу №" + order.no, desc: "Менеджеру: создать терминальную операцию, подать заявку, получить пропуск.", orderId: order.id, assigneeRole: "manager", priority: "normal", due: isoPlus(1), source: "auto" });
+    addTask({ title: "Оформить терминальный допуск по заказу №" + o.no, desc: "Менеджеру: создать терминальную операцию, подать заявку, получить пропуск.", orderId: o.id, assigneeRole: "manager", priority: "normal", due: isoPlus(1), source: "auto:setStage" });
   }
+  return true;
+}
+
+
+function offerRejectModal(o, c) {
+  if (!c) return;
+  const price = c.offerPrice || 0;
+  openModal("<h2>✕ Отклонить предложение перевозчика</h2><p class=\"mSub\">Контейнер " + esc(c.no) + " · предложение: " + fmtMoney(price) + " (" + esc(carrierName(c.carrierId)) + "). Предложение ≠ назначение: автомобиль ещё не закреплён. После отклонения логист подберёт другое предложение.</p>" +
+    field("Причина отклонения", '<textarea class="inp" id="f_reason" placeholder="Дорого, не подходят сроки, перевозчик не подтвердил окно…"></textarea>') +
+    '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn danger" id="mOk">Отклонить предложение</button></div>');
+  $("#mCancel").addEventListener("click", closeModal);
+  $("#mOk").addEventListener("click", () => {
+    const reason = val("f_reason").trim() || "Без указания причины";
+    c.assignmentHistory = c.assignmentHistory || [];
+    c.assignmentHistory.push({ at: nowISO(), action: "offer_rejected", carrierId: c.carrierId, driverId: "", vehicleId: "", price: price, by: actorName(), note: reason });
+    addEvent(o.id, "✕ Предложение " + carrierName(c.carrierId) + " (" + fmtMoney(price) + ") по контейнеру " + c.no + " отклонено: " + reason + ".", "warn");
+    audit("Заказ №" + o.no + ": предложение перевозчика по контейнеру " + c.no + " отклонено (" + reason + ").", o.id);
+    c.offerPrice = 0;
+    addTask({ title: "Подобрать новое предложение по заказу №" + o.no + " (" + c.no + ")", desc: "Предложение отклонено: " + reason + ".", orderId: o.id, containerId: c.id, assigneeRole: "logistician", priority: "normal", due: isoPlus(1), source: "auto:offer_rejected" });
+    save(); closeModal(); renderOrderCard(main0()); toast("Предложение отклонено");
+  });
+}
+function finOpModal(o) {
+  if (!can(["owner", "logistician"])) { toast("Роль " + actorName() + " не может создавать финансовые операции"); return; }
+  const limit = (S.settings && S.settings.expenseLimit) || 20000;
+  openModal("<h2>＋ Финансовая операция · заказ №" + o.no + "</h2>" +
+    field("Тип операции", sel("fo_kind", [["accrual", "Начисление (доход)"], ["invoice", "Счёт клиенту"], ["payment", "Оплата"], ["expense", "Расход"], ["adjustment", "Корректировка"]])) +
+    field("Направление", sel("fo_side", [["income", "Доход"], ["expense", "Расход"]])) +
+    field("Наименование", inp("fo_label", "", "Например: счёт №12, простой, терминальный сбор")) +
+    '<div class="gridM"><div class="c6">' + field("Сумма, ₽", inp("fo_amount", "", "", "number")) + '</div><div class="c6">' + field("Статус", sel("fo_status", [["planned", "План"], ["invoiced", "Счёт выставлен"], ["paid", "Оплачено"]])) + "</div></div>" +
+    '<p class="tiny mut">Расход выше ' + fmtMoney(limit) + " оформляется как «Ожидает согласования владельца» и уходит задачей собственнику. Менеджер по терминалам финансовые операции не создаёт.</p>" +
+    '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn pri" id="mOk">Создать операцию</button></div>');
+  $("#mCancel").addEventListener("click", closeModal);
+  $("#mOk").addEventListener("click", () => {
+    const amount = Number(val("fo_amount")) || 0;
+    if (!val("fo_label").trim() || !amount) { toast("Укажите наименование и сумму"); return; }
+    const kind = val("fo_kind"), side = val("fo_side");
+    let status = val("fo_status");
+    o.finOps = o.finOps || [];
+    const isBigExpense = side === "expense" && amount > limit && !can(["owner"]);
+    if (isBigExpense) status = "awaiting_approval";
+    const op = { id: uid("fin"), kind: kind, side: side, label: val("fo_label").trim(), amount: amount, status: status, at: nowISO(), by: actorName() };
+    o.finOps.push(op);
+    addEvent(o.id, "Финансовая операция: " + finKindLabel(kind) + " «" + op.label + "» — " + fmtMoney(amount) + " (" + finOpStatusLabel(status) + ").", "info");
+    audit("Заказ №" + o.no + ": финансовая операция " + finKindLabel(kind) + " " + fmtMoney(amount) + " — " + finOpStatusLabel(status) + ".", o.id);
+    if (isBigExpense) addTask({ title: "Согласовать расход " + fmtMoney(amount) + " по заказу №" + o.no, desc: "«" + op.label + "» — выше порога " + fmtMoney(limit) + ". Откройте финансы заказа и нажмите «Согласовать».", orderId: o.id, assigneeRole: "owner", priority: "high", due: isoPlus(0), source: "auto:finance-limit" });
+    if (kind === "payment" && side === "income" && status === "paid" && o.fin) { o.fin.payClient = "paid"; emit("payment.received", o, {}); }
+    save(); closeModal(); renderOrderCard(main0()); toast(isBigExpense ? "Операция ожидает согласования владельца" : "Операция создана");
+  });
+}
+function sysStage(o, ns, why) {
+  const chk = canTransition(o, ns);
+  if (chk.ok) return setStage(o, ns, true);
+  o.exception = { by: "Система", reason: why || "Системный переход", at: nowISO(), from: o.stage, to: ns };
+  const prev = o.stage;
+  o.stage = ns; o.stageSince = nowISO();
+  addEvent(o.id, "Этап: «" + stageLabel(prev) + "» → «" + stageLabel(ns) + "» (" + (why || "системное действие") + "; условия не выполнены: " + chk.reasons[0] + ").", "warn");
+  audit("Системный переход этапа заказа №" + o.no + " → «" + stageLabel(ns) + "» (" + (why || "") + ", без выполнения условий).", o.id);
+  emit("order.stage_changed", o, { from: prev, to: ns });
+  return true;
+}
+/* ================= event engine + incidents + deadline engine ================= */
+function emit(type, o, data) {
+  if (!o) return;
+  const R = data || {};
+  o.events = o.events || [];
+  o.events.push({ id: uid("ev"), at: nowISO(), text: type, kind: "sys", actor: actorName(), type: type });
+  if (type === "assignment.created") {
+    addTask({ title: "Оформить терминальную операцию по заказу №" + o.no + (R.containerNo ? " (" + R.containerNo + ")" : ""), desc: "Назначен перевозчик" + (R.containerNo ? " по контейнеру " + R.containerNo : "") + ". Терминал: " + (R.terminalName || "—") + ". Плановый вывоз: " + fmtDT(R.pickupPlan) + ".", orderId: o.id, containerId: R.containerId || "", assigneeRole: "manager", priority: "high", due: isoPlus(1), source: "auto:assignment.created" });
+  }
+  if (type === "terminal.pass_confirmed") {
+    addTask({ title: "Пропуск получен по заказу №" + o.no + (R.containerNo ? " (" + R.containerNo + ")" : "") + " — проверьте готовность", desc: "Пропуск " + (R.passNo || "") + " по контейнеру " + (R.containerNo || "") + " передан. Проверьте готовность к этапу «Готово к вывозу».", orderId: o.id, containerId: R.containerId || "", assigneeRole: "logistician", priority: "normal", due: isoPlus(1), source: "auto:terminal.pass_confirmed" });
+  }
+  if (type === "container.delivered") {
+    addTask({ title: "Собрать закрывающие документы по заказу №" + o.no + " (" + (R.containerNo || "") + ")", desc: "Доставка подтверждена по контейнеру " + (R.containerNo || "") + ". Запросить подписанные документы у получателя.", orderId: o.id, containerId: R.containerId || "", assigneeRole: "logistician", priority: "normal", due: isoPlus(2), source: "auto:container.delivered" });
+  }
+  if (type === "incident.created") {
+    addTask({ title: "Инцидент по заказу №" + o.no + ": " + (R.reason || "проблема"), desc: R.comment || "", orderId: o.id, containerId: R.containerId || "", assigneeRole: R.assigneeRole || "logistician", priority: "high", due: isoPlus(0), source: "auto:incident.created" });
+    if (R.reasonKey === "pass_refused") addTask({ title: "Проверить причину отказа терминала (заказ №" + o.no + ")", desc: "Водитель сообщил об отказе во въезде по контейнеру " + (R.containerNo || "") + ". Проверить документы и причину.", orderId: o.id, containerId: R.containerId || "", assigneeRole: "manager", priority: "high", due: isoPlus(0), source: "auto:incident.created" });
+  }
+  if (type === "document.uploaded" && R.cat === "Акты выполненных работ") {
+    addTask({ title: "Финансовое закрытие заказа №" + o.no, desc: "Акт выполненных работ зарегистрирован. Передайте заказ на финансовое закрытие.", orderId: o.id, assigneeRole: "logistician", priority: "normal", due: isoPlus(2), source: "auto:document.uploaded" });
+  }
+  if (type === "payment.received" && o.fin && o.fin.payClient === "paid" && o.stage === "docs") {
+    addTask({ title: "Закрыть заказ №" + o.no, desc: "Оплата клиента получена, документы собраны. Переведите заказ в «Заказ закрыт».", orderId: o.id, assigneeRole: "logistician", priority: "normal", due: isoPlus(1), source: "auto:payment.received" });
+  }
+}
+function createIncident(o, c, reasonKey, reasonLabel, comment, priority) {
+  S.incidents = S.incidents || [];
+  const inc = { id: uid("inc"), reasonKey: reasonKey, reason: reasonLabel, comment: comment || "", priority: priority || "high", status: "open", orderId: o.id, containerId: c ? c.id : "", containerNo: c ? c.no : "", responsibleRole: "logistician", responsibleName: o.responsibleLog || "Дмитрий Логинов", createdBy: actorName(), createdAt: nowISO(), history: [{ at: nowISO(), text: "Инцидент создан: " + reasonLabel, actor: actorName() }], resolution: "", resolvedBy: "", resolvedAt: "" };
+  S.incidents.unshift(inc);
+  addEvent(o.id, "🚨 Инцидент: " + reasonLabel + " (контейнер " + (c ? c.no : "—") + ")" + (comment ? " — " + comment : "") + ".", "red");
+  emit("incident.created", o, { containerNo: c ? c.no : "", containerId: c ? c.id : "", reason: reasonLabel, reasonKey: reasonKey, comment: comment || "" });
+  audit("Инцидент создан по заказу №" + o.no + ": " + reasonLabel + ".", o.id);
+  return inc;
+}
+function incidentModal(incId) {
+  const inc = byId(S.incidents, incId); if (!inc) return;
+  const o = orderById(inc.orderId);
+  openModal("<h2>🚨 Инцидент</h2><p class=\"mSub\">Заказ №" + (o ? o.no : "") + " · контейнер " + esc(inc.containerNo || "—") + " · " + esc(inc.reason) + '<br>Создан: ' + fmtDT(inc.createdAt) + " · " + esc(inc.createdBy) + " · приоритет: " + esc(inc.priority) + " · статус: <b>" + (inc.status === "open" ? "открыт" : "закрыт") + "</b></p>" +
+    (inc.comment ? '<p class="small mut">«' + esc(inc.comment) + "»</p>" : "") +
+    '<div class="tl mt">' + (inc.history || []).slice().reverse().map(h => '<div class="tlItem"><div class="tt">' + fmtDT(h.at) + " · " + esc(h.actor || "") + '</div><div class="tx">' + esc(h.text) + "</div></div>").join("") + "</div>" +
+    (inc.status === "open" && can(["owner", "logistician", "manager"]) ? field("Решение по инциденту", '<textarea class="inp" id="incResolution" placeholder="Что сделано, кто виноват, что дальше…"></textarea>') : "") +
+    (inc.resolution ? '<div class="alert grn mt">Решение: ' + esc(inc.resolution) + "<br><span class=\"tiny\">" + esc(inc.resolvedBy) + " · " + fmtDT(inc.resolvedAt) + "</span></div>" : "") +
+    '<div class="mFoot">' + (o ? '<button class="btn ghost" id="incOrder">Карточка заказа</button>' : "") + '<button class="btn ghost" id="mCancel">Закрыть</button>' + (inc.status === "open" && can(["owner", "logistician", "manager"]) ? '<button class="btn pri" id="mOk">Закрыть инцидент</button>' : "") + "</div>");
+  $("#mCancel").addEventListener("click", closeModal);
+  const io = $("#incOrder"); if (io && o) io.addEventListener("click", () => { closeModal(); openOrder(o.id); });
+  const ok = $("#mOk");
+  if (ok) ok.addEventListener("click", () => {
+    const res = val("incResolution").trim();
+    if (!res) { toast("Укажите решение по инциденту"); return; }
+    inc.status = "resolved"; inc.resolution = res; inc.resolvedBy = actorName(); inc.resolvedAt = nowISO();
+    inc.history.push({ at: nowISO(), text: "Инцидент закрыт: " + res, actor: actorName() });
+    if (o) addEvent(o.id, "Инцидент закрыт: " + res + ".", "ok");
+    audit("Инцидент по заказу №" + (o ? o.no : "") + " закрыт: " + res + ".", inc.orderId);
+    save(); closeModal(); rerender(); toast("Инцидент закрыт");
+  });
+}
+function orderRiskLevel(o) {
+  if (!o || o.status === "cancelled" || o.stage === "closed") return "NORMAL";
+  const ps = orderProblems(o);
+  if (ps.some(p => p.level === "red")) return "CRITICAL";
+  if (ps.length) return "WARNING";
+  const dl = daysLeft(o.freeUntil);
+  if (dl !== null && dl <= 5 && o.type === "import") return "ATTENTION";
+  return "NORMAL";
+}
+function riskText(o) {
+  const ps = orderProblems(o);
+  if (ps.length) return ps[0].text;
+  const dl = daysLeft(o.freeUntil);
+  if (dl !== null && dl <= 5 && o.type === "import") return "До окончания бесплатного хранения осталось " + dl + " дн. — вывоз ещё не выполнен.";
+  return "Рисков по срокам не выявлено";
+}
+function riskSweep() {
+  if (!S) return 0;
+  let created = 0;
+  (S.orders || []).forEach(o => {
+    if (orderRiskLevel(o) !== "CRITICAL") return;
+    const ps = orderProblems(o).filter(p => p.level === "red");
+    if (!ps.length) return;
+    const isPass = /пропуск|допуск/i.test(ps[0].text);
+    const t = addTask({ title: "Критический риск по заказу №" + o.no + ": " + ps[0].text.slice(0, 60), desc: ps[0].text, orderId: o.id, assigneeRole: isPass ? "manager" : "logistician", priority: "high", due: isoPlus(0), source: "auto:deadline-engine" });
+    if (t) created++;
+  });
+  if (created) saveLocal();
+  return created;
 }
 
 /* ================= finances ================= */
 function orderTotals(o) {
   const f = o.fin || { revPlan: 0, revFact: 0, carrierCostPlan: 0, carrierCostFact: 0, extras: [] };
-  const extraPlan = (f.extras || []).filter(x => x.kind === "expense").reduce((a, x) => a + (Number(x.amount) || 0), 0);
-  const extraFact = (f.extras || []).filter(x => x.kind === "expense" && x.fact).reduce((a, x) => a + (Number(x.amount) || 0), 0);
-  const extraIncome = (f.extras || []).filter(x => x.kind === "income").reduce((a, x) => a + (Number(x.amount) || 0), 0);
-  const revPlan = (Number(f.revPlan) || 0) + extraIncome;
-  const revFact = (Number(f.revFact) || 0) + extraIncome;
-  const costPlan = (Number(f.carrierCostPlan) || 0) + extraPlan;
-  const costFact = (Number(f.carrierCostFact) || 0) + extraFact;
+  const ops = Array.isArray(o.finOps) ? o.finOps : [];
+  const sumOps = (side, statuses) => ops.filter(x => x.side === side && statuses.includes(x.status)).reduce((a, x) => a + (Number(x.amount) || 0), 0);
+  const revPlan = (Number(f.revPlan) || 0) + sumOps("income", ["planned", "invoiced", "paid"]);
+  const revFact = (Number(f.revFact) || 0) + sumOps("income", ["paid"]);
+  const costPlan = (Number(f.carrierCostPlan) || 0) + sumOps("expense", ["planned", "invoiced", "paid"]);
+  const costFact = (Number(f.carrierCostFact) || 0) + sumOps("expense", ["paid"]);
   const profitPlan = revPlan - costPlan, profitFact = revFact - costFact;
-  return { revPlan, revFact, costPlan, costFact, profitPlan, profitFact, marginFact: revFact ? Math.round(profitFact / revFact * 100) : 0, marginPlan: revPlan ? Math.round(profitPlan / revPlan * 100) : 0 };
+  return { revPlan: revPlan, revFact: revFact, costPlan: costPlan, costFact: costFact, profitPlan: profitPlan, profitFact: profitFact, marginFact: revFact ? Math.round(profitFact / revFact * 100) : 0, marginPlan: revPlan ? Math.round(profitPlan / revPlan * 100) : 0 };
 }
-function openTasks() { return (S.tasks || []).filter(t => t.status === "open"); }
+function openTasks() { return (S.tasks || []).filter(t => !["done", "cancelled"].includes(t.status)); }
 function overdueTasks() { const n = Date.now(); return openTasks().filter(t => t.due && new Date(t.due) < n); }
 
 /* ================= readiness (§16.3) ================= */
@@ -922,6 +1162,12 @@ function scenarioChecklist() {
   return { steps: steps, doneN: doneN, total: steps.length };
 }
 function renderDashboard(main) {
+  const openInc = (S.incidents || []).filter(i => i.status === "open");
+  let incQueueHtml = "";
+  if (openInc.length && ROLE !== "driver" && ROLE !== "client") {
+    incQueueHtml = '<div class="panel" style="border-color:rgba(224,49,49,.45)"><div class="ph"><h3>🚨 Открытые инциденты</h3><span class="badge ' + (openInc.some(i => i.priority === "high") ? "prd" : "") + '">' + openInc.length + '</span></div><div class="pb">' + openInc.slice(0, 6).map(i => '<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><div><b>' + esc(i.reason) + '</b> <span class="mut small">заказ №' + (orderById(i.orderId) || { no: "" }).no + " · " + esc(i.containerNo || "") + '</span><div class="small mut">' + esc(i.comment || "") + " · " + esc(i.responsibleName || "") + '</div></div><button class="btn ghost sm" data-inc-open="' + i.id + '">Открыть</button></div>').join("") + "</div></div>";
+  }
+
   const active = S.orders.filter(o => o.status === "active" && o.stage !== "closed");
   const needCar = active.filter(o => ["new", "needcar", "search", "waitconf"].includes(o.stage)).length;
   const waitPass = active.filter(o => o.stage === "terminal").length;
@@ -937,6 +1183,7 @@ function renderDashboard(main) {
   const sc = scenarioChecklist();
 
   let h = pageHead("Главная владельца", "Операционная картина компании", "Все показатели рассчитываются из реальных карточек заказов, контейнеров и финансов. Демо-данные помечены DEMO.");
+  h = incQueueHtml + h;
   h += '<div class="kpis">';
   const kpi = (label, val, sub, cls) => '<div class="kpi' + (cls ? " " + cls : "") + '"><div class="kl">' + label + '</div><div class="kv">' + val + '</div><div class="ks">' + sub + "</div></div>";
   h += kpi("Активные заказы", active.length, "контейнеров в работе: " + S.orders.reduce((a, o) => a + o.containers.length, 0));
@@ -999,10 +1246,32 @@ function renderDashboard(main) {
   h += "</div>";
   main.innerHTML = h;
   $$("[data-goto]", main).forEach(b => b.addEventListener("click", () => go(b.dataset.goto)));
+  $$("[data-inc-open]", main).forEach(b => b.addEventListener("click", () => incidentModal(b.dataset.incOpen)));
   $$("[data-goto-order]", main).forEach(b => b.addEventListener("click", () => openOrder(b.dataset.gotoOrder)));
 }
 
 /* ================= requests ================= */
+function quoteModal(reqId) {
+  const r = byId(S.requests, reqId); if (!r) return;
+  if (!can(["owner", "logistician"])) { toast("КП может формировать только логист или владелец"); return; }
+  openModal("<h2>💰 Коммерческое предложение клиенту</h2><p class=\"mSub\">Заявка " + esc(r.id.replace("req_", "REQ-")) + " · " + esc(clientName(r.clientId)) + "<br>" + esc(r.routeFrom) + " → " + esc(r.routeTo) + " · " + r.count + " × " + esc(r.contType) + "</p>" +
+    '<div class="gridM"><div class="c6">' + field("Цена для клиента, ₽", inp("q_client", r.estCost || "", "", "number")) + '</div><div class="c6">' + field("Плановые расходы (перевозчик и пр.), ₽", inp("q_cost", "", "", "number")) + "</div></div>" +
+    '<div id="qMargin" class="alert amb">Плановая маржа посчитается после указания цифр.</div>' +
+    '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn pri" id="mOk">Отправить КП клиенту</button></div>');
+  const upd = () => { const cp = Number(val("q_client")) || 0, cc = Number(val("q_cost")) || 0; const mny = cp - cc; const qm = $("#qMargin"); if (qm) qm.innerHTML = "Плановая маржа: <b>" + fmtMoney(mny) + "</b> (" + (cp ? Math.round(mny / cp * 100) : 0) + "%)" + (cp && mny < 0 ? " — ⚠ цена ниже себестоимости!" : ""); };
+  const qc = $("#q_client"), qk = $("#q_cost");
+  if (qc) qc.addEventListener("input", upd);
+  if (qk) qk.addEventListener("input", upd);
+  upd();
+  $("#mCancel").addEventListener("click", closeModal);
+  $("#mOk").addEventListener("click", () => {
+    const cp = Number(val("q_client")) || 0, cc = Number(val("q_cost")) || 0;
+    if (!cp) { toast("Укажите цену для клиента"); return; }
+    r.quote = { clientPrice: cp, costPlan: cc, margin: cp - cc, at: nowISO(), by: actorName(), status: "sent" };
+    audit("Заявка " + r.id + ": КП клиенту отправлено (" + fmtMoney(cp) + ", плановая маржа " + fmtMoney(cp - cc) + ").");
+    save(); closeModal(); renderRequests(main0()); toast("КП отправлено клиенту: " + fmtMoney(cp));
+  });
+}
 function renderRequests(main) {
   let h = pageHead("Заявки и заказы", "Заявки клиентов", "Телефон, e-mail, мессенджер, сайт или ручное создание. После согласования заявка превращается в полноценный заказ с отдельными карточками контейнеров.");
   h += '<div class="rowFlex mb"><button class="btn pri" id="reqNew">＋ Новая заявка</button><span class="chip">' + S.requests.length + " заявок</span></div>";
@@ -1018,6 +1287,7 @@ function renderRequests(main) {
         '<td style="white-space:nowrap">' +
         (r.orderId ? '<button class="btn sm" data-open-order="' + r.orderId + '">Заказ №' + (orderById(r.orderId) ? orderById(r.orderId).no : "") + "</button>" : "") +
         (r.status !== "agreed" && !r.orderId ? '<button class="btn sm" data-req-agree="' + r.id + '">Согласовать</button>' : "") +
+        (r.quote ? '<span class="chip grn">КП: ' + fmtMoney(r.quote.clientPrice) + "</span>" : (!r.orderId ? '<button class="btn sm" data-req-quote="' + r.id + '">💰 КП клиенту</button>' : "")) +
         (!r.orderId ? '<button class="btn sm pri" data-req-convert="' + r.id + '">В заказ ▸</button>' : "") +
         '<button class="btn sm ghost" data-req-del="' + r.id + '">✕</button></td></tr>';
     });
@@ -1030,6 +1300,7 @@ function renderRequests(main) {
     r.status = "agreed"; audit("Заявка " + r.id + " согласована.", r.orderId || "");
     save(); renderRequests(main); toast("Заявка согласована");
   }));
+  $$("[data-req-quote]", main).forEach(b => b.addEventListener("click", () => quoteModal(b.dataset.reqQuote)));
   $$("[data-req-convert]", main).forEach(b => b.addEventListener("click", () => convertRequestModal(b.dataset.reqConvert)));
   $$("[data-open-order]", main).forEach(b => b.addEventListener("click", () => openOrder(b.dataset.openOrder)));
   $$("[data-req-del]", main).forEach(b => b.addEventListener("click", () => {
@@ -1077,7 +1348,7 @@ function convertRequestModal(reqId) {
   const r = byId(S.requests, reqId); if (!r) return;
   openModal("<h2>Превратить заявку в заказ</h2><p class=\"mSub\">Клиент: <b>" + esc(clientName(r.clientId)) + "</b>. Будет создан заказ с карточкой на каждый контейнер (" + r.count + " шт.).</p>" +
     field("Тип перевозки", sel("f_otype", [["import", "Импорт"], ["export", "Экспорт"], ["domestic", "Внутренняя"]], /импорт/i.test(r.serviceType) ? "import" : /экспорт/i.test(r.serviceType) ? "export" : "domestic")) +
-    field("Стоимость для клиента, ₽", inp("f_price", r.estCost || "", "", "number")) +
+    field("Стоимость для клиента, ₽", inp("f_price", (r.quote && r.quote.clientPrice) || r.estCost || "", "", "number")) +
     '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn pri" id="mOk">Создать заказ ▸</button></div>');
   $("#mCancel").addEventListener("click", closeModal);
   $("#mOk").addEventListener("click", () => {
@@ -1115,7 +1386,8 @@ function renderOrders(main) {
   if (!list.length) h += '<div class="empty">Заказов по фильтру нет.<br>Создайте заказ из заявки или кнопкой выше.</div>';
   else {
     h += '<div class="panel"><div class="tblWrap"><table class="tbl"><tr><th>Заказ</th><th>Клиент</th><th>Контейнеры</th><th>Этап</th><th>Ответственные</th><th>Финансы (факт)</th><th>Проблемы</th><th></th></tr>';
-    list.forEach(o => {
+    const ORD_CAP = 60;
+    list.slice(0, ORD_CAP).forEach(o => {
       const t = orderTotals(o); const probs = orderProblems(o);
       h += "<tr><td><b>№" + o.no + '</b> <span class="chip">' + (o.type === "import" ? "Импорт" : o.type === "export" ? "Экспорт" : "Внутренняя") + '</span><div class="tiny dim">с ' + fmtDate(o.createdAt) + "</div></td>" +
         "<td><b>" + esc(clientName(o.clientId)) + "</b></td>" +
@@ -1126,7 +1398,7 @@ function renderOrders(main) {
         "<td>" + (probs.length ? '<span class="chip red">' + probs.length + " ⚠</span>" : '<span class="chip grn">нет</span>') + "</td>" +
         '<td><button class="btn sm pri" data-open-order="' + o.id + '">Карточка</button></td></tr>';
     });
-    h += "</table></div></div>";
+    h += "</table></div>" + (list.length > ORD_CAP ? '<div class="alert amb" style="margin:12px">Показаны первые ' + ORD_CAP + " из " + list.length + " заказов. Уточните поиск или фильтр по этапу — ограничение защищает скорость открытия списка (Фаза 3).</div>" : "") + "</div>";
   }
   main.innerHTML = h;
   $$("[data-of]", main).forEach(b => b.addEventListener("click", () => { ordersFilter.stage = b.dataset.of; renderOrders(main); }));
@@ -1263,6 +1535,10 @@ function assignCarrierModal(orderId, contId) {
     const m = cands[idx]; if (!m) return;
     const prevDriver = c.driverId;
     c.carrierId = m.carrierId; c.vehicleId = m.vehicleId; c.driverId = m.driverId; c.offerPrice = m.price;
+    c.assignmentHistory = c.assignmentHistory || [];
+    c.assignmentHistory.push({ at: nowISO(), action: "assigned", carrierId: c.carrierId, driverId: c.driverId, vehicleId: c.vehicleId, price: c.offerPrice, by: actorName(), note: "Назначено через подбор перевозчика" });
+    c.needReplacement = false;
+    emit("assignment.created", o, { containerNo: c.no, containerId: c.id, terminalName: terminalName(c.terminalId), pickupPlan: c.pickupPlan });
     const car = byId(S.carriers, m.carrierId), veh = byId(S.vehicles, m.vehicleId), drv = byId(S.drivers, m.driverId);
     addEvent(o.id, "Назначен перевозчик по контейнеру " + c.no + ": " + (car ? car.name : "") + ", " + (veh ? veh.brand + " " + veh.model : "") + ", водитель " + (drv ? drv.name : "—") + ". Цена: " + fmtMoney(m.price) + ".", "ok");
     if (prevDriver && prevDriver !== c.driverId && c.passNo) {
@@ -1272,8 +1548,8 @@ function assignCarrierModal(orderId, contId) {
     audit("Заказ №" + o.no + ": контейнеру " + c.no + " назначен " + (car ? car.name : "") + ".", o.id);
     // заказ: если все контейнеры назначены — этап «Машина назначена»
     if (o.stage === "search" || o.stage === "waitconf" || o.stage === "needcar") {
-      if (o.containers.every(x => x.driverId)) setStage(o, "assigned");
-      else { setStage(o, "waitconf"); addEvent(o.id, "Ожидается подтверждение и назначение по остальным контейнерам.", "info"); }
+      if (o.containers.every(x => x.driverId)) { if (canTransition(o, "assigned").ok) setStage(o, "assigned", true); }
+      else { if (canTransition(o, "waitconf").ok) setStage(o, "waitconf", true); else addEvent(o.id, "Ожидается подтверждение и назначение по остальным контейнерам.", "info"); }
     }
     // себестоимость по предложениям
     if (o.fin) { o.fin.carrierCostPlan = o.containers.reduce((a, x) => a + (Number(x.offerPrice) || 0), 0); }
@@ -1305,23 +1581,30 @@ function renderOrderCard(main) {
   const body = $("#tabBody", main);
   const stageBtn = $("#ocStage", main);
   if (stageBtn) stageBtn.addEventListener("click", () => {
-    openModal("<h2>Сменить этап заказа №" + o.no + "</h2><p class=\"mSub\">Текущий этап: <b>" + esc(stageLabel(o.stage)) + "</b>. Перемещение фиксируется в истории.</p>" +
+    const finishClosed = ns => { if (ns === "closed") o.containers.forEach(c => { if (c.status === "delivered") c.status = "done"; }); };
+    const askForce = (ns, reasons) => {
+      openModal("<h2>⛔ Переход заблокирован</h2><p class=\"mSub\">«" + stageLabel(o.stage) + "» → «" + stageLabel(ns) + "»:</p>" +
+        reasons.map(r => '<div class="alert amb" style="margin-bottom:8px">✗ ' + esc(r) + "</div>").join("") +
+        (can(["owner"]) ? field("Причина исключения (обязательна)", '<textarea class="inp" id="f_exc"></textarea>') + '<p class="tiny mut">Исключение оформляет только владелец и фиксирует: кто, причина, дата, предыдущий и новый этап.</p><div class="mFoot"><button class="btn ghost" id="mBack">Назад</button><button class="btn danger" id="mForce">Оформить исключение</button></div>'
+          : '<p class="mSub">Исключение может оформить только владелец (Андроник).</p><div class="mFoot"><button class="btn pri" id="mBack">Понятно</button></div>'));
+      $("#mBack").addEventListener("click", closeModal);
+      const mf = $("#mForce");
+      if (mf) mf.addEventListener("click", () => {
+        const reason = val("f_exc").trim();
+        if (!reason) { toast("Укажите причину исключения"); return; }
+        if (setStage(o, ns, { force: true, reason: reason })) { finishClosed(ns); save(); closeModal(); renderOrderCard(main0()); toast("Этап изменён (исключение владельца)"); }
+      });
+    };
+    openModal("<h2>Сменить этап заказа №" + o.no + "</h2><p class=\"mSub\">Текущий этап: <b>" + esc(stageLabel(o.stage)) + "</b>. Допустимые переходы проверяются бизнес-правилами; нарушение можно оформить только исключением владельца.</p>" +
       field("Новый этап", sel("f_stage", STAGES.map(s => [s[0], s[1]]), o.stage)) +
       '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn pri" id="mOk">Переместить</button></div>');
     $("#mCancel").addEventListener("click", closeModal);
     $("#mOk").addEventListener("click", () => {
       const ns = val("f_stage");
-      const blocksNow = readinessSummary(o).blocks;
-      if (["ready", "transit"].includes(ns) && blocksNow.length) {
-        openModal("<h2>Заказ ещё не готов</h2><p class=\"mSub\">Не выполнены обязательные условия:</p>" + blocksNow.slice(0, 8).map(b => '<div class="alert amb" style="margin-bottom:8px">✗ ' + esc(b.cont) + " — " + esc(b.label) + (b.hint ? " <span class=\"dim\">(" + esc(b.hint) + ")</span>" : "") + "</div>").join("") +
-          '<p class="mSub">Можно всё равно переместить (например, машина уже выехала), но действие запишется в аудит.</p><div class="mFoot"><button class="btn ghost" id="mBack">Назад</button><button class="btn" id="mForce">Переместить с фиксацией в аудите</button></div>');
-        $("#mBack").addEventListener("click", closeModal);
-        $("#mForce").addEventListener("click", () => { setStage(o, ns); audit("Заказ №" + o.no + " переведён на этап «" + stageLabel(ns) + "» при невыполненных условиях готовности.", o.id); save(); closeModal(); renderOrderCard(main0()); });
-        return;
-      }
-      setStage(o, ns);
-      if (ns === "closed" && o.containers.some(c => c.status !== "done")) o.containers.forEach(c => { if (c.status !== "done") c.status = "done"; });
-      save(); closeModal(); renderOrderCard(main0()); toast("Этап изменён: " + stageLabel(ns));
+      if (ns === o.stage) { closeModal(); return; }
+      const chk = canTransition(o, ns);
+      if (!chk.ok) { askForce(ns, chk.reasons); return; }
+      if (setStage(o, ns)) { finishClosed(ns); save(); closeModal(); renderOrderCard(main0()); toast("Этап изменён: " + stageLabel(ns)); }
     });
   });
   const editBtn = $("#ocEdit", main);
@@ -1374,6 +1657,7 @@ function renderOrderCard(main) {
       const drv = driverOfContainer(o, c), veh = vehicleOfContainer(o, c);
       x += '<div class="panel mb"><div class="rowFlex"><div><b style="font-size:17px">' + esc(c.no) + '</b> <span class="chip">' + c.size + "′ " + esc(c.type) + '</span> ' + contStatusChip(c.status) + '</div><span style="flex:1"></span>' +
         (can(["owner", "logistician"]) ? '<button class="btn sm pri" data-assign="' + c.id + '">🚚 Подобрать перевозчика</button><button class="btn sm" data-cont-edit="' + c.id + '">Редактировать</button>' : "") +
+        (c.offerPrice && !c.driverId && can(["owner", "logistician"]) ? '<button class="btn sm danger" data-offer-reject="' + c.id + '">✕ Отклонить предложение</button>' : "") +
         (can(["owner", "manager"]) ? '<button class="btn sm" data-cont-termop="' + c.id + '">🏗️ Терминальная операция</button><button class="btn sm" data-cont-customs="' + c.id + '">🛃 Таможня</button>' : "") +
         "</div>" +
         '<div class="kvGrid mt"><div><div class="k">Пломба</div><div class="v">' + esc(c.seal || "—") + '</div></div><div><div class="k">Груз / вес</div><div class="v">' + esc(c.cargo || "—") + " · " + (c.weight ? c.weight + " кг" : "—") + '</div></div>' +
@@ -1385,6 +1669,7 @@ function renderOrderCard(main) {
     body.innerHTML = x;
     const ac = $("#addCont", body); if (ac) ac.addEventListener("click", () => containerModal(o.id, ""));
     $$("[data-assign]", body).forEach(b => b.addEventListener("click", () => assignCarrierModal(o.id, b.dataset.assign)));
+    $$("[data-offer-reject]", body).forEach(b => b.addEventListener("click", () => offerRejectModal(o, contOf(o.id, b.dataset.offerReject))));
     $$("[data-cont-edit]", body).forEach(b => b.addEventListener("click", () => containerModal(o.id, b.dataset.contEdit)));
     $$("[data-cont-termop]", body).forEach(b => b.addEventListener("click", () => termOpModal(o.id, b.dataset.contTermop)));
     $$("[data-cont-customs]", body).forEach(b => b.addEventListener("click", () => customsModal(o.id, b.dataset.contCustoms)));
@@ -1401,6 +1686,12 @@ function renderOrderCard(main) {
     if (!(f.extras || []).length) x += '<p class="mut small">Дополнительных статей пока нет. Терминальные сборы, простой, ожидание, возврат порожнего добавляются сюда.</p>';
     else x += '<div class="tblWrap"><table class="tbl"><tr><th>Статья</th><th>Тип</th><th>Сумма</th><th>Учтена</th><th></th></tr>' +
       f.extras.map((e, i) => "<tr><td>" + esc(e.label) + '</td><td><span class="chip ' + (e.kind === "income" ? "grn" : "amb") + '">' + (e.kind === "income" ? "доход" : "расход") + "</span></td><td>" + fmtMoney(e.amount) + "</td><td>" + (e.fact ? '<span class="chip grn">факт</span>' : '<span class="chip">план</span>') + '</td><td><button class="btn sm ghost" data-extra-del="' + i + '">✕</button></td></tr>').join("") + "</table></div>";
+    x += '<div class="divider"></div><h3>📒 Финансовые операции</h3>';
+    const finOps = o.finOps || [];
+    if (!finOps.length) x += '<p class="mut small">Операций пока нет: начисления, счета, оплаты, расходы и корректировки ведутся здесь отдельными записями.</p>';
+    else x += '<div class="tblWrap"><table class="tbl"><tr><th>Операция</th><th>Тип</th><th>Сумма</th><th>Статус</th><th>Кто</th><th></th></tr>' +
+      finOps.map(op => "<tr><td>" + esc(op.label) + '</td><td><span class="chip ' + (op.side === "income" ? "grn" : "amb") + '">' + finKindLabel(op.kind) + "</span></td><td>" + fmtMoney(op.amount) + '</td><td><span class="chip ' + (op.status === "paid" ? "grn" : op.status === "awaiting_approval" ? "red" : "blu") + '">' + finOpStatusLabel(op.status) + '</span></td><td class="tiny mut">' + esc(op.by || "") + " · " + fmtDate(op.at) + '</td><td>' + (op.status === "awaiting_approval" && can(["owner"]) ? '<button class="btn sm pri" data-fin-approve="' + op.id + '">Согласовать</button>' : "") + "</td></tr>").join("") + "</table></div>";
+    x += '<div class="rowFlex mt">' + (can(["owner", "logistician"]) ? '<button class="btn pri" id="finOpNew">＋ Финансовая операция</button>' : "") + '<span class="tiny mut">Порог согласования расходов: ' + fmtMoney((S.settings && S.settings.expenseLimit) || 20000) + ".</span></div>";
     x += '<div class="divider"></div><h3>± Добавить статью</h3><div class="gridM"><div class="c6">' + field("Название", inp("ex_label", "", "Например: терминальный сбор, простой 2 ч")) + '</div><div class="c2">' + field("Сумма, ₽", inp("ex_amount", "", "", "number")) + '</div><div class="c2">' + field("Тип", sel("ex_kind", [["expense", "Расход"], ["income", "Доход"]])) + '</div><div class="c2">' + field("Учёт", sel("ex_fact", [["fact", "Факт"], ["plan", "План"]])) + "</div></div>" +
       '<div class="rowFlex mt"><button class="btn pri" id="exAdd">Добавить статью</button></div></div>';
     x += '<div class="panel c5"><h3>🧾 Оплаты</h3>' +
@@ -1419,15 +1710,20 @@ function renderOrderCard(main) {
       if (!val("ex_label") || !Number(val("ex_amount"))) { toast("Укажите название и сумму статьи"); return; }
       f.extras = f.extras || [];
       f.extras.push({ label: val("ex_label"), amount: Number(val("ex_amount")), kind: val("ex_kind"), fact: val("ex_fact") === "fact" });
+      if (val("ex_kind") === "expense" && Number(val("ex_amount")) > ((S.settings && S.settings.expenseLimit) || 20000) && !can(["owner"])) addTask({ title: "Согласовать расход " + fmtMoney(Number(val("ex_amount"))) + " по заказу №" + o.no, desc: "Статья «" + val("ex_label") + "» выше порога согласования.", orderId: o.id, assigneeRole: "owner", priority: "high", due: isoPlus(0), source: "auto:finance-limit" });
       addEvent(o.id, "Финансы: добавлена статья «" + val("ex_label") + "» — " + fmtMoney(Number(val("ex_amount"))) + ".", "info");
       audit("Заказ №" + o.no + ": финансовая статья добавлена.", o.id);
       save(); renderOrderCard(main0()); toast("Статья добавлена");
     });
+    const foNew = $("#finOpNew", body);
+    if (foNew) foNew.addEventListener("click", () => finOpModal(o));
+    $$("[data-fin-approve]", body).forEach(b => b.addEventListener("click", () => { const op = (o.finOps || []).find(x => x.id === b.dataset.finApprove); if (!op) return; op.status = "paid"; op.approvedBy = actorName(); op.approvedAt = nowISO(); addEvent(o.id, "Расход согласован владельцем: «" + op.label + "» — " + fmtMoney(op.amount) + ".", "ok"); audit("Заказ №" + o.no + ": расход согласован: " + op.label + " (" + fmtMoney(op.amount) + ").", o.id); save(); renderOrderCard(main0()); toast("Расход согласован и проведён как оплаченный"); }));
     const fnSave = $("#fnSave", body);
     if (fnSave) fnSave.addEventListener("click", () => {
       f.revPlan = Number(val("fn_revplan")) || 0; f.revFact = Number(val("fn_revfact")) || 0;
       f.carrierCostPlan = Number(val("fn_ccplan")) || 0; f.carrierCostFact = Number(val("fn_ccfact")) || 0;
       f.payClient = val("fn_payc"); f.payCarrier = val("fn_payk");
+      if (f.payClient === "paid") emit("payment.received", o, {});
       addEvent(o.id, "Финансы обновлены. Статус оплаты клиента: " + f.payClient + ", подрядчика: " + f.payCarrier + ".", "info");
       audit("Заказ №" + o.no + ": обновлены финансы.", o.id);
       save(); renderOrderCard(main0()); toast("Финансы сохранены");
@@ -1516,7 +1812,7 @@ function renderDispatch(main) {
       const o = orderById(oid); if (!o) return;
       const ns = col.dataset.stage;
       if (o.stage === ns) return;
-      const tryMove = () => { setStage(o, ns); if (ns === "closed") o.containers.forEach(c => { if (c.status !== "done") c.status = "done"; }); save(); renderDispatch(main); toast("Заказ №" + o.no + " → «" + stageLabel(ns) + "»"); };
+      const tryMove = () => { const chkD = canTransition(o, ns); if (!chkD.ok) { toast("⛔ " + chkD.reasons[0]); renderDispatch(main); return; } if (ns === "closed") o.containers.forEach(c => { if (c.status === "delivered") c.status = "done"; }); setStage(o, ns, true); save(); renderDispatch(main); toast("Заказ №" + o.no + " → «" + stageLabel(ns) + "»"); };
       if (["ready", "transit"].includes(ns)) {
         const blocks = readinessSummary(o).blocks;
         if (blocks.length) {
@@ -1562,10 +1858,14 @@ function renderDispatch(main) {
       const m = cands[Number(b.dataset.assignDirect)];
       const prevDriver = c.driverId;
       c.carrierId = m.carrierId; c.vehicleId = m.vehicleId; c.driverId = m.driverId; c.offerPrice = m.price;
+    c.assignmentHistory = c.assignmentHistory || [];
+    c.assignmentHistory.push({ at: nowISO(), action: "assigned", carrierId: c.carrierId, driverId: c.driverId, vehicleId: c.vehicleId, price: c.offerPrice, by: actorName(), note: "Назначено через подбор перевозчика" });
+    c.needReplacement = false;
+    emit("assignment.created", o, { containerNo: c.no, containerId: c.id, terminalName: terminalName(c.terminalId), pickupPlan: c.pickupPlan });
       if (o.fin) o.fin.carrierCostPlan = o.containers.reduce((a, x) => a + (Number(x.offerPrice) || 0), 0);
       addEvent(o.id, "Назначен перевозчик по контейнеру " + c.no + " через умный подбор: " + carrierName(m.carrierId) + ", " + fmtMoney(m.price) + ".", "ok");
       if (prevDriver && prevDriver !== c.driverId && c.passNo) addTask({ title: "Проверить действительность пропуска после смены водителя (заказ №" + o.no + ")", desc: "Контейнер " + c.no + ".", orderId: o.id, assigneeRole: "manager", priority: "high", due: isoPlus(0), source: "auto" });
-      if (o.stage === "search" || o.stage === "waitconf" || o.stage === "needcar") { if (o.containers.every(x => x.driverId)) setStage(o, "assigned"); else setStage(o, "waitconf"); }
+      if (o.stage === "search" || o.stage === "waitconf" || o.stage === "needcar") { if (o.containers.every(x => x.driverId)) { if (canTransition(o, "assigned").ok) setStage(o, "assigned", true); } else if (canTransition(o, "waitconf").ok) setStage(o, "waitconf", true); }
       audit("Заказ №" + o.no + ": назначен перевозчик " + carrierName(m.carrierId) + " (контейнер " + c.no + ").", o.id);
       save(); renderDispatch(main); toast("Перевозчик назначен");
     }));
@@ -1826,7 +2126,7 @@ function termOpModal(orderId, contId, opId) {
     // синхронизация контейнера
     if (c) {
       if (data.terminalId) c.terminalId = data.terminalId;
-      if (data.passNo) c.passNo = data.passNo;
+      if (data.passNo && c.passNo !== data.passNo) { c.passNo = data.passNo; if (o) emit("terminal.pass_confirmed", o, { containerNo: c.no, containerId: c.id, passNo: data.passNo }); }
       if (data.driverId) c.driverId = data.driverId;
       if (data.vehicleId) c.vehicleId = data.vehicleId;
       if (data.carrierId) c.carrierId = data.carrierId;
@@ -2017,48 +2317,78 @@ function renderFinances(main) {
 
 /* ================= tasks ================= */
 let taskFilter = "open";
-function taskModal() {
-  openModal("<h2>Новая задача</h2>" +
-    field("Название", inp("f_title", "")) +
-    field("Описание", '<textarea class="inp" id="f_desc"></textarea>') +
-    '<div class="gridM"><div class="c6">' + field("Ответственный (роль)", sel("f_role", [["logistician", "Логист"], ["manager", "Менеджер по терминалам"], ["owner", "Владелец"]])) + "</div>" +
-    '<div class="c6">' + field("Приоритет", sel("f_prio", [["low", "Низкий"], ["normal", "Обычный"], ["high", "Высокий"]])) + "</div>" +
-    '<div class="c6">' + field("Связанный заказ", sel("f_order", [["", "— без заказа —"]].concat(S.orders.map(o => [o.id, "№" + o.no + " · " + clientName(o.clientId)])))) + "</div>" +
-    '<div class="c6">' + field("Срок выполнения", inp("f_due", "", "", "date")) + "</div></div>" +
-    '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn pri" id="mOk">Создать задачу</button></div>');
+function taskModal(taskId) {
+  if (!can(["owner", "logistician", "manager"])) { toast("Роль " + actorName() + " не может создавать и изменять задачи"); return; }
+  const t = taskId ? byId(S.tasks, taskId) : null;
+  if (t && t.status === "done") { toast("Задача уже выполнена — редактирование запрещено"); return; }
+  const names = { logistician: "Дмитрий Логинов", manager: "Марина Терминова", owner: "Андроник" };
+  openModal("<h2>" + (t ? "Изменить задачу" : "Новая задача") + "</h2>" +
+    field("Название", inp("f_title", t ? t.title : "")) +
+    field("Описание", '<textarea class="inp" id="f_desc">' + esc(t ? (t.desc || "") : "") + "</textarea>") +
+    '<div class="gridM"><div class="c6">' + field("Ответственный (роль)", sel("f_role", [["logistician", "Логист"], ["manager", "Менеджер по терминалам"], ["owner", "Владелец"]], t ? t.assigneeRole : "logistician")) + "</div>" +
+    '<div class="c6">' + field("Приоритет", sel("f_prio", [["low", "Низкий"], ["normal", "Обычный"], ["high", "Высокий"]], t ? t.priority : "normal")) + "</div>" +
+    '<div class="c6">' + field("Связанный заказ", sel("f_order", [["", "— без заказа —"]].concat(S.orders.map(o => [o.id, "№" + o.no + " · " + clientName(o.clientId)])), t ? t.orderId : "")) + "</div>" +
+    '<div class="c6">' + field("Срок выполнения", inp("f_due", t && t.due ? String(t.due).slice(0, 10) : "", "", "date")) + "</div></div>" +
+    (t ? field("Статус задачи", sel("f_status", TASK_STATUSES, t.status)) : "") +
+    '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn pri" id="mOk">' + (t ? "Сохранить" : "Создать задачу") + "</button></div>");
   $("#mCancel").addEventListener("click", closeModal);
   $("#mOk").addEventListener("click", () => {
-    if (!val("f_title")) { toast("Укажите название задачи"); return; }
-    const names = { logistician: "Дмитрий Логинов", manager: "Марина Терминова", owner: "Андроник" };
-    addTask({ title: val("f_title"), desc: val("f_desc"), assigneeRole: val("f_role"), assigneeName: names[val("f_role")] || "", priority: val("f_prio"), orderId: val("f_order"), due: val("f_due") ? new Date(val("f_due")).toISOString() : isoPlus(2), source: "manual" });
-    audit("Создана задача: " + val("f_title") + ".");
-    save(); closeModal(); rerender(); toast("Задача создана");
+    const title = val("f_title").trim();
+    if (!title) { toast("Укажите название задачи"); return; }
+    const dueRaw = val("f_due");
+    if (dueRaw && new Date(dueRaw) < new Date(new Date().toDateString())) { toast("⛔ Срок выполнения не может быть в прошлом"); return; }
+    const vals = { title: title, desc: val("f_desc"), assigneeRole: val("f_role"), assigneeName: names[val("f_role")] || "", priority: val("f_prio"), orderId: val("f_order"), due: dueRaw ? new Date(dueRaw).toISOString() : isoPlus(2) };
+    if (t) {
+      const prevStatus = t.status;
+      Object.assign(t, vals);
+      t.history = t.history || [];
+      if (val("f_status") && val("f_status") !== prevStatus) { t.status = val("f_status"); t.history.push({ at: nowISO(), text: "Статус: " + taskStatusLabel(prevStatus) + " → " + taskStatusLabel(t.status), actor: actorName() }); }
+      t.history.push({ at: nowISO(), text: "Задача обновлена", actor: actorName() });
+      audit("Задача обновлена: " + title + ".", t.orderId);
+      if (t.status !== prevStatus) addEvent(t.orderId, "Задача «" + title.slice(0, 40) + "»: статус " + taskStatusLabel(prevStatus) + " → " + taskStatusLabel(t.status) + ".", "info");
+    } else {
+      addTask(Object.assign(vals, { source: "manual" }));
+      audit("Создана задача: " + title + ".", vals.orderId);
+    }
+    save(); closeModal(); rerender(); toast(t ? "Задача обновлена" : "Задача создана");
   });
 }
 function renderTasks(main) {
   let h = pageHead("Задачи", "Задачи и уведомления", "Задачи создаются вручную и автоматически: поиск машины, оформление пропуска, проверка документов, счета и акты. Дубли уведомлений подавляются.");
-  h += '<div class="tabs"><button class="tabBtn' + (taskFilter === "open" ? " on" : "") + '" data-tf="open">Открытые (' + openTasks().length + ')</button><button class="tabBtn' + (taskFilter === "overdue" ? " on" : "") + '" data-tf="overdue">Просроченные (' + overdueTasks().length + ')</button><button class="tabBtn' + (taskFilter === "all" ? " on" : "") + '" data-tf="all">Все</button><span style="flex:1"></span><button class="btn pri sm" id="taskNew">＋ Задача</button></div>';
+  const attentionN = (S.tasks || []).filter(tt => !["done", "cancelled"].includes(tt.status) && (tt.due && new Date(tt.due) < Date.now() || tt.priority === "high" || tt.status === "clarification")).length;
+  const tfBtn = (f, lb, n) => '<button class="tabBtn' + (taskFilter === f ? " on" : "") + '" data-tf="' + f + '">' + lb + (n !== undefined ? " (" + n + ")" : "") + "</button>";
+  h += '<div class="tabs">' + tfBtn("open", "Открытые", openTasks().length) + tfBtn("overdue", "Просроченные", overdueTasks().length) + tfBtn("attention", "⚠ Требуют внимания", attentionN) + tfBtn("high", "Высокий приоритет") + TASK_STATUSES.filter(s => ["new", "accepted", "in_work", "waiting", "clarification"].includes(s[0])).map(s => tfBtn(s[0], s[1], (S.tasks || []).filter(tt => tt.status === s[0]).length)).join("") + tfBtn("all", "Все") + '<span style="flex:1"></span><button class="btn pri sm" id="taskNew">＋ Задача</button></div>';
   let list = (S.tasks || []).slice();
-  if (taskFilter === "open") list = list.filter(t => t.status === "open");
-  if (taskFilter === "overdue") list = list.filter(t => t.status === "open" && t.due && new Date(t.due) < Date.now());
+  const isOpenT = t => !["done", "cancelled"].includes(t.status);
+  const isOverdueT = t => isOpenT(t) && t.due && new Date(t.due) < Date.now();
+  if (taskFilter === "open") list = list.filter(isOpenT);
+  if (taskFilter === "overdue") list = list.filter(isOverdueT);
+  if (taskFilter === "attention") list = list.filter(t => isOpenT(t) && (isOverdueT(t) || t.priority === "high" || t.status === "clarification"));
+  if (taskFilter === "high") list = list.filter(t => t.priority === "high" && isOpenT(t));
+  if (["new", "accepted", "in_work", "waiting", "clarification"].includes(taskFilter)) list = list.filter(t => t.status === taskFilter);
   if (!list.length) h += '<div class="empty">Задач нет. Ошибки в перевозках, истечении документов и рисках создают задачи ответственным автоматически.</div>';
   else h += '<div class="gridM">' + list.map(t => {
-    const od = t.due && new Date(t.due) < Date.now() && t.status === "open";
+    const od = isOverdueT(t);
     return '<div class="panel c6" style="' + (od ? "border-color:rgba(248,113,113,.5)" : "") + '"><div class="rowFlex"><b>' + esc(t.title) + '</b><span style="flex:1"></span>' +
       '<span class="chip ' + (t.priority === "high" ? "red" : t.priority === "low" ? "" : "amb") + '">' + ({ high: "высокий", normal: "обычный", low: "низкий" }[t.priority] || t.priority) + "</span>" +
-      '<span class="chip ' + (t.status === "done" ? "grn" : od ? "red" : "blu") + '">' + (t.status === "done" ? "выполнена" : od ? "просрочена" : "открыта") + "</span></div>" +
+      '<span class="chip ' + (t.status === "done" ? "grn" : t.status === "cancelled" ? "" : od ? "red" : "blu") + '">' + (t.status === "done" ? "выполнена" : t.status === "cancelled" ? "отменена" : od ? "просрочена" : esc(taskStatusLabel(t.status))) + "</span></div>" +
       (t.desc ? '<p class="small mut mt">' + esc(t.desc) + "</p>" : "") +
       '<div class="small mt">Ответственный: <b>' + esc(t.assigneeName || (ROLES[t.assigneeRole] || {}).name || "—") + '</b> · срок: ' + fmtDate(t.due) + (t.orderId ? ' · <button class="btn sm ghost" data-open-order="' + t.orderId + '">заказ №' + (orderById(t.orderId) ? orderById(t.orderId).no : "") + "</button>" : "") + '<div class="tiny dim">источник: ' + esc(t.source) + " · " + fmtDT(t.createdAt) + "</div></div>" +
-      (t.status === "open" ? '<div class="rowFlex mt"><button class="btn sm pri" data-task-done="' + t.id + '">✓ Выполнено</button></div>' : "") + "</div>";
+      '<div class="small mut" style="margin-top:4px">Поставил: ' + esc(t.createdBy || "—") + (t.history && t.history.length ? " · последнее: " + esc((t.history[t.history.length - 1] || {}).text || "") : "") + "</div>" +
+      (isOpenT(t) ? '<div class="rowFlex mt">' + (t.status === "new" ? '<button class="btn sm" data-task-accept="' + t.id + '">✓ Принять</button>' : "") + '<button class="btn sm" data-task-edit="' + t.id + '">✎ Изменить</button><button class="btn sm pri" data-task-done="' + t.id + '">✓ Выполнено</button></div>' : "") + "</div>";
   }).join("") + "</div>";
   main.innerHTML = h;
   $$("[data-tf]", main).forEach(b => b.addEventListener("click", () => { taskFilter = b.dataset.tf; renderTasks(main); }));
   $$("[data-open-order]", main).forEach(b => b.addEventListener("click", () => openOrder(b.dataset.openOrder)));
   $$("[data-task-done]", main).forEach(b => b.addEventListener("click", () => {
     const t = byId(S.tasks, b.dataset.taskDone); if (!t) return;
-    t.status = "done"; audit("Задача выполнена: " + t.title + ".", t.orderId || "");
+    const prev = t.status; t.status = "done";
+    t.history = t.history || []; t.history.push({ at: nowISO(), text: "Статус: " + taskStatusLabel(prev) + " → Выполнена", actor: actorName() });
+    audit("Задача выполнена: " + t.title + ".", t.orderId || "");
     save(); renderTasks(main); updateBell(); toast("Задача выполнена");
   }));
+  $$("[data-task-accept]", main).forEach(b => b.addEventListener("click", () => { const t = byId(S.tasks, b.dataset.taskAccept); if (!t) return; t.status = "accepted"; t.history = t.history || []; t.history.push({ at: nowISO(), text: "Статус: Новая → Принята", actor: actorName() }); audit("Задача принята: " + t.title + ".", t.orderId || ""); save(); renderTasks(main); toast("Задача принята"); }));
+  $$("[data-task-edit]", main).forEach(b => b.addEventListener("click", () => taskModal(b.dataset.taskEdit)));
   $("#taskNew").addEventListener("click", taskModal);
 }
 
@@ -2089,7 +2419,7 @@ function renderImpExp(main) {
 
 /* ================= driver cabinet (§12) ================= */
 const DRIVER_STEPS = [
-  ["accepted", "📥 Заказ получил"], ["docs", "📄 Документы получил"], ["departed", "▶ Выезжаю"],
+  ["accepted", "📥 Заказ получил"], ["ready", "✓ Готов к заданию"], ["docs", "📄 Документы получил"], ["departed", "▶ Выезжаю"],
   ["arrived", "📍 Прибыл на терминал"], ["checked", "🛂 Прошёл контроль"], ["picked", "▦ Контейнер получен"],
   ["exit", "↗ Выехал с терминала"], ["unloading", "🏁 Прибыл на выгрузку"], ["delivered", "✅ Доставка выполнена"]
 ];
@@ -2099,11 +2429,15 @@ function driverStepAction(o, c, step) {
   c.driverSteps[step] = nowISO();
   const labels = { accepted: "Водитель подтвердил получение задания", docs: "Водитель подтвердил получение документов", departed: "Водитель выехал", arrived: "Водитель прибыл на терминал", checked: "Водитель прошёл контроль на терминале", picked: "Водитель получил контейнер", exit: "Водитель выехал с терминала", unloading: "Водитель прибыл на адрес выгрузки", delivered: "Водитель подтвердил доставку клиенту" };
   addEvent(o.id, labels[step] + " (" + c.no + ").", step === "delivered" ? "ok" : "info");
+  if (step === "accepted") emit("driver.confirmed", o, { containerNo: c.no, containerId: c.id });
+  if (step === "arrived") emit("driver.arrived", o, { containerNo: c.no, containerId: c.id });
+  if (step === "picked") emit("container.picked_up", o, { containerNo: c.no, containerId: c.id });
+  if (step === "delivered") emit("container.delivered", o, { containerNo: c.no, containerId: c.id });
   if (step === "picked") { c.status = "picked_up"; }
-  if (step === "exit") { c.status = "in_transit"; if (["assigned", "terminal", "ready"].includes(o.stage)) setStage(o, "transit"); }
+  if (step === "exit") { c.status = "in_transit"; if (["assigned", "terminal", "ready"].includes(o.stage)) sysStage(o, "transit", "Водитель выехал с терминала"); }
   if (step === "delivered") {
     c.status = "delivered";
-    if (o.containers.every(x => ["delivered", "done"].includes(x.status)) && o.stage === "transit") setStage(o, "delivered");
+    if (o.containers.every(x => ["delivered", "done"].includes(x.status)) && o.stage === "transit") sysStage(o, "delivered", "Водитель подтвердил доставку");
     if (o.fin && !o.fin.carrierCostFact) o.fin.carrierCostFact = o.containers.reduce((a, x) => a + (Number(x.offerPrice) || 0), 0);
     addTask({ title: "Получить подтверждающие документы по заказу №" + o.no, desc: "Доставка подтверждена водителем. Запросить у получателя подписанные документы.", orderId: o.id, assigneeRole: "logistician", priority: "normal", due: isoPlus(2), source: "driver" });
   }
@@ -2123,11 +2457,33 @@ function driverProblemModal(o, c) {
     c.status = "problem";
     c.driverSteps = c.driverSteps || {}; c.driverSteps.problem = nowISO();
     addEvent(o.id, "🚨 Водитель сообщил о проблеме по контейнеру " + c.no + ": " + reason + (val("f_comment") ? ". " + val("f_comment") : "") + ".", "red");
-    addTask({ title: "Проблема водителя по заказу №" + o.no + " (" + c.no + ")", desc: reason + (val("f_comment") ? ": " + val("f_comment") : "") + ". Водитель: " + driverName(c.driverId) + ", " + (driverOfContainer(o, c) || {}).phone, orderId: o.id, assigneeRole: "logistician", priority: "high", due: isoPlus(0), source: "driver" });
+    createIncident(o, c, val("f_reason"), reason, val("f_comment") + " (водитель: " + driverName(c.driverId) + ", " + ((driverOfContainer(o, c) || {}).phone || "") + ")", "high");
     audit("Водитель сообщил о проблеме: " + reason + " (контейнер " + c.no + ").", o.id);
     save(); closeModal(); rerender(); toast("Логист уведомлён о проблеме");
   });
 }
+
+function driverRejectModal(o, c) {
+  openModal("<h2>✕ Отказ от задания</h2><p class=\"mSub\">Заказ №" + o.no + " · контейнер " + esc(c.no) + ". История назначения сохранится, логист получит задачу подобрать замену. Назначение перейдёт в статус NEEDS_REPLACEMENT.</p>" +
+    field("Причина отказа", sel("f_reason", [["cant_arrive", "Не могу подъехать вовремя"], ["breakdown", "Поломка автомобиля"], ["double_booked", "Машина занята другим рейсом"], ["personal", "Личные обстоятельства"], ["other", "Другая причина"]])) +
+    field("Комментарий", '<textarea class="inp" id="f_comment" placeholder="Поясните причину для логиста…"></textarea>') +
+    '<div class="mFoot"><button class="btn ghost" id="mCancel">Отмена</button><button class="btn danger" id="mOk">Отказаться от задания</button></div>');
+  $("#mCancel").addEventListener("click", closeModal);
+  $("#mOk").addEventListener("click", () => {
+    const reasons = { cant_arrive: "Не могу подъехать вовремя", breakdown: "Поломка автомобиля", double_booked: "Машина занята другим рейсом", personal: "Личные обстоятельства", other: "Другая причина" };
+    const reason = reasons[val("f_reason")] || "Отказ";
+    const drvName = driverName(c.driverId);
+    c.assignmentHistory = c.assignmentHistory || [];
+    c.assignmentHistory.push({ at: nowISO(), action: "rejected", carrierId: c.carrierId, driverId: c.driverId, vehicleId: c.vehicleId, price: c.offerPrice, by: drvName, note: reason + (val("f_comment") ? ": " + val("f_comment") : "") });
+    c.driverId = ""; c.vehicleId = ""; c.needReplacement = true; c.driverSteps = {};
+    addEvent(o.id, "🚫 Водитель " + drvName + " отказался от задания по контейнеру " + c.no + " (" + reason + "). Назначение: NEEDS_REPLACEMENT, история сохранена.", "warn");
+    emit("driver.rejected", o, { containerNo: c.no, containerId: c.id, reason: reason });
+    addTask({ title: "Подобрать замену водителю по заказу №" + o.no + " (" + c.no + ")", desc: "Водитель " + drvName + " отказался: " + reason + ". История назначения сохранена в карточке контейнера.", orderId: o.id, containerId: c.id, assigneeRole: "logistician", priority: "high", due: isoPlus(0), source: "auto:driver.rejected" });
+    audit("Водитель " + drvName + " отказался: " + reason + ".", o.id);
+    save(); closeModal(); rerender(); toast("Отказ зафиксирован, логист уведомлён");
+  });
+}
+
 function renderDriverCab(main) {
   const savedDriver = localStorage.getItem("cf_driver") || "";
   let h = pageHead("Кабинет водителя", "Мобильный кабинет водителя", "Лёгкий веб-интерфейс по защищённой ссылке: видны только назначенные задания. Каждое нажатие фиксируется в системе с датой и временем.");
@@ -2153,7 +2509,7 @@ function renderDriverCab(main) {
       (term && term.rules && (term.rules.pickupNotes || term.rules.entryTerms) ? '<div class="alert blu mt"><b>Инструкции терминала:</b> ' + esc(term.rules.pickupNotes || "") + " " + esc(term.rules.entryTerms || "") + "</div>" : "") +
       '<div class="small mut">Требования к документам: паспорт, водительское удостоверение кат. CE, пропуск' + (c.passNo ? " <b>" + esc(c.passNo) + "</b>" : "") + ". Пломба: " + esc(c.seal || "—") + ".</div>" +
       '<div class="stepBtns">' + DRIVER_STEPS.map(s => '<button class="stepBtn' + (steps[s[0]] ? " done" : "") + '" data-step="' + s[0] + '" data-oid="' + o.id + '" data-cid="' + c.id + '">' + s[1] + (steps[s[0]] ? "<br><span class=\"tiny\">" + fmtDT(steps[s[0]]) + "</span>" : "") + "</button>").join("") +
-      '<button class="stepBtn problem" data-problem="' + o.id + "|" + c.id + '">🚨 Возникла проблема</button></div>' +
+      '<button class="stepBtn problem" data-problem="' + o.id + "|" + c.id + '">🚨 Возникла проблема</button><button class="stepBtn problem" data-reject="' + o.id + "|" + c.id + '" style="border-color:rgba(245,165,36,.55);color:var(--amb)">✕ Не могу выполнить задание</button></div>' +
       '<div class="rowFlex mt"><label class="btn sm" style="cursor:pointer">📷 Фото контейнера / пломбы / документов<input type="file" accept="image/*,.pdf" class="hidden" data-photo="' + o.id + "|" + c.id + '"></label><span class="tiny mut">В боевом режиме фото уходит в архив заказа; здесь регистрируются метаданные.</span></div></div>';
   });
   h += "</div>";
@@ -2161,6 +2517,7 @@ function renderDriverCab(main) {
   wireDriverSelect();
   $$("[data-step]", main).forEach(b => b.addEventListener("click", () => { const o = orderById(b.dataset.oid), c = contOf(b.dataset.oid, b.dataset.cid); if (o && c) driverStepAction(o, c, b.dataset.step); }));
   $$("[data-problem]", main).forEach(b => b.addEventListener("click", () => { const [oid, cid] = b.dataset.problem.split("|"); const o = orderById(oid), c = contOf(oid, cid); if (o && c) driverProblemModal(o, c); }));
+  $$("[data-reject]", main).forEach(b => b.addEventListener("click", () => { const [oid, cid] = b.dataset.reject.split("|"); const o = orderById(oid), c = contOf(oid, cid); if (o && c) driverRejectModal(o, c); }));
   $$("[data-photo]", main).forEach(inpEl => inpEl.addEventListener("change", () => {
     const [oid, cid] = inpEl.dataset.photo.split("|");
     const f = inpEl.files[0]; if (!f) return;
@@ -2201,7 +2558,7 @@ function renderClientCab(main) {
   });
   if (reqs.length) {
     h += '<div class="panel"><h3>📥 Мои заявки</h3><div class="tblWrap"><table class="tbl"><tr><th>Заявка</th><th>Маршрут</th><th>Дата</th><th>Статус</th></tr>' +
-      reqs.map(r => "<tr><td><b>" + esc(r.id.replace("req_", "REQ-")) + "</b></td><td>" + esc(r.routeFrom) + " → " + esc(r.routeTo) + "</td><td>" + fmtDate(r.date) + "</td><td>" + reqChip(r.status) + "</td></tr>").join("") + "</table></div></div>";
+      reqs.map(r => "<tr><td><b>" + esc(r.id.replace("req_", "REQ-")) + "</b></td><td>" + esc(r.routeFrom) + " → " + esc(r.routeTo) + "</td><td>" + fmtDate(r.date) + '</td><td>' + reqChip(r.status) + (r.quote ? '<div class="tiny" style="color:var(--grn)">КП получено: ' + fmtMoney(r.quote.clientPrice) + "</div>" : "") + "</td></tr>").join("") + "</table></div></div>";
   }
   main.innerHTML = h;
   wireClientSelect();
@@ -2397,6 +2754,7 @@ function renderSettings(main) {
     '<div class="gridM"><div class="c6">' + field("ИНН", inp("st_inn", S.company.inn)) + "</div>" +
     '<div class="c6">' + field("Телефон", inp("st_phone", S.company.phone)) + "</div></div>" +
     field("Email", inp("st_email", S.company.email)) +
+    field("Порог согласования расходов с владельцем, ₽", inp("st_limit", (S.settings && S.settings.expenseLimit) || 20000, "", "number")) +
     '<button class="btn pri mt" id="stSave">Сохранить реквизиты</button></div>';
   h += '<div class="panel c6"><h3>🔐 Роли и доступ</h3><div class="tblWrap"><table class="tbl"><tr><th>Роль</th><th>Доступ</th></tr>' +
     [["Владелец", "Всё: заказы, финансы, прибыль, задолженности, аналитика"], ["Логист", "Заявки, заказы, диспетчерская, перевозчики, документы по своим заказам"], ["Менеджер", "Терминалы, пропуска, таможенные статусы, документы, связанные заказы"], ["Водитель", "Только свои задания и подтверждения этапов"], ["Клиент", "Только собственные заявки, заказы, счета и статусы"]].map(r => "<tr><td><b>" + esc(r[0]) + "</b></td><td class=\"mut\">" + esc(r[1]) + "</td></tr>").join("") +
@@ -2413,8 +2771,8 @@ function renderSettings(main) {
   h += '<div class="panel c12"><h3>🔌 Интеграции</h3><p class="small mut">Email, Telegram, API терминалов, таможенные брокеры и банковские системы подключаются по мере доступности официальных API. Фиктивные интеграции не имитируются: подтверждения (пропуска, статусы) вносятся вручную менеджерами с фиксацией в журнале. Файловое хранилище документов в боевом режиме — S3-совместимое; сейчас регистрируются метаданные документов.</p></div>';
   h += "</div>";
   main.innerHTML = h;
-  $("#stSave").addEventListener("click", () => { S.company = { name: val("st_name"), inn: val("st_inn"), phone: val("st_phone"), email: val("st_email") }; audit("Обновлены реквизиты компании."); save(); toast("Реквизиты сохранены"); });
-  $("#stPush").addEventListener("click", async () => { saveLocal(); try { const r = await fetch("/api/fst?mode=container-state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: S }) }); ONLINE = !!(r && r.ok); } catch (e) { ONLINE = false; } renderSyncChip(); toast(ONLINE ? "Сохранено на сервере" : "Сервер недоступен — данные локально"); });
+  $("#stSave").addEventListener("click", () => { S.company = { name: val("st_name"), inn: val("st_inn"), phone: val("st_phone"), email: val("st_email") }; S.settings = S.settings || {}; S.settings.expenseLimit = Number(val("st_limit")) || 20000; audit("Обновлены реквизиты компании."); save(); toast("Реквизиты сохранены"); });
+  $("#stPush").addEventListener("click", async () => { saveLocal(); try { const r = await fetch("/api/fst?mode=container-state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: S, rev: S._rev || 0 }) }); if (r && r.status === 409) { ONLINE = true; await pullServer(); rerender(); toast("⚠ На сервере более новая версия — загружена она"); } else if (r && r.status === 422) { const d = await r.json().catch(() => ({})); ONLINE = true; toast("⛔ Сервер отклонил: " + (d.reason || "бизнес-правила")); } else { ONLINE = !!(r && r.ok); if (ONLINE) { try { const d = await r.json(); if (d && typeof d.rev === "number") { S._rev = d.rev; saveLocal(); } } catch (e) {} } } } catch (e) { ONLINE = false; } renderSyncChip(); if (ONLINE) toast("Сохранено на сервере"); });
   $("#stPull").addEventListener("click", async () => { await pullServer(); rerender(); toast("Загружено с сервера"); });
   $("#stExport").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
@@ -2538,6 +2896,7 @@ function logout() {
 }
 function init() {
   loadState();
+  riskSweep();
   const theme = localStorage.getItem("cf_theme");
   if (theme) document.documentElement.dataset.theme = theme;
   $$("[data-login]").forEach(card => {
@@ -2578,7 +2937,7 @@ function init() {
       if (h2.act.startsWith("order:")) openOrder(h2.act.slice(6));
       else go(h2.act);
     }));
-  }, 200));
+  }, 300));
   gs.addEventListener("blur", () => setTimeout(() => { sr.innerHTML = ""; }, 220));
 
   const params = new URLSearchParams(location.search);
@@ -2633,5 +2992,5 @@ function splashCounters() {
 
 document.addEventListener("DOMContentLoaded", init);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eaf4f1cf5b635f',t:'MTc5ODA2NjU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eaf4f1cf5b635f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6edbab3989a68e9',t:'MTc5ODA5NTYyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6edbab3989a68e9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

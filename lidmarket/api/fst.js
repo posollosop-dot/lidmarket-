@@ -101,13 +101,64 @@ function ensureClearpathOpsTable(sql) {
 let containerEnsured = null;
 function ensureContainerTable(sql) {
   if (!containerEnsured) {
-    containerEnsured = sql`CREATE TABLE IF NOT EXISTS container_state (
-      workspace_id BIGINT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
-      state JSONB NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )`;
+    containerEnsured = (async () => {
+      await sql`CREATE TABLE IF NOT EXISTS container_state (
+        workspace_id BIGINT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+        state JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`;
+      await sql`ALTER TABLE container_state ADD COLUMN IF NOT EXISTS rev BIGINT NOT NULL DEFAULT 0`;
+    })();
   }
   return containerEnsured;
+}
+const CF_TRANSITIONS = {
+  new: ["needcar", "search", "assigned"],
+  needcar: ["search", "waitconf", "assigned", "new"],
+  search: ["waitconf", "assigned", "needcar"],
+  waitconf: ["search", "assigned"],
+  assigned: ["terminal", "transit", "waitconf", "search"],
+  terminal: ["ready", "transit", "assigned"],
+  ready: ["transit", "terminal"],
+  transit: ["delivered", "ready"],
+  delivered: ["docs", "transit"],
+  docs: ["closed", "delivered"],
+  closed: []
+};
+function validateContainerTransitions(oldState, newState) {
+  if (!oldState || !Array.isArray(oldState.orders) || !Array.isArray(newState.orders)) return null;
+  const oldById = {};
+  oldState.orders.forEach(o => { if (o && o.id) oldById[o.id] = o; });
+  for (const o of newState.orders) {
+    if (!o || !o.id) continue;
+    const old = oldById[o.id];
+    if (!old) continue;
+    const from = old.stage, to = o.stage;
+    if (!from || !to || from === to) continue;
+    const exc = o.exception;
+    const hasExc = exc && exc.from === from && exc.to === to && typeof exc.reason === "string" && exc.reason.trim().length >= 3 && typeof exc.by === "string" && exc.by.length > 0;
+    if (hasExc) continue;
+    const allowed = CF_TRANSITIONS[from] || [];
+    if (!allowed.includes(to)) return { ok: false, orderNo: o.no, from, to, reason: "Переход «" + from + "» → «" + to + "» запрещён машиной состояний" };
+    if (to === "ready" || to === "transit") {
+      for (const c of (o.containers || [])) {
+        if (!c.driverId) return { ok: false, orderNo: o.no, from, to, reason: "Контейнер " + c.no + ": не назначен водитель" };
+        if (!c.vehicleId) return { ok: false, orderNo: o.no, from, to, reason: "Контейнер " + c.no + ": не назначен автомобиль" };
+        if (!c.passNo) return { ok: false, orderNo: o.no, from, to, reason: "Контейнер " + c.no + ": нет терминального пропуска" };
+        if ((o.type === "import" || o.type === "domestic") && !c.releaseOk) return { ok: false, orderNo: o.no, from, to, reason: "Контейнер " + c.no + ": таможенный выпуск не разрешён" };
+      }
+    }
+    if (to === "assigned" && !(o.containers || []).some(c => c.driverId && c.vehicleId)) return { ok: false, orderNo: o.no, from, to, reason: "Не назначен ни один автомобиль с водителем" };
+    if (to === "closed") {
+      if (Array.isArray(newState.docs) && !newState.docs.some(d => d && d.orderId === o.id)) return { ok: false, orderNo: o.no, from, to, reason: "Нет подтверждающих документов по заказу" };
+      if ((o.containers || []).some(c => !["done", "delivered", "empty_returned"].includes(c.status))) return { ok: false, orderNo: o.no, from, to, reason: "Не все контейнеры завершили перевозку" };
+      const fin = o.fin || {};
+      const opsCost = (Array.isArray(o.finOps) ? o.finOps : []).filter(x => x && x.side === "expense" && x.status === "paid").reduce((a, x) => a + (Number(x.amount) || 0), 0);
+      const costFact = (Number(fin.carrierCostFact) || 0) + opsCost;
+      if (costFact > 0 && fin.payCarrier !== "paid") return { ok: false, orderNo: o.no, from, to, reason: "Подрядчик ещё не оплачен — закройте оплату или оформите исключение владельца" };
+    }
+  }
+  return null;
 }
 const CP_MISSION_IDS = ["m11","m12","m13","m14","m21","m22","m23","m24","m31","m32","m33","m34","m41","m42","m43","m44","m51","m52","m53","m54","m61","m62","m63","m64"];
 const CP_ACH_IDS = ["first_step","observer","new_route","first_win","ally_ach","restart","architect","new_chapter","breath_master","ten_minutes","boss1","boss2","boss3","boss4","boss5","squad_ach","creator","diary7"];
@@ -197,8 +248,8 @@ export default async function handler(req, res) {
       await ensureContainerTable(sql);
       const wid = auth.workspace.id;
       if (req.method === "GET" && mode === "container-state") {
-        const [row] = await sql`SELECT state, updated_at FROM container_state WHERE workspace_id = ${wid}`;
-        return sendJson(res, 200, { ok: true, state: row ? row.state : null, updatedAt: row ? row.updated_at : null });
+        const [row] = await sql`SELECT state, updated_at, rev FROM container_state WHERE workspace_id = ${wid}`;
+        return sendJson(res, 200, { ok: true, state: row ? row.state : null, updatedAt: row ? row.updated_at : null, rev: row ? Number(row.rev || 0) : 0 });
       }
       if (req.method === "POST" && mode === "container-state") {
         let body;
@@ -206,9 +257,16 @@ export default async function handler(req, res) {
         const state = body && body.state;
         if (!state || typeof state !== "object" || Array.isArray(state) || !state.company || typeof state.company !== "object" || !Array.isArray(state.orders)) return sendJson(res, 400, { ok: false, error: "Некорректное состояние CONTAINER FLOW." });
         if (JSON.stringify(state).length > 900000) return sendJson(res, 413, { ok: false, error: "Слишком большие данные системы." });
-        await sql`INSERT INTO container_state (workspace_id, state) VALUES (${wid}, ${state})
-          ON CONFLICT (workspace_id) DO UPDATE SET state = EXCLUDED.state, updated_at = now()`;
-        return sendJson(res, 200, { ok: true });
+        const [prev] = await sql`SELECT state, rev, updated_at FROM container_state WHERE workspace_id = ${wid}`;
+        const prevRev = prev ? Number(prev.rev || 0) : 0;
+        const clientRev = body && typeof body.rev === "number" ? body.rev : null;
+        if (prev && clientRev !== null && clientRev !== prevRev) return sendJson(res, 409, { ok: false, error: "conflict", rev: prevRev, state: prev.state, updatedAt: prev.updated_at });
+        const viol = validateContainerTransitions(prev ? prev.state : null, state);
+        if (viol) return sendJson(res, 422, viol);
+        const newRev = prevRev + 1;
+        await sql`INSERT INTO container_state (workspace_id, state, rev) VALUES (${wid}, ${state}, ${newRev})
+          ON CONFLICT (workspace_id) DO UPDATE SET state = EXCLUDED.state, rev = EXCLUDED.rev, updated_at = now()`;
+        return sendJson(res, 200, { ok: true, rev: newRev });
       }
       return sendJson(res, 405, { ok: false, error: "Метод не поддерживается." });
     }
