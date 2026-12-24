@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CONTAINER FLOW — операционная платформа контейнерных перевозок</title>
 <meta name="description" content="Единая цифровая система управления контейнерными перевозками: заказы, диспетчерская, терминалы, таможня, финансы.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=4tu0h-45NtpB5JRdQWN-EVwVIQRL7g96xVXAaWorolNRr0xfwyCCO9AlC4gfACqohzgYv47Rd2z6z2X3QQh0qu0bna-ft7-tJCf39RbvSly6s0UOmnHfrAi8njGDybsCA8i7wBn7KG9sQdAVscPd4Q" charset="UTF-8"></script><style>
+<style>
 :root{
   --bg:#0B0F14; --bg2:#10161E; --panel:#141C25; --panel2:#18212C; --line:#243142; --line2:#2E3E52;
   --ink:#E8EEF4; --mut:#8FA3B8; --dim:#5E7186;
@@ -271,6 +271,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 @keyframes spCpGlow{to{fill:#2DD4BF;stroke:#2DD4BF}}
 .spDeal{transform-box:fill-box;transform-origin:center;opacity:0;animation:spDealPop .7s cubic-bezier(.2,1.4,.4,1) 7.7s forwards}
 @keyframes spDealPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@media(max-width:900px){
+  .spTruck,.spWheel,.spShipBob,.spCraneHook{animation:none!important}
+  .spDeal{animation-duration:.4s!important;animation-delay:.15s!important}
+  .topbar,.roleCard,#modalBack{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
 @media (prefers-reduced-motion: reduce){
   .spTruck,.spShipX,.spShipBob,.spCraneHook,.spWheel,.spRoadDash,.spWaves,.spDeal{animation:none!important}
   .spTruck{transform:translate(905px,487px)}
@@ -2992,5 +2997,5 @@ function splashCounters() {
 
 document.addEventListener("DOMContentLoaded", init);
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ee11762d843840',t:'MTc5ODA5OTE4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ee11762d843840',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
