@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ресторан — живое ресторана</title>
+<title>Maison Lumière · Michelin ★★ — ресторан</title>
 <meta name="description" content="Ресторан — интерактивная цифровая система ресторана: зал, кухня, склад, касса и внутренняя коммуникация в одном приложении.">
 <link rel="icon" href="/favicon.svg">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=HUCUK6kl7kn3zDDdfewJh6_3tAFs-R5sLJ6jFHFZcpKaEmEwd7l1_dCKPYR2icgRK__AG0CT-HnCHNZKlrxL-U5P22sMdPC65H5rUh_SW6rsvWGcMptwM6knwL8S4hil1utENQjle2uhUEbp7jKP1g" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=UyR_8iYFfY_ANMyyBm_jz7NRNIzS7_peBd0ik-7St_ocqS_-kvSDFUZxhueZZh1QypIWJTsOzUEVJWUhi8ID0hNrShoFjnDqNk5UW50Uv9SN1_8snTKx8UdDd_Yz9V-_dGx6Lx31Y7tgAc63pMyiIQ" charset="UTF-8"></script><style>
 :root{
  --bg:#F6EDDD; --cream:#FFFDF7; --card:#FFFFFF; --ink:#3B2A20; --muted:#8A7663; --faint:#B49B82;
  --tomato:#E4572E; --terra:#C75B39; --olive:#7A8B4F; --sage:#DCE8D2; --line:#EADBC8; --line2:#DCC8AC;
@@ -34,6 +34,8 @@ input,select,textarea{font-family:inherit}
 .p-cooking{background:#F8D9BE;color:#B0521B}.p-ready{background:var(--tomato);color:#fff}
 .p-bill{background:#3B2A20;color:#FCE9D8}.p-new{background:#FCE9D8;color:#A8531B}
 .p-served{background:#E7EFE1;color:#5B7038}.p-low{background:#FBD9D3;color:#B3341F}
+.mood-ok{color:#3F6212}.mood-warn{color:#B45309}.mood-bad{color:#B91C1C;font-weight:700}
+.guest-call{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFFDF8;border:1px solid var(--line)}
 .p-gray{background:#EFE7D8;color:#8A7663}.p-working{background:#E3EDD8;color:#5B7038}
 /* ---------- topbar ---------- */
 .topbar{position:sticky;top:0;z-index:60;background:rgba(255,253,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -257,18 +259,18 @@ html,body{overflow-x:hidden}
 
 .skel{border-radius:14px;background:linear-gradient(100deg,#F3E7D2 40%,#FBF3E2 50%,#F3E7D2 60%);background-size:200% 100%;animation:sksh 1.2s infinite;min-height:64px}
 @keyframes sksh{to{background-position:-200% 0}}
-</style><div style="width:46px;height:46px;margin:0 auto 16px;border:4px solid #EFE7DA;border-top-color:#C7502B;border-radius:50%;animation:dbs-spin .9s linear infinite"></div><div style="font-size:17px;font-weight:700;color:#5F4632">Открываем ресторан…</div><div style="font-size:13px;color:#97826C;margin-top:6px">Создаём вашу персональную сессию ресторана. Это займёт пару секунд.</div><div id="bootHint" hidden style="margin-top:14px;font-size:13px;color:#B08968;background:rgba(234,88,12,.10);border:1px solid rgba(234,88,12,.35);border-radius:12px;padding:10px 14px;max-width:420px">Сервер просыпается после простоя — обычно это занимает 10–15 секунд. Не закрывайте страницу, сейчас откроется.</div></div>
+</style><div style="width:46px;height:46px;margin:0 auto 16px;border:4px solid #EFE7DA;border-top-color:#C7502B;border-radius:50%;animation:dbs-spin .9s linear infinite"></div><div style="font-size:17px;font-weight:700;color:#5F4632">Открываем Maison Lumière…</div><div style="font-size:13px;color:#97826C;margin-top:6px">Создаём вашу персональную сессию ресторана. Это займёт пару секунд.</div><div id="bootHint" hidden style="margin-top:14px;font-size:13px;color:#B08968;background:rgba(234,88,12,.10);border:1px solid rgba(234,88,12,.35);border-radius:12px;padding:10px 14px;max-width:420px">Сервер просыпается после простоя — обычно это занимает 10–15 секунд. Не закрывайте страницу, сейчас откроется.</div></div>
 </div>
 <div id="authView" hidden>
  <header class="topbar"><div class="container topbar-in">
- <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 7a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 7V5"/><circle cx="12" cy="4" r="1" fill="#fff"/></svg></span><span><b>Ресторан</b><small></small></span></a>
+ <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 7a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 7V5"/><circle cx="12" cy="4" r="1" fill="#fff"/></svg></span><span><b>Maison Lumière</b><small>MICHELIN ★★</small></span></a>
  <span class="spacer"></span>
  <a class="top-link" href="/">На главный экран</a>
  </div></header>
  <main class="container">
  <section class="auth-wrap">
  <div class="auth-intro">
- <h1>Ресторан под управлением одной системы — <span class="grad">Ресторан</span></h1>
+ <h1>Ресторан под управлением одной системы — <span class="grad">Maison Lumière</span></h1>
  <p>Живая заказ официанта сразу появляется на кухне, готовность блюда уведомляет официанта и списывает продукты со склада по рецептуре, касса закрывает стол, а управляющий видит выручку и остатки. Всё связано — как в настоящем ресторане.</p>
  <ul class="auth-feat">
  
@@ -280,6 +282,7 @@ html,body{overflow-x:hidden}
  </div>
  <div class="auth-card">
  <button class="btn btn-primary" id="guestBtn" type="button" style="width:100%;padding:15px;font-size:16px">Открыть →</button>
+ <div style="margin-top:12px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#FFFDF8;text-align:center"><b style="color:#8A6D1F;letter-spacing:.08em">★★ GUIDE MICHELIN ★★</b><div style="font-size:12px;color:var(--muted);margin-top:3px">Гастрономический ресторан · две звезды</div></div>
  <p class="auth-note guest-note" hidden>Один клик — и вы внутри. Email и пароль не нужны.</p>
  <div class="auth-divider" hidden><span>или войти по почте</span></div>
  <div class="notice info" id="authNotice" hidden></div>
@@ -290,7 +293,7 @@ html,body{overflow-x:hidden}
  <form id="loginForm" novalidate hidden>
  <div class="field"><label for="liEmail">Электронная почта</label><input id="liEmail" type="email" required autocomplete="email" placeholder="you@company.ru"></div>
  <div class="field"><label for="liPass">Пароль</label><input id="liPass" type="password" required autocomplete="current-password" placeholder="Ваш пароль"></div>
- <button class="btn btn-olive" type="submit" style="width:100%">Войти в Ресторан</button>
+ <button class="btn btn-olive" type="submit" style="width:100%">Войти в Maison Lumière</button>
  <div style="margin-top:12px"><button class="form-link" type="button" id="showForgot">Забыли пароль?</button></div>
  </form>
  <form id="registerForm" novalidate hidden>
@@ -319,8 +322,8 @@ html,body{overflow-x:hidden}
 <!-- ================= APP ================= -->
 <div id="appView" hidden>
  <header class="topbar"><div class="container topbar-in">
- <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 7a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 7V5"/><circle cx="12" cy="4" r="1" fill="#fff"/></svg></span><span><b>Ресторан</b><small></small></span></a>
- <span id="restName">Бистро Луи</span>
+ <a class="brand" href="/"><span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M12 7a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 7V5"/><circle cx="12" cy="4" r="1" fill="#fff"/></svg></span><span><b>Maison Lumière</b><small>MICHELIN ★★</small></span></a>
+ <span id="restName">Maison Lumière</span>
  <span class="spacer"></span>
  <select class="role-select" id="roleSelect" aria-label="Роль внстрации"></select>
  <button class="icon-btn" id="bellBtn" type="button" aria-label="Уведомления">
@@ -569,13 +572,58 @@ async function publishAnn(){var t=$("#annText");if(!t||!t.value.trim()){toast("�
 
 /* ---------- tables ---------- */
 function statusPill(st){var map={free:"p-free",occupied:"p-occupied",cooking:"p-cooking",ready:"p-ready",bill:"p-bill",new:"p-new",served:"p-served",working:"p-working",planned:"p-gray",done:"p-gray"};var label=(TABLE_STATUS[st]||ITEM_STATUS[st]||st);return '<span class="pill '+(map[st]||"p-gray")+'">'+label+'</span>'}
+/* ---------- guests calling the waiter ---------- */
+var GANAMES=["Анна","Марк","Софи","Жан","Мария","Пьер","Елена","Томас","Клер","Иван","Ольга","Люк","Наталья","Омар","Юки"];
+var _guests=null;
+function loadGuests(){if(_guests)return _guests;try{_guests=JSON.parse(localStorage.getItem("mlGuestsV1"))||{}}catch(e){_guests={}}return _guests}
+function saveGuests(){try{localStorage.setItem("mlGuestsV1",JSON.stringify(_guests))}catch(e){}}
+function guestFor(tid){return loadGuests()[String(tid)]||null}
+function guestMood(pct){return pct>50?["mood-ok","🙂","#7A8B4F"]:pct>25?["mood-warn","😐","#D97706"]:["mood-bad","😠","#DC2626"]}
+function guestBlockHTML(t){
+ var g=guestFor(t.id);
+ if(!g)return '<div data-guest-for="'+t.id+'"></div>';
+ var left=Math.max(0,g.patience-(Date.now()-g.at));
+ var pct=Math.round(left/g.patience*100);
+ var m=guestMood(pct);
+ var verb=g.phase==="order"?"ждут заказ":"зовут официанта";
+ return '<div class="guest-call" data-guest-for="'+t.id+'"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:17px;line-height:1">'+m[1]+'</span><b style="font-size:12.5px">'+esc(g.name)+' · '+g.n+' чел.</b><span class="'+m[0]+'" style="font-size:12px;margin-left:auto;white-space:nowrap">'+verb+' · '+Math.ceil(left/1000)+' с</span></div><div style="height:6px;border-radius:3px;background:#EFE6D4;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+m[2]+'"></div></div></div>';
+}
+function guestInfoLine(t){
+ var g=guestFor(t.id);if(!g)return "";
+ var sec=Math.ceil(Math.max(0,g.patience-(Date.now()-g.at))/1000);
+ var txt=g.phase==="order"?"ждут заказа":"ждут посадки";
+ return '<div class="notice info" style="margin-bottom:12px">🙋 <b>'+esc(g.name)+'</b> · '+g.n+' чел. '+txt+' — осталось ~'+sec+' с. Успейте вовремя, иначе гости разозлятся и уйдут!</div>';
+}
+function guestTick(){
+ if(!S||!S.tables)return;
+ var g=loadGuests(),now=Date.now(),changed=false,spawned=false,left=false;
+ var waiting=Object.keys(g).length;
+ S.tables.forEach(function(t){
+  var cur=g[String(t.id)];
+  var hasOrder=!!orderForTable(t.id);
+  if(cur&&now-cur.at>=cur.patience){
+   var goname=cur.name;delete g[String(t.id)];changed=true;left=true;cur=null;
+   toast("Гости ("+goname+") ушли недовольными от стола №"+t.label+"! ★ Michelin страдает",true);
+  }
+  if(t.status==="free"&&!hasOrder){
+   if(!cur&&waiting<3&&Math.random()<0.06){g[String(t.id)]={name:GANAMES[Math.floor(Math.random()*GANAMES.length)],n:1+Math.floor(Math.random()*4),at:now,patience:75000,phase:"arrive"};changed=true;spawned=true;waiting++}
+  }else if(t.status==="occupied"&&!hasOrder){
+   if(cur&&cur.phase==="arrive"){cur.phase="order";cur.at=now;cur.patience=90000;changed=true}
+   else if(!cur){g[String(t.id)]={name:GANAMES[Math.floor(Math.random()*GANAMES.length)],n:t.guests||2,at:now,patience:90000,phase:"order"};changed=true;spawned=true}
+  }else if(cur){delete g[String(t.id)];changed=true}
+ });
+ if(changed)saveGuests();
+ document.querySelectorAll("[data-guest-for]").forEach(function(el){var t=tableById(el.getAttribute("data-guest-for"));if(t)el.outerHTML=guestBlockHTML(t)});
+ if((spawned||left)&&ui.section==="tables")renderView();
+}
+setInterval(guestTick,2000);
 function viewTables(){
  var legend=["free","occupied","cooking","ready","bill"].map(function(s){return statusPill(s)}).join("");
  var tiles=S.tables.map(function(t){
  var round=(t.label==="3"||t.label==="7")?" round":"";
  var meta=t.status==="free"?"свободен · "+t.seats+" мест":(t.guests+" гост. · "+(t.waiterName||"без официанта"));
  var time=t.mins?t.mins+" мин":"";
- return '<div class="ttile st-'+t.status+round+'" onclick="openTable('+t.id+')"><div class="t-num">№'+esc(t.label)+'</div><div class="t-meta">'+esc(t.zone)+' · '+meta+'</div>'+(t.total?'<div class="t-total">'+fmt(t.total)+'</div>':"")+(time?'<div class="t-meta">'+time+'</div>':"")+'</div>';
+ return '<div class="ttile st-'+t.status+round+'" onclick="openTable('+t.id+')"><div class="t-num">№'+esc(t.label)+'</div><div class="t-meta">'+esc(t.zone)+' · '+meta+'</div>'+(t.total?'<div class="t-total">'+fmt(t.total)+'</div>':"")+(time?'<div class="t-meta">'+time+'</div>':"")+guestBlockHTML(t)+'</div>';
  }).join("");
  return '<h2 class="sec-title">Зал ресторана</h2><p class="sec-sub">Нажмите на стол, чтобы принять заказ, посмотреть статус кухни или закрыть обслуживание.</p>'
  +'<div class="legend">'+legend+'</div>'
@@ -593,11 +641,11 @@ function openTable(id){
  var body="";
  if(!ord){
  if(t.status==="free"){
- body='<div class="field"><label>Количество гостей</label><input id="dGuests" type="number" min="1" max="12" value="2"></div>'
+ body=guestInfoLine(t)+'<div class="field"><label>Количество гостей</label><input id="dGuests" type="number" min="1" max="12" value="'+(guestFor(t.id)?guestFor(t.id).n:2)+'"></div>'
  +'<div class="field"><label>Ответственный официант</label><select id="dWaiter">'+waiterOpts+'</select></div>'
  +'<button class="btn btn-primary" style="width:100%" onclick="seatTable('+t.id+')">Посадить гостей</button>';
  }else{
- body='<div class="rowline"><div class="grow"><b>Гости за столом</b><div class="sub">'+t.guests+' чел. · официант: '+esc(t.waiterName||"—")+'</div></div></div>'
+ body=guestInfoLine(t)+'<div class="rowline"><div class="grow"><b>Гости за столом</b><div class="sub">'+t.guests+' чел. · официант: '+esc(t.waiterName||"—")+'</div></div></div>'
  +'<button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="openMenuModal('+t.id+')">Принять заказ</button>';
  }
  }else{
@@ -750,11 +798,17 @@ function viewMenu(){
 async function toggleAvail(id){await act("toggle_availability",{menuItemId:id},"Доступность блюда обновлена")}
 
 /* ---------- warehouse ---------- */
+function ingEmoji(i){
+  var t=(i.name||"").toLowerCase();
+  var map=[["масло сливоч","🧈"],["романо","🥬"],["кабачок","🥒"],["баклажан","🍆"],["помидор","🍅"],["черри","🍅"],["перец","🫑"],["чеснок","🧄"],["лук","🧅"],["морковь","🥕"],["свёкла","🍠"],["огурец","🥒"],["шпинат","🥬"],["руккола","🥬"],["брокколи","🥦"],["гриб","🍄"],["авокадо","🥑"],["яблок","🍎"],["груш","🍐"],["апельсин","🍊"],["клубник","🍓"],["черник","🫐"],["малин","🍓"],["манго","🥭"],["лимон","🍋"],["картоф","🥔"],["говядин","🥩"],["стейк","🥩"],["свинин","🥩"],["баранин","🍖"],["куриц","🍗"],["утк","🍗"],["бекон","🥓"],["лосось","🐟"],["сибас","🐟"],["дорада","🐟"],["тунец","🐟"],["креветк","🦐"],["миди","🦪"],["кальмар","🦑"],["буррат","🧀"],["пармезан","🧀"],["камамбер","🧀"],["моцарелл","🧀"],["сыр","🧀"],["сливк","🥛"],["молок","🥛"],["йогурт","🥛"],["яйц","🥚"],["оливков","🫒"],["масло","🧈"],["шоколад","🍫"],["кофе","☕"],["мук","🌾"],["паст","🍝"],["спагетти","🍝"],["рис","🍚"],["сахар","🍬"],["мёд","🍯"],["миндал","🌰"],["орех","🌰"],["базилик","🌿"],["петрушк","🌿"],["розмарин","🌿"],["тимьян","🌿"],["ваниль","🌼"],["корица","🟤"],["паприка","🌶️"],["соль","🧂"],["вино красное","🍷"],["красное вино","🍷"],["вино белое","🍾"],["белое вино","🍾"],["шампанск","🥂"],["тоник","🥤"],["вино","🍷"]];
+  for(var i=0;i<map.length;i++){if(t.indexOf(map[i][0])>=0)return map[i][1]}
+  return {"Овощи":"🥕","Фрукты":"🍎","Мясо":"🥩","Рыба и морепродукты":"🐟","Рыба":"🐟","Молочная продукция":"🥛","Бакалея":"🌾","Специи и травы":"🌿","Напитки":"🍷"}[i.category]||"🍽";
+}
 function whRows(){
  var q=(ui.whSearch||"").toLowerCase();
  return S.ingredients.filter(function(i){return !q||i.name.toLowerCase().indexOf(q)>=0}).map(function(i){
  var acts=can(["storekeeper"])?'<button class="btn btn-olive btn-sm" onclick="openReceive('+i.id+')">Приёмка</button> <button class="btn btn-ghost btn-sm" onclick="openWriteoff('+i.id+')">Списание</button>':"";
- return '<tr><td><b>'+esc(i.name)+'</b><div style="font-size:12px;color:var(--muted)">'+esc(i.category)+' · '+esc(i.storage)+'</div></td><td><span class="qty-big'+(i.low?" low":"")+'">'+i.qty+' '+esc(i.unit)+'</span>'+(i.low?' <span class="pill p-low">Ниже минимума</span>':"")+'</td><td>'+i.minQty+' '+esc(i.unit)+'</td><td>'+fmt(i.price)+'</td><td>'+esc(i.supplier||"—")+'</td><td>'+esc(i.expiry||"—")+'</td><td style="white-space:nowrap">'+acts+'</td></tr>';
+ return '<tr><td><div style="display:flex;align-items:center;gap:10px"><span style="font-size:26px;line-height:1;flex:none">'+ingEmoji(i)+'</span><div><b>'+esc(i.name)+'</b><div style="font-size:12px;color:var(--muted)">'+esc(i.category)+' · '+esc(i.storage)+'</div></div></div></td><td><span class="qty-big'+(i.low?" low":"")+'">'+i.qty+' '+esc(i.unit)+'</span>'+(i.low?' <span class="pill p-low">Ниже минимума</span>':"")+'</td><td>'+i.minQty+' '+esc(i.unit)+'</td><td>'+fmt(i.price)+'</td><td>'+esc(i.supplier||"—")+'</td><td>'+esc(i.expiry||"—")+'</td><td style="white-space:nowrap">'+acts+'</td></tr>';
  }).join("")||'<tr><td colspan="7"><div class="empty">Ничего не найдено</div></td></tr>';
 }
 function viewWarehouse(){
@@ -969,7 +1023,7 @@ async function applyRoleParam(params){
     var lb=document.getElementById('lightbox');if(lb)lb.classList.remove('open');
     var m=document.getElementById('appSwitchMenu');if(m)m.style.display='none';
   });
-  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Ресторан"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 Рента Тай"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"],["/control.html?guest=1","🧭 CONTROL SPACE"]];
+  var APPS=[["/","⌂ LidMarket — главная"],["/resto.html?guest=1","🍽 Maison Lumière"],["/fastener.html?guest=1","🔩 Склад"],["/auto.html?guest=1","🚗 Автосервис"],["/beauty.html?guest=1","💅 Салон красоты"],["/phuket.html?guest=1","🌴 Рента Тай"],["/grain.html?guest=1","🌾 Груз Зерно"],["/autoimport.html?guest=1","🚙 AUTO IMPORT PRO"]];
   var here=location.pathname;
   var box=document.createElement('div');box.id='appSwitchBox';
   box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90';
@@ -1132,5 +1186,5 @@ function bind(){
 setInterval(bind,700);bind();
 }catch(_){}})();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef0ac5dc5ebef1',t:'MTc5ODEwOTM5NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef0ac5dc5ebef1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ef2631de74d7e8',t:'MTc5ODExMDUxOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ef2631de74d7e8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

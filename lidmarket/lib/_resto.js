@@ -12,6 +12,90 @@ const minsAgoISO = (m) => new Date(Date.now() - m * 60000).toISOString();
 const daysAheadISO = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
 
 let schemaPromise = null;
+
+// Каталог склада: 70 продуктов для кладовщика (сид + догрузка в существующие базы).
+export const ING_CATALOG = [
+  ["Кабачок", "Овощи", "кг", 14, 4, 160, "Фермерский двор", 9, "Склад А"],
+  ["Баклажан", "Овощи", "кг", 9, 3, 240, "Фермерский двор", 8, "Склад А"],
+  ["Помидоры черри", "Овощи", "кг", 11, 3, 380, "Рынок Прованс", 5, "Склад А"],
+  ["Перец болгарский", "Овощи", "кг", 8, 2, 320, "Рынок Прованс", 7, "Склад А"],
+  ["Оливковое масло", "Бакалея", "л", 6, 2, 950, "Delice Import", 120, "Склад Б"],
+  ["Утиные ножки", "Мясо", "шт", 18, 8, 420, "Мясной дом", 3, "Холодильник"],
+  ["Говядина (стейк)", "Мясо", "кг", 7.5, 3, 1650, "Мясной дом", 4, "Холодильник"],
+  ["Лосось филе", "Рыба", "кг", 9, 3, 2100, "Рыбный ряд", 2, "Холодильник"],
+  ["Буррата", "Молочная продукция", "шт", 4, 8, 520, "Fromage&Co", 4, "Холодильник"],
+  ["Салат романо", "Овощи", "кг", 5, 2, 450, "Рынок Прованс", 4, "Холодильник"],
+  ["Яйца", "Молочная продукция", "шт", 90, 30, 14, "Фермерский двор", 14, "Склад А"],
+  ["Сливки 33%", "Молочная продукция", "л", 4, 1.5, 390, "Fromage&Co", 6, "Холодильник"],
+  ["Шоколад тёмный", "Бакалея", "кг", 5, 2, 1200, "Delice Import", 60, "Склад Б"],
+  ["Пармезан", "Молочная продукция", "кг", 3.2, 1.5, 2400, "Fromage&Co", 20, "Холодильник"],
+  ["Кофе зерно", "Напитки", "кг", 3.5, 1, 1800, "Delice Import", 45, "Склад Б"],
+  ["Лимон", "Фрукты", "кг", 4, 1.5, 300, "Рынок Прованс", 10, "Склад А"],
+  ["Картофель", "Овощи", "кг", 22, 8, 90, "Фермерский двор", 21, "Склад А"],
+  ["Лук репчатый", "Овощи", "кг", 12, 3, 70, "Фермерский двор", 30, "Склад А"],
+  ["Чеснок", "Овощи", "кг", 2, 0.5, 420, "Рынок Прованс", 20, "Склад А"],
+  ["Морковь", "Овощи", "кг", 10, 3, 80, "Фермерский двор", 14, "Склад А"],
+  ["Свёкла", "Овощи", "кг", 6, 2, 90, "Фермерский двор", 21, "Склад А"],
+  ["Огурцы", "Овощи", "кг", 7, 2, 190, "Рынок Прованс", 6, "Холодильник"],
+  ["Томаты", "Овощи", "кг", 9, 3, 260, "Рынок Прованс", 5, "Холодильник"],
+  ["Шпинат", "Овощи", "кг", 3, 1, 520, "Рынок Прованс", 3, "Холодильник"],
+  ["Руккола", "Овощи", "кг", 2, 0.8, 640, "Рынок Прованс", 3, "Холодильник"],
+  ["Брокколи", "Овощи", "кг", 5, 2, 340, "Рынок Прованс", 7, "Холодильник"],
+  ["Грибы шампиньоны", "Овощи", "кг", 6, 2, 480, "Фермерский двор", 5, "Холодильник"],
+  ["Авокадо", "Фрукты", "шт", 14, 6, 180, "Delice Import", 4, "Холодильник"],
+  ["Яблоки", "Фрукты", "кг", 10, 3, 220, "Фермерский двор", 14, "Склад А"],
+  ["Груши", "Фрукты", "кг", 6, 2, 340, "Рынок Прованс", 10, "Склад А"],
+  ["Апельсины", "Фрукты", "кг", 8, 2, 280, "Delice Import", 12, "Склад А"],
+  ["Клубника", "Фрукты", "кг", 4, 1.5, 780, "Рынок Прованс", 2, "Холодильник"],
+  ["Черника", "Фрукты", "кг", 2, 0.8, 1100, "Рынок Прованс", 3, "Холодильник"],
+  ["Малина", "Фрукты", "кг", 2, 0.8, 1050, "Рынок Прованс", 2, "Холодильник"],
+  ["Манго", "Фрукты", "шт", 10, 4, 260, "Delice Import", 5, "Холодильник"],
+  ["Куриное филе", "Мясо", "кг", 8, 3, 420, "Мясной дом", 3, "Холодильник"],
+  ["Свинина корейка", "Мясо", "кг", 6, 2, 640, "Мясной дом", 4, "Холодильник"],
+  ["Баранина", "Мясо", "кг", 5, 2, 980, "Мясной дом", 4, "Холодильник"],
+  ["Утиная грудка", "Мясо", "шт", 10, 4, 560, "Мясной дом", 3, "Холодильник"],
+  ["Бекон", "Мясо", "кг", 4, 1.5, 820, "Мясной дом", 12, "Холодильник"],
+  ["Сибас", "Рыба и морепродукты", "кг", 5, 2, 1650, "Рыбный ряд", 2, "Холодильник"],
+  ["Дорада", "Рыба и морепродукты", "кг", 5, 2, 1750, "Рыбный ряд", 2, "Холодильник"],
+  ["Тунец", "Рыба и морепродукты", "кг", 4, 1.5, 2300, "Рыбный ряд", 2, "Холодильник"],
+  ["Креветки", "Рыба и морепродукты", "кг", 4, 1.5, 1450, "Рыбный ряд", 2, "Холодильник"],
+  ["Мидии", "Рыба и морепродукты", "кг", 6, 2, 690, "Рыбный ряд", 3, "Холодильник"],
+  ["Кальмары", "Рыба и морепродукты", "кг", 5, 2, 890, "Рыбный ряд", 3, "Холодильник"],
+  ["Масло сливочное", "Молочная продукция", "кг", 4, 1.5, 780, "Fromage&Co", 30, "Холодильник"],
+  ["Молоко", "Молочная продукция", "л", 10, 4, 110, "Фермерский двор", 5, "Холодильник"],
+  ["Сыр камамбер", "Молочная продукция", "шт", 6, 3, 640, "Fromage&Co", 12, "Холодильник"],
+  ["Моцарелла", "Молочная продукция", "кг", 4, 1.5, 720, "Fromage&Co", 7, "Холодильник"],
+  ["Йогурт греческий", "Молочная продукция", "кг", 3, 1.5, 420, "Fromage&Co", 9, "Холодильник"],
+  ["Мука пшеничная", "Бакалея", "кг", 12, 4, 65, "Delice Import", 90, "Склад Б"],
+  ["Паста спагетти", "Бакалея", "кг", 8, 3, 210, "Delice Import", 180, "Склад Б"],
+  ["Рис", "Бакалея", "кг", 9, 3, 160, "Delice Import", 180, "Склад Б"],
+  ["Сахар", "Бакалея", "кг", 6, 2, 85, "Delice Import", 180, "Склад Б"],
+  ["Мёд", "Бакалея", "кг", 3, 1, 690, "Фермерский двор", 365, "Склад Б"],
+  ["Миндаль", "Бакалея", "кг", 2.5, 1, 1250, "Delice Import", 90, "Склад Б"],
+  ["Орехи грецкие", "Бакалея", "кг", 2.5, 1, 980, "Delice Import", 90, "Склад Б"],
+  ["Базилик свежий", "Специи и травы", "кг", 1.2, 0.4, 850, "Рынок Прованс", 3, "Холодильник"],
+  ["Петрушка", "Специи и травы", "кг", 1.5, 0.5, 380, "Рынок Прованс", 4, "Холодильник"],
+  ["Розмарин", "Специи и травы", "кг", 0.6, 0.2, 920, "Рынок Прованс", 7, "Холодильник"],
+  ["Тимьян", "Специи и травы", "кг", 0.6, 0.2, 880, "Рынок Прованс", 7, "Холодильник"],
+  ["Ваниль стручки", "Специи и травы", "шт", 20, 8, 340, "Delice Import", 180, "Склад Б"],
+  ["Корица", "Специи и травы", "кг", 0.8, 0.3, 1350, "Delice Import", 120, "Склад Б"],
+  ["Паприка", "Специи и травы", "кг", 0.8, 0.3, 890, "Delice Import", 120, "Склад Б"],
+  ["Соль морская", "Специи и травы", "кг", 2, 0.8, 140, "Delice Import", 365, "Склад Б"],
+  ["Вино красное", "Напитки", "л", 6, 2, 1450, "Delice Import", 365, "Склад Б"],
+  ["Вино белое", "Напитки", "л", 6, 2, 1350, "Delice Import", 365, "Склад Б"],
+  ["Шампанское", "Напитки", "бут", 8, 3, 2150, "Delice Import", 365, "Склад Б"],
+  ["Тоник", "Напитки", "л", 5, 2, 190, "Delice Import", 90, "Склад Б"],
+];
+const _catalogEnsured = new Set();
+async function ensureIngredientCatalog(sql, rid) {
+  if (!rid || _catalogEnsured.has(String(rid))) return;
+  await sql`UPDATE resto_restaurants SET name = 'Maison Lumière' WHERE id = ${rid} AND name = 'Бистро Луи'`;
+  for (const [name, cat, unit, qty, minQty, price, supplier, expDays, storage] of ING_CATALOG) {
+    const [ex] = await sql`SELECT id FROM resto_ingredients WHERE restaurant_id = ${rid} AND name = ${name} LIMIT 1`;
+    if (!ex) await sql`INSERT INTO resto_ingredients (restaurant_id, name, category, unit, qty, min_qty, price, supplier, expiry, storage) VALUES (${rid}, ${name}, ${cat}, ${unit}, ${qty}, ${minQty}, ${price}, ${supplier}, ${daysAheadISO(expDays)}, ${storage})`;
+  }
+  _catalogEnsured.add(String(rid));
+}
 export function ensureRestoSchema(sql) {
   if (!schemaPromise) {
     schemaPromise = (async () => {
@@ -23,7 +107,7 @@ export function ensureRestoSchema(sql) {
         role TEXT NOT NULL, name TEXT NOT NULL, color TEXT NOT NULL DEFAULT '#7A8B4F', station TEXT NOT NULL DEFAULT '')`;
       await sql`CREATE TABLE IF NOT EXISTS resto_tables (
         id BIGSERIAL PRIMARY KEY, restaurant_id BIGINT NOT NULL REFERENCES resto_restaurants(id) ON DELETE CASCADE,
-        label TEXT NOT NULL, zone TEXT NOT NULL DEFAULT 'Основной зал', seats INT NOT NULL DEFAULT 4,
+        label TEXT NOT NULL, zone TEXT NOT NULL DEFAULT 'Зал Michelin', seats INT NOT NULL DEFAULT 4,
         status TEXT NOT NULL DEFAULT 'free', guests INT NOT NULL DEFAULT 0,
         waiter_id BIGINT REFERENCES resto_staff(id) ON DELETE SET NULL, opened_at TIMESTAMPTZ)`;
       await sql`CREATE TABLE IF NOT EXISTS resto_menu_items (
@@ -99,7 +183,7 @@ export function ensureRestoSchema(sql) {
 }
 
 export async function seedResto(sql, workspaceId) {
-  const [rest] = await sql`INSERT INTO resto_restaurants (workspace_id, name) VALUES (${workspaceId}, ${"Бистро Луи"}) RETURNING id`;
+  const [rest] = await sql`INSERT INTO resto_restaurants (workspace_id, name) VALUES (${workspaceId}, ${"Maison Lumière"}) RETURNING id`;
   const rid = rest.id;
   const staffDefs = [
     ["manager", "Александр Рено", "#C75B39", ""],
@@ -119,25 +203,7 @@ export async function seedResto(sql, workspaceId) {
     return row.id;
   }));
   staffDefs.forEach(([, name], i) => { const key = staffKeys[i]; staff[key] = staffRows[i]; staffList.push({ key, id: staffRows[i], role: staffDefs[i][0], name }); });
-  const ingDefs = [
-    ["Кабачок", "Овощи", "кг", 14, 4, 160, "Фермерский двор", 9, "Склад А"],
-    ["Баклажан", "Овощи", "кг", 9, 3, 240, "Фермерский двор", 8, "Склад А"],
-    ["Помидоры черри", "Овощи", "кг", 11, 3, 380, "Рынок Прованс", 5, "Склад А"],
-    ["Перец болгарский", "Овощи", "кг", 8, 2, 320, "Рынок Прованс", 7, "Склад А"],
-    ["Оливковое масло", "Бакалея", "л", 6, 2, 950, "Delice Import", 120, "Склад Б"],
-    ["Утиные ножки", "Мясо", "шт", 18, 8, 420, "Мясной дом", 3, "Холодильник"],
-    ["Говядина (стейк)", "Мясо", "кг", 7.5, 3, 1650, "Мясной дом", 4, "Холодильник"],
-    ["Лосось филе", "Рыба", "кг", 9, 3, 2100, "Рыбный ряд", 2, "Холодильник"],
-    ["Буррата", "Молочная продукция", "шт", 4, 8, 520, "Fromage&Co", 4, "Холодильник"],
-    ["Салат романо", "Овощи", "кг", 5, 2, 450, "Рынок Прованс", 4, "Холодильник"],
-    ["Яйца", "Молочная продукция", "шт", 90, 30, 14, "Фермерский двор", 14, "Склад А"],
-    ["Сливки 33%", "Молочная продукция", "л", 4, 1.5, 390, "Fromage&Co", 6, "Холодильник"],
-    ["Шоколад тёмный", "Бакалея", "кг", 5, 2, 1200, "Delice Import", 60, "Склад Б"],
-    ["Пармезан", "Молочная продукция", "кг", 3.2, 1.5, 2400, "Fromage&Co", 20, "Холодильник"],
-    ["Кофе зерно", "Напитки", "кг", 3.5, 1, 1800, "Delice Import", 45, "Склад Б"],
-    ["Лимон", "Фрукты", "кг", 4, 1.5, 300, "Рынок Прованс", 10, "Склад А"],
-    ["Картофель", "Овощи", "кг", 22, 8, 90, "Фермерский двор", 21, "Склад А"],
-  ];
+  const ingDefs = ING_CATALOG;
   const ing = {};
   const ingRows = await Promise.all(ingDefs.map(async ([name, cat, unit, qty, minQty, price, supplier, expDays, storage]) => {
     const [row] = await sql`INSERT INTO resto_ingredients (restaurant_id, name, category, unit, qty, min_qty, price, supplier, expiry, storage)
@@ -168,13 +234,13 @@ export async function seedResto(sql, workspaceId) {
     await Promise.all(recipe.map(([ingName, q]) => sql`INSERT INTO resto_recipe_lines (menu_item_id, ingredient_id, qty) VALUES (${row.id}, ${ing[ingName]}, ${q})`));
   }));
   const tableDefs = [
-    ["1", "Основной зал", 2, "free", 0, null, null],
-    ["2", "Основной зал", 4, "occupied", 2, "w2", 15],
-    ["3", "Основной зал", 4, "cooking", 3, "w1", 12],
-    ["4", "Основной зал", 6, "ready", 4, "w2", 9],
+    ["1", "Зал Michelin", 2, "free", 0, null, null],
+    ["2", "Зал Michelin", 4, "occupied", 2, "w2", 15],
+    ["3", "Зал Michelin", 4, "cooking", 3, "w1", 12],
+    ["4", "Зал Michelin", 6, "ready", 4, "w2", 9],
     ["5", "Терраса", 4, "occupied", 4, "w1", 22],
     ["6", "Терраса", 2, "free", 0, null, null],
-    ["7", "Основной зал", 6, "bill", 3, "w1", 38],
+    ["7", "Зал Michelin", 6, "bill", 3, "w1", 38],
     ["8", "Терраса", 4, "occupied", 2, "w2", 18],
   ];
   const tables = {};
@@ -278,7 +344,7 @@ export async function ensureResto(sql, workspaceId) {
   if (found) {
     const [cnt] = await sql`SELECT COUNT(*)::int AS c FROM resto_menu_items WHERE restaurant_id = ${found.id}`;
     if (cnt && cnt.c === 0) await sql`DELETE FROM resto_restaurants WHERE id = ${found.id}`;
-    else { _bizCache.set(workspaceId, found); return found; }
+    else { await ensureIngredientCatalog(sql, found.id); _bizCache.set(workspaceId, found); return found; }
   }
   try {
     const id = await seedResto(sql, workspaceId);
