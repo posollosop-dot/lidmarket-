@@ -149,9 +149,9 @@ main{min-width:0}
 .dish-body{padding:10px 12px}
 .dish-body h4{font-size:15.5px;margin-bottom:3px}
 .dish-body .desc{font-size:12px;color:var(--muted);line-height:1.4;min-height:0}
-.dish-meta{display:flex;align-items:center;gap:8px;margin-top:9px}
+.dish-meta{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
 .dish-meta .price{font-weight:900;font-size:16px;color:var(--terra);white-space:nowrap;flex:none}
-.dish-meta .prep{font-size:11px;color:var(--faint);font-weight:700;white-space:nowrap}
+.dish-meta .prep{font-size:11px;color:var(--faint);font-weight:700;white-space:nowrap;flex:1 1 70px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .qty-ctl{display:flex;align-items:center;gap:9px;margin-left:auto}
 .qty-btn{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line2);background:#FFFCF4;font-size:17px;font-weight:900;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .qty-btn.plus{background:var(--tomato);border-color:var(--tomato);color:#fff;width:38px;height:38px;font-size:20px;box-shadow:0 4px 10px rgba(228,87,46,.35)}
@@ -719,7 +719,7 @@ function renderMenuModal(keepScroll){
  var q=ui.cart[m.id]||0;
  var tile='tile-'+m.station;
  var ctl=m.available
- ?'<span class="qty-ctl"><button type="button" class="qty-btn" onclick="cartDec('+m.id+')">−</button><b style="min-width:16px;text-align:center">'+q+'</b><button type="button" class="qty-btn plus" onclick="cartAdd('+m.id+')">+</button></span>'
+ ?(q>0?'<span class="qty-ctl"><button type="button" class="qty-btn" onclick="cartDec('+m.id+')" aria-label="Убрать одно блюдо">−</button><b style="min-width:16px;text-align:center">'+q+'</b><button type="button" class="qty-btn plus" onclick="cartAdd('+m.id+')" aria-label="Добавить блюдо">+</button></span>':'<span class="qty-ctl"><button type="button" class="qty-btn plus" onclick="cartAdd('+m.id+')" aria-label="Добавить блюдо">+</button></span>')
  :'<span class="pill p-gray">Недоступно</span>';
  return '<div class="dish"><div class="dish-tile '+tile+'"><span class="init" style="font-size:30px">'+dishEmoji(m)+'</span>'+(m.available?"":'<span class="off-tag">Недоступно</span>')+'</div><div class="dish-body"><h4>'+esc(m.name)+'</h4><div class="desc">'+esc(m.description)+'</div><div class="dish-meta"><span class="price">'+fmt(m.price)+'</span><span class="prep">~'+m.prepMinutes+' мин'+(m.allergens?' · '+esc(m.allergens):"")+'</span>'+ctl+'</div></div></div>';
  }).join("");
