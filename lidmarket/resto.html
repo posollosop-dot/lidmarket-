@@ -908,7 +908,33 @@ function viewCashier(){
  +kpi("#F3E9D6","#8A5A1E",'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5" stroke="#8A5A1E" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',"Разделённые",fmt(byMethod.split||0),"сегодня")
  +'</div>'
  +'<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px">'+(billCards||'<div class="card empty">Активных счетов нет — все столы оплачены</div>')+'</div>'
- +'<div class="card"><h3 style="margin-bottom:8px">История оплат сегодня</h3>'+hist+'</div>';
+ +'<div class="card"><h3 style="margin-bottom:8px">История оплат сегодня</h3>'+hist+'</div>'
+ +'<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">Выгрузка за месяц для бухгалтера</h3><p style="font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 10px">CSV-таблица за выбранный месяц: оплаты (наличные/карта/разделённый счёт) и продажи по блюдам с суммами, столами и официантами. Открывается в Excel и загружается в 1С как данные учёта — это управленческая выгрузка, а не фискальный документ.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="expMonth" type="month" value="'+new Date().toISOString().slice(0,7)+'" style="padding:10px;border:1.5px solid var(--line2);border-radius:11px;background:#FFFCF4;font:inherit"><button type="button" class="btn btn-primary btn-sm" onclick="exportMonth()">⬇ Скачать CSV за месяц</button></div></div>';
+}
+
+function exportMonth(){
+ var inp=document.getElementById("expMonth");
+ var month=(inp&&inp.value)||new Date().toISOString().slice(0,7);
+ if(!/^\d{4}-\d{2}$/.test(month)){toast("Выберите месяц",true);return}
+ toast("Формируем выгрузку за "+month+"…");
+ fetch("/api/resto-state?export=1&month="+encodeURIComponent(month),{credentials:"same-origin"}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {status:r.status,ok:r.ok,d:d}})})
+ .then(function(res){
+   var d=res.d||{};
+   if(!res.ok||!d.ok){toast((d.error||"Выгрузка недоступна (статус "+res.status+"). Нужна серверная версия с базой данных."),true);return}
+   function q(v){v=String(v==null?"":v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+   function dt(ts){var x=new Date(ts);if(isNaN(x))return String(ts||"");var p=function(n){return String(n).padStart(2,"0")};return p(x.getDate())+"."+p(x.getMonth()+1)+"."+x.getFullYear()+" "+p(x.getHours())+":"+p(x.getMinutes())}
+   var lines=["Дата;Тип;Заказ;Стол;Официант;Позиция;Категория;Кол-во;Цена;Сумма;Способ оплаты"];
+   var sumPay=0,sumItems=0;
+   (d.items||[]).forEach(function(i){var sum=Number(i.qty||0)*Number(i.price||0);sumItems+=sum;lines.push([q(dt(i.date)),"Продажа",q(i.order),q(i.table),q(i.waiter),q(i.dish),q(i.category),i.qty,i.price,sum,""].join(";"))});
+   (d.payments||[]).forEach(function(p){var m=p.method==="cash"?"Наличные":(p.method==="split"?"Разделённый счёт":"Карта");sumPay+=Number(p.amount||0);lines.push([q(dt(p.date)),"Оплата",q(p.order),q(p.table),q(p.waiter),q("Оплата заказа"),"",1,p.amount,p.amount,q(m)].join(";"))});
+   lines.push(["","","ИТОГО","","","","","",sumItems,"",""].join(";"));
+   lines.push(["","","ИТОГО ОПЛАТ","","","","","",sumPay,"",""].join(";"));
+   var csv="\ufeff"+lines.join("\n");
+   var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lidmarket-resto-"+month+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},500);
+   toast("Выгрузка за "+month+" готова: продаж "+(d.items||[]).length+" на "+fmt(sumItems)+", оплат "+(d.payments||[]).length+" на "+fmt(sumPay));
+ })
+ .catch(function(){toast("Нет связи с сервером — выгрузка формируется на сервере",true)});
 }
 function openPay(orderId){
  var o=S.orders.find(function(x){return String(x.id)===String(orderId)});if(!o)return;

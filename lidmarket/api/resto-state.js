@@ -26,6 +26,39 @@ export default async function handler(req, res) {
     const rid = restaurant.id;
     const profile = await getStaffForRole(sql, rid, role);
 
+    // Month-end accounting export: payments + sold items for ?export=1&month=YYYY-MM
+    const url = new URL(req.url, "http://x");
+    if (url.searchParams.get("export")) {
+      const monthRaw = url.searchParams.get("month") || new Date().toISOString().slice(0, 7);
+      const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthRaw) ? monthRaw : new Date().toISOString().slice(0, 7);
+      const start = month + "-01";
+      const [yy, mm] = month.split("-").map(Number);
+      const next = new Date(Date.UTC(yy, mm, 1)).toISOString().slice(0, 10);
+      const [payRows, itemRows] = await Promise.all([
+        sql`SELECT p.created_at, p.amount, p.method, o.number AS order_number, t.label AS table_label, s.name AS waiter_name
+            FROM resto_payments p
+            LEFT JOIN resto_orders o ON o.id = p.order_id
+            LEFT JOIN resto_tables t ON t.id = o.table_id
+            LEFT JOIN resto_staff s ON s.id = o.waiter_id
+            WHERE p.restaurant_id = ${rid} AND p.created_at >= ${start} AND p.created_at < ${next}
+            ORDER BY p.created_at`,
+        sql`SELECT oi.created_at, o.number AS order_number, t.label AS table_label, s.name AS waiter_name,
+                   oi.name, oi.qty, oi.price, oi.station, mi.category
+            FROM resto_order_items oi
+            JOIN resto_orders o ON o.id = oi.order_id
+            LEFT JOIN resto_tables t ON t.id = o.table_id
+            LEFT JOIN resto_staff s ON s.id = o.waiter_id
+            LEFT JOIN resto_menu_items mi ON mi.id = oi.menu_item_id
+            WHERE o.restaurant_id = ${rid} AND oi.created_at >= ${start} AND oi.created_at < ${next}
+            ORDER BY oi.created_at`,
+      ]);
+      return sendJson(res, 200, {
+        ok: true, month,
+        payments: payRows.map((x) => ({ date: String(x.created_at), amount: num(x.amount), method: x.method, order: x.order_number || "", table: x.table_label || "", waiter: x.waiter_name || "" })),
+        items: itemRows.map((x) => ({ date: String(x.created_at), order: x.order_number || "", table: x.table_label || "", waiter: x.waiter_name || "", dish: x.name, qty: num(x.qty), price: num(x.price), station: x.station || "", category: x.category || "" })),
+      });
+    }
+
     const todayText = new Date().toISOString().slice(0, 10);
     const [staffRows, orderRows, itemRows, tableRows, menuRows, recipeRows, ingRows, movementRows, chatRows, annRows, payRows, bookingRows, shiftRows, activityRows, notifRowsRaw, ordersTodayRows, closedTodayRows, popRows] = await Promise.all([
       sql`SELECT * FROM resto_staff WHERE restaurant_id = ${rid} ORDER BY id`,
